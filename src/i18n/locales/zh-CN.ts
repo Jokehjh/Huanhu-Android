@@ -3093,6 +3093,7 @@ export default {
       "market-offline": "连不上模组市场",
       "market-timeout": "连接模组市场超时",
       "market-too-large": "安装包超出大小限制",
+      "market-client-missing": "这个模组只有后台（main）入口，Android 上跑不起来，装进去也只是一张空卡",
       "market-catalog-format": "模组市场的目录格式无法识别",
       "market-readme-url": "这份说明不在模组市场上",
       "enable-failed": "启用模组失败：{{value}}",

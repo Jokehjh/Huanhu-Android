@@ -1,4 +1,4 @@
-import { unzipSync, strFromU8 } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import shared from '../../../electron/modSystem/foliumShared.json';
 import type { ModAwesomeEntry, ModMarketCatalog, ModMarketCatalogResult, ModMarketOwner, ModRuntimeInfo } from '../types';
 import { getStoredString, setStoredString } from '../../stores/storagePrimitives';
@@ -346,7 +346,18 @@ const installFromMarket = async (modId: string): Promise<{ ok: boolean; id?: str
         if (!manifestPath) return { ok: false, error: 'market-invalid-mod' };
         const manifest = JSON.parse(strFromU8(files[manifestPath])) as Record<string, unknown>;
         if (manifest.id !== entry.id || manifest.version !== entry.version) return { ok: false, error: 'market-invalid-mod' };
-        if (typeof manifest.main === 'string' && manifest.main) return { ok: false, error: 'market-main-unsupported' };
+        // 安卓没有 Node 主进程：带 main（index.cjs）的包把后台那半摘掉，留下 client 那半照常装。
+        // 只有 main、没有 client 的包装上也是一片空白，直接说清楚，别装进去让人困惑。
+        const hasClient = typeof manifest.client === 'string' && manifest.client.length > 0;
+        const hasMain = typeof manifest.main === 'string' && manifest.main.length > 0;
+        if (hasMain && !hasClient) return { ok: false, error: 'market-client-missing' };
+        let installBytes: Uint8Array = response.bytes;
+        if (hasMain) {
+            const clientOnly = { ...manifest };
+            delete clientOnly.main;
+            files[manifestPath] = strToU8(JSON.stringify(clientOnly, null, 2));
+            installBytes = zipSync(files, { level: 6 });
+        }
 
         // rust-zip 由原生 FoliaMods 插件安装：它负责路径检查与目录替换，渲染层只交出校验过的字节。
         const capacitor = (window as unknown as { Capacitor?: { Plugins?: Record<string, unknown> } }).Capacitor;
@@ -355,7 +366,7 @@ const installFromMarket = async (modId: string): Promise<{ ok: boolean; id?: str
         } | undefined;
         if (!plugin?.installZipFromBase64) return { ok: false, error: 'market-install-unsupported' };
         let binary = '';
-        for (let index = 0; index < response.bytes.length; index += 1) binary += String.fromCharCode(response.bytes[index]);
+        for (let index = 0; index < installBytes.length; index += 1) binary += String.fromCharCode(installBytes[index]);
         const result = await plugin.installZipFromBase64({ id: entry.id, base64: btoa(binary) });
         if (!result.imported) return { ok: false, error: result.error || 'market-install-failed' };
         const { listAndroidMods } = await import('./androidModsBridge');

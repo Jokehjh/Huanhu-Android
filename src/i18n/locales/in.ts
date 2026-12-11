@@ -3093,6 +3093,7 @@ export default {
       "market-offline": "Tidak bisa menjangkau pasar mod",
       "market-timeout": "Pasar mod terlalu lama menjawab",
       "market-too-large": "Paket melebihi batas ukuran",
+      "market-client-missing": "Mod ini hanya punya entri latar (main), yang tidak bisa dijalankan Android; memasangnya hanya menambah kartu kosong",
       "market-catalog-format": "Format katalog pasar mod tidak dikenali",
       "market-readme-url": "Keterangan ini tidak ada di pasar mod",
       "enable-failed": "Gagal mengaktifkan mod: {{value}}",

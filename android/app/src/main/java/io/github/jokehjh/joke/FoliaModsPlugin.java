@@ -16,6 +16,8 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import org.json.JSONObject;
+
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -33,8 +35,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * 安卓端 Folium 模组宿主（仅客户端模组）。
  *
  * 负责模组的安装（zip 或目录选择）、删除、启用状态与内容摘要；client.mjs 的加载与
- * folium API 的接入在 WebView 里进行。main 入口（index.cjs）在 Android 上不受支持：
- * 导入时发现 index.cjs 直接拒绝，并给出原因。
+ * folium API 的接入在 WebView 里进行。main 入口（index.cjs）是 Node 后台那半，Android 上跑不了：
+ * 导入时把它从 mod.json 里摘掉，面板那半（client）照常装、照常渲染；只有 main 没有 client 的包才拒绝。
  */
 @CapacitorPlugin(name = "FoliaMods")
 public class FoliaModsPlugin extends Plugin {
@@ -85,19 +87,25 @@ public class FoliaModsPlugin extends Plugin {
     }
 
     /** 清单里必须没有 main 入口；有的话返回原因，安卓不支持主进程模组。 */
+    /**
+     * 安装前的清单整理：把 Android 跑不了的 main 入口摘掉，其余字段原样保留。
+     * 一个既有 main 也有 client 的包，摘掉 main 后就是纯客户端模组，歌词样式照样能用；
+     * 只有 main 的包摘完什么都不剩，装进去也只是一张空卡，直接拒绝并说明原因。
+     */
     private static String unsupportedReason(File manifest) {
         try {
-            byte[] bytes = new byte[(int) Math.min(manifest.length(), 65536)];
-            try (InputStream input = new FileInputStream(manifest)) {
-                int read = 0, n;
-                while (read < bytes.length && (n = input.read(bytes, read, bytes.length - read)) > 0) read += n;
+            JSONObject json = new JSONObject(new String(readAllBytes(manifest), StandardCharsets.UTF_8));
+            boolean hasMain = json.has("main") && !json.isNull("main") && !json.optString("main", "").isEmpty();
+            if (!hasMain) return null;
+            if (json.optString("client", "").isEmpty()) {
+                return "这个模组只有 main（Node 主进程）入口，Android 上没有能运行的部分";
             }
-            String json = new String(bytes, StandardCharsets.UTF_8);
-            if (json.matches("(?s).*\"main\"\\s*:\\s*\"[^\"]+\".*")) {
-                return "这个模组带有 main（Node 主进程）入口，Android 暂不支持";
+            json.remove("main");
+            try (OutputStream output = new FileOutputStream(manifest)) {
+                output.write(json.toString(2).getBytes(StandardCharsets.UTF_8));
             }
             return null;
-        } catch (IOException error) {
+        } catch (Exception error) {
             return "mod.json 无法读取: " + error.getMessage();
         }
     }

@@ -3093,6 +3093,7 @@ export default {
       "market-offline": "Cannot reach the mod market",
       "market-timeout": "The mod market took too long to answer",
       "market-too-large": "The package is over the size limit",
+      "market-client-missing": "This mod only has a background (main) entry, which Android cannot run; installing it would add an empty card",
       "market-catalog-format": "The mod market's catalog is in a format this app does not read",
       "market-readme-url": "This description is not on the mod market",
       "enable-failed": "Could not enable the mod: {{value}}",

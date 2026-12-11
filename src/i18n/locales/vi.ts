@@ -3093,6 +3093,7 @@ export default {
       "market-offline": "Không kết nối được chợ mod",
       "market-timeout": "Chợ mod phản hồi quá lâu",
       "market-too-large": "Gói vượt quá giới hạn dung lượng",
+      "market-client-missing": "Mod này chỉ có phần nền (main), Android không chạy được; cài vào cũng chỉ thêm một thẻ trống",
       "market-catalog-format": "Không đọc được định dạng danh mục của chợ mod",
       "market-readme-url": "Phần giới thiệu này không nằm trên chợ mod",
       "enable-failed": "Không thể bật mod: {{value}}",
