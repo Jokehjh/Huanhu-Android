@@ -146,6 +146,8 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
                 onClose={onClose}
                 size="side"
                 restHeight={REST_HEIGHT}
+                // 居中摆：横屏缩到 0.84、竖屏也缩了，按未缩放高度算的那段上留白会把窗口顶到屏幕上面去。
+                anchor="center"
                 title={title}
                 closeTip={closeTip}
                 from={from}

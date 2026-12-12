@@ -127,9 +127,10 @@
 .login-row-scroll::-webkit-scrollbar { display: none; }
 
 /* 手机横过来、屏幕很矮（≤600 高）：登录窗口按这一条缩。
-   竖屏、常规窗口、桌面一律照旧——这里只认横屏。
-   宽 660 封顶：左边一列 212 走平台，右边 448 放"一块画 + 话"，两头都够；
-   高按可视高减 24 留出上下边，窗口自己不再长到屏幕外面去。 */
+   宽 660 封顶：左边一列 212 走平台，右边 448 放「一块画 + 话」，两头都够；
+   高按可视高减 24 留出上下边，窗口自己不再长到屏幕外面去。
+   排版原样，整块按 0.84 画小：行高、字号、二维码、留白一起缩，比例不变。
+   zoom 是排版级缩放，字仍然按最终大小栅格化，不糊。 */
 @media (orientation: landscape) and (max-height: 600px) {
     [data-folia-themed-dialog-kind='login'] {
         width: min(660px, calc(100vw - 24px)) !important;
@@ -137,9 +138,17 @@
         max-height: calc(100vh - 24px) !important;
         max-height: calc(100dvh - 24px) !important;
         min-height: 0 !important;
-        /* 排版原样，整块按 0.84 画小：行高、字号、二维码、留白一起缩，比例不变，
-           四周也才留得出边——不然在 800×360 的横屏上它就是一块贴着四边的板子。
-           zoom 是排版级缩放，字仍然是按最终大小栅格化的，不糊。 */
         zoom: 0.84;
+    }
+}
+
+/* 手机立着、窗口本来就窄：也按横屏那套「小一点、别撑满」来。
+   高度改成跟着内容走（不再垫到 420），整块缩一点，屏上留得出边。 */
+@media (orientation: portrait) and (max-width: 803px) {
+    [data-folia-themed-dialog-kind='login'] {
+        min-height: 0 !important;
+        max-height: calc(100vh - 24px) !important;
+        max-height: calc(100dvh - 24px) !important;
+        zoom: 0.82;
     }
 }
