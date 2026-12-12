@@ -1,546 +1,176 @@
 /* src/styles/welcomeSplash.css
-   幻湖开屏（v3）
-   1. 底：深湖水。四道很宽的水带用「预模糊的渐变」画出来，不做 filter: blur，也不逐帧改
-      background-position —— 全部交给 transform / opacity，交给合成层跑。
-   2. 聚拢：十道半透明水流从四面八方笔直收进正中心，两圈水涡同时收，水收成图标。
-   3. 图标落定后名字、说明、按钮依次上浮。
-   4. 只有点「开始体验」才从中间生成水圈，向外扩散吃掉整页再进软件。
-   水一律是青 / 薄荷的半透明，不是纯白；关键帧里多加中间站，动作更细。
-   性能：不动 layout、不逐帧重绘、不用大半径 blur，低端机也能贴着屏幕刷新率跑。 */
+   幻湖开屏（v4「光环」）——整套换掉，旧的水流、锥形水光、水丝、颗粒层全部删除。
 
-.jk-welcome {
+   顺序只有四拍，拍与拍之间不重叠：
+   1. 深湖底先亮起一团中心微光（1200ms，只动 opacity）。
+   2. 一圈细光环从 12 点方向顺时针画满整圈（860ms，stroke-dashoffset，只画一个小圆）。
+   3. 环里落出图标：0.88 → 1，环自己也淡掉（520ms）。
+   4. 「幻」「湖」两个字先后上浮，说明、按钮、版本号跟着出现。
+
+   点「开始体验」：中间开一个洞，洞沿着一圈水波一直涨到四角，下面就是软件本体。
+   性能：没有 filter: blur，没有逐帧改 background-position，没有大面积混合层；
+   动的东西只有 opacity / transform / 一个圆圈的 dashoffset。 */
+
+.hl-launch {
     position: fixed;
-    color-scheme: dark;
     inset: 0;
     z-index: 2147482900;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     overflow: hidden;
-    /* 深湖底：不依赖主题变量，也不使用 color-mix，老 WebView 也一定画得出来 */
     background-color: #04121b;
-    background-image:
-        radial-gradient(120% 78% at 50% 26%, rgba(33, 116, 148, 0.42) 0%, rgba(6, 32, 45, 0) 62%),
-        radial-gradient(96% 60% at 14% 88%, rgba(38, 140, 118, 0.28) 0%, rgba(4, 18, 27, 0) 70%),
-        radial-gradient(90% 56% at 88% 74%, rgba(28, 92, 140, 0.3) 0%, rgba(4, 18, 27, 0) 72%),
-        linear-gradient(180deg, #06202d 0%, #04121b 56%, #030d14 100%);
-    color: #eafcff;
+    color: #ffffff;
+    color-scheme: dark;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
-    overscroll-behavior: contain;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     backface-visibility: hidden;
-    animation: hh-welcome-in 260ms ease both;
 }
 
-/* 不透明深湖底：主题、系统强制配色都改不动它。z-index 压在内容下面，
-   只有背景图万一被老 WebView 丢掉时，这一层还在兜底。 */
-.jk-welcome-veil {
+/* 底：一层不透明深湖渐变。主题、系统强制配色都改不动它。 */
+.hl-veil {
     position: absolute;
     inset: 0;
     z-index: 0;
-    background-color: #04121b;
+    background: linear-gradient(180deg, #071b24 0%, #04121b 52%, #020a0f 100%);
     pointer-events: none;
 }
 
-/* 一镜到底：点「开始体验」后，水面从中间荡开——中间先出现一个洞，洞里已经是软件本体，
-   洞沿着一圈水波往外长，长到盖满屏幕时开屏才退场。这样不会「一闪」到软件页。
-   洞用 mask 的透明圆挖出来（clip-path 是「留下圆内」，正好相反，用不了）。 */
-@property --hh-hole {
-    syntax: '<length>';
-    inherits: false;
-    initial-value: 0px;
-}
-
-.jk-welcome.is-revealing {
-    -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--hh-hole), rgba(0, 0, 0, 0.55) calc(var(--hh-hole) + 26px), #000 calc(var(--hh-hole) + 54px));
-    mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--hh-hole), rgba(0, 0, 0, 0.55) calc(var(--hh-hole) + 26px), #000 calc(var(--hh-hole) + 54px));
-    animation: hh-reveal 860ms cubic-bezier(0.42, 0.12, 0.3, 1) 160ms both, hh-late-fade 200ms linear 880ms both;
-}
-
-/* 收尾：不管遮罩在不在，最后两百毫秒一律淡掉，绝不留下一条边 */
-@keyframes hh-late-fade {
-    from { opacity: 1; }
-    to { opacity: 0; }
-}
-
-@keyframes hh-reveal {
-    0% { --hh-hole: 0vmax; }
-    100% { --hh-hole: 58vmax; }
-}
-
-.jk-welcome.is-fading { opacity: 0; transition: opacity 140ms linear; }
-
-@keyframes hh-welcome-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-/* ---------------------------------------------------------------- 背景水 */
-
-.jk-welcome-bg {
+/* 中心微光：先亮，然后一直很淡地待在那儿，给画面一点深度。 */
+.hl-glow {
     position: absolute;
-    inset: -14%;
-    pointer-events: none;
-    overflow: hidden;
-    contain: strict;
-}
-
-/* 水带：边缘用渐变自己化开，不挂 filter，绘制一次之后只做位移 */
-.hh-flow {
-    position: absolute;
-    display: block;
-    will-change: transform;
-    transform: translate3d(0, 0, 0);
-    backface-visibility: hidden;
-}
-
-.hh-flow.is-a {
-    width: 118vmax;
-    height: 52vmax;
-    left: -42vmax;
-    top: 1vmax;
-    background: radial-gradient(52% 46% at 50% 50%, rgba(74, 200, 230, 0.34) 0%, rgba(58, 168, 205, 0.16) 42%, rgba(6, 32, 45, 0) 76%);
-    animation: hh-flow-a 26s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
-}
-
-.hh-flow.is-b {
-    width: 112vmax;
-    height: 46vmax;
-    right: -46vmax;
-    top: 26vmax;
-    background: radial-gradient(50% 48% at 50% 50%, rgba(88, 226, 190, 0.26) 0%, rgba(64, 196, 165, 0.12) 44%, rgba(6, 32, 45, 0) 78%);
-    animation: hh-flow-b 30s cubic-bezier(0.45, 0, 0.55, 1) -6s infinite alternate;
-}
-
-.hh-flow.is-c {
-    width: 124vmax;
-    height: 44vmax;
-    left: -38vmax;
-    bottom: -2vmax;
-    background: radial-gradient(52% 50% at 50% 50%, rgba(72, 160, 220, 0.24) 0%, rgba(52, 128, 190, 0.12) 46%, rgba(4, 18, 27, 0) 80%);
-    animation: hh-flow-c 28s cubic-bezier(0.45, 0, 0.55, 1) -12s infinite alternate;
-}
-
-.hh-flow.is-d {
-    width: 96vmax;
-    height: 34vmax;
-    left: -30vmax;
-    top: 40vmax;
-    background: radial-gradient(50% 50% at 50% 50%, rgba(120, 236, 226, 0.18) 0%, rgba(120, 236, 226, 0.06) 46%, rgba(4, 18, 27, 0) 80%);
-    animation: hh-flow-d 22s cubic-bezier(0.45, 0, 0.55, 1) -4s infinite alternate;
-}
-
-@keyframes hh-flow-a {
-    0% { transform: translate3d(-5vmax, 0, 0) scale(1); }
-    50% { transform: translate3d(2vmax, 1.4vmax, 0) scale(1.05); }
-    100% { transform: translate3d(9vmax, 2.6vmax, 0) scale(1.1); }
-}
-
-@keyframes hh-flow-b {
-    0% { transform: translate3d(6vmax, 0, 0) scale(1.06); }
-    50% { transform: translate3d(0, -1.6vmax, 0) scale(1.02); }
-    100% { transform: translate3d(-7vmax, -2.4vmax, 0) scale(1); }
-}
-
-@keyframes hh-flow-c {
-    0% { transform: translate3d(-4vmax, 0, 0) rotate(-1.6deg); }
-    50% { transform: translate3d(1vmax, -1.2vmax, 0) rotate(0deg); }
-    100% { transform: translate3d(7vmax, -2.2vmax, 0) rotate(1.6deg); }
-}
-
-@keyframes hh-flow-d {
-    0% { transform: translate3d(-6vmax, 0, 0) scale(0.96); opacity: 0.5; }
-    50% { transform: translate3d(0, 0, 0) scale(1.03); opacity: 0.78; }
-    100% { transform: translate3d(6vmax, 0, 0) scale(1.1); opacity: 0.55; }
-}
-
-/* 水纹：只提供一点质感。慢速平移整层，不去改 background-position，避免每帧重绘 */
-.hh-grain {
-    position: absolute;
-    inset: -10%;
-    opacity: 0.05;
-    mix-blend-mode: screen;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.05' numOctaves='3' seed='7'/><feColorMatrix type='saturate' values='0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
-    background-size: 240px 240px;
-    will-change: transform;
-    animation: hh-grain-drift 40s linear infinite;
-}
-
-@keyframes hh-grain-drift {
-    from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(240px, 120px, 0); }
-}
-
-/* ------------------------------------------------------------ 聚拢的水流 */
-
-.hh-converge {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-    contain: strict;
-    /* 汇聚点跟着图标走：WelcomeSplash 量出图标中心相对屏幕中心的位移写进这个变量 */
-    transform: translate3d(0, var(--hh-focus-y, 0px), 0);
-}
-
-/* 三整块锥形水光叠在一起：细的水丝、略粗的薄荷水丝、几片很宽的水幕。
-   楔形从正中心向外张开，收拢时像水往中心流，中心不会留下空洞；三层转速与角度错开，
-   才像涡流而不是太阳光。mask 是静态的，只负责把外缘化开，不参与逐帧重绘。 */
-.hh-inflow {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 200vmin;
-    height: 200vmin;
-    margin-left: -100vmin;
-    margin-top: -100vmin;
+    z-index: 0;
+    width: 148vmin;
+    height: 148vmin;
     border-radius: 50%;
-    background: conic-gradient(
-        from 0deg,
-        rgba(168, 242, 255, 0) 0.0deg,
-        rgba(168, 242, 255, 0.20) 1.0deg,
-        rgba(168, 242, 255, 0.09) 2.2deg,
-        rgba(168, 242, 255, 0) 10.2deg,
-        rgba(168, 242, 255, 0) 26.8deg,
-        rgba(168, 242, 255, 0.26) 28.2deg,
-        rgba(168, 242, 255, 0.12) 29.8deg,
-        rgba(168, 242, 255, 0) 37.8deg,
-        rgba(168, 242, 255, 0) 53.6deg,
-        rgba(168, 242, 255, 0.32) 55.3deg,
-        rgba(168, 242, 255, 0.14) 57.4deg,
-        rgba(168, 242, 255, 0) 65.4deg,
-        rgba(168, 242, 255, 0) 80.4deg,
-        rgba(168, 242, 255, 0.37) 81.5deg,
-        rgba(168, 242, 255, 0.17) 82.9deg,
-        rgba(168, 242, 255, 0) 90.9deg,
-        rgba(168, 242, 255, 0) 107.3deg,
-        rgba(168, 242, 255, 0.23) 108.7deg,
-        rgba(168, 242, 255, 0.10) 110.5deg,
-        rgba(168, 242, 255, 0) 118.5deg,
-        rgba(168, 242, 255, 0) 134.1deg,
-        rgba(168, 242, 255, 0.29) 135.9deg,
-        rgba(168, 242, 255, 0.13) 138.0deg,
-        rgba(168, 242, 255, 0) 146.0deg,
-        rgba(168, 242, 255, 0) 160.9deg,
-        rgba(168, 242, 255, 0.35) 162.1deg,
-        rgba(168, 242, 255, 0.16) 163.5deg,
-        rgba(168, 242, 255, 0) 171.5deg,
-        rgba(168, 242, 255, 0) 180.7deg,
-        rgba(168, 242, 255, 0.20) 182.2deg,
-        rgba(168, 242, 255, 0.09) 184.1deg,
-        rgba(168, 242, 255, 0) 192.1deg,
-        rgba(168, 242, 255, 0) 207.5deg,
-        rgba(168, 242, 255, 0.26) 209.4deg,
-        rgba(168, 242, 255, 0.12) 211.7deg,
-        rgba(168, 242, 255, 0) 219.7deg,
-        rgba(168, 242, 255, 0) 234.3deg,
-        rgba(168, 242, 255, 0.32) 235.6deg,
-        rgba(168, 242, 255, 0.14) 237.1deg,
-        rgba(168, 242, 255, 0) 245.1deg,
-        rgba(168, 242, 255, 0) 261.1deg,
-        rgba(168, 242, 255, 0.37) 262.8deg,
-        rgba(168, 242, 255, 0.17) 264.7deg,
-        rgba(168, 242, 255, 0) 272.7deg,
-        rgba(168, 242, 255, 0) 288.0deg,
-        rgba(168, 242, 255, 0.23) 289.0deg,
-        rgba(168, 242, 255, 0.10) 290.2deg,
-        rgba(168, 242, 255, 0) 298.2deg,
-        rgba(168, 242, 255, 0) 314.8deg,
-        rgba(168, 242, 255, 0.29) 316.1deg,
-        rgba(168, 242, 255, 0.13) 317.8deg,
-        rgba(168, 242, 255, 0) 325.8deg,
-        rgba(168, 242, 255, 0) 334.6deg,
-        rgba(168, 242, 255, 0.35) 336.3deg,
-        rgba(168, 242, 255, 0.16) 338.4deg,
-        rgba(168, 242, 255, 0) 346.4deg,
-        rgba(168, 242, 255, 0) 360deg);;
-    -webkit-mask: radial-gradient(closest-side, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.62) 26%, rgba(0, 0, 0, 0.2) 58%, rgba(0, 0, 0, 0) 88%);
-    mask: radial-gradient(closest-side, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.62) 26%, rgba(0, 0, 0, 0.2) 58%, rgba(0, 0, 0, 0) 88%);
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(96, 208, 238, 0.2) 0%, rgba(96, 208, 238, 0.07) 36%, rgba(96, 208, 238, 0) 68%);
     opacity: 0;
-    transform: scale(1.34) rotate(-6deg);
-    will-change: transform, opacity;
-    animation: hh-inflow 880ms cubic-bezier(0.34, 0.02, 0.2, 1) 40ms both;
+    animation: hl-glow-in 1200ms cubic-bezier(0.3, 0.4, 0.3, 1) both;
 }
 
-.hh-inflow.is-mint {
-    background: conic-gradient(
-        from 0deg,
-        rgba(132, 238, 206, 0) 0.0deg,
-        rgba(132, 238, 206, 0.13) 1.4deg,
-        rgba(132, 238, 206, 0.06) 3.2deg,
-        rgba(132, 238, 206, 0) 13.2deg,
-        rgba(132, 238, 206, 0) 39.6deg,
-        rgba(132, 238, 206, 0.17) 41.6deg,
-        rgba(132, 238, 206, 0.08) 44.0deg,
-        rgba(132, 238, 206, 0) 54.0deg,
-        rgba(132, 238, 206, 0) 72.3deg,
-        rgba(132, 238, 206, 0.21) 74.7deg,
-        rgba(132, 238, 206, 0.09) 77.7deg,
-        rgba(132, 238, 206, 0) 87.7deg,
-        rgba(132, 238, 206, 0) 104.9deg,
-        rgba(132, 238, 206, 0.24) 106.5deg,
-        rgba(132, 238, 206, 0.11) 108.4deg,
-        rgba(132, 238, 206, 0) 118.4deg,
-        rgba(132, 238, 206, 0) 137.5deg,
-        rgba(132, 238, 206, 0.15) 139.6deg,
-        rgba(132, 238, 206, 0.07) 142.1deg,
-        rgba(132, 238, 206, 0) 152.1deg,
-        rgba(132, 238, 206, 0) 170.1deg,
-        rgba(132, 238, 206, 0.19) 172.7deg,
-        rgba(132, 238, 206, 0.08) 175.8deg,
-        rgba(132, 238, 206, 0) 185.8deg,
-        rgba(132, 238, 206, 0) 202.8deg,
-        rgba(132, 238, 206, 0.22) 204.5deg,
-        rgba(132, 238, 206, 0.10) 206.5deg,
-        rgba(132, 238, 206, 0) 216.5deg,
-        rgba(132, 238, 206, 0) 235.4deg,
-        rgba(132, 238, 206, 0.13) 237.6deg,
-        rgba(132, 238, 206, 0.06) 240.3deg,
-        rgba(132, 238, 206, 0) 250.3deg,
-        rgba(132, 238, 206, 0) 268.0deg,
-        rgba(132, 238, 206, 0.17) 270.7deg,
-        rgba(132, 238, 206, 0.08) 274.0deg,
-        rgba(132, 238, 206, 0) 284.0deg,
-        rgba(132, 238, 206, 0) 300.6deg,
-        rgba(132, 238, 206, 0.21) 302.5deg,
-        rgba(132, 238, 206, 0.09) 304.7deg,
-        rgba(132, 238, 206, 0) 314.7deg,
-        rgba(132, 238, 206, 0) 333.3deg,
-        rgba(132, 238, 206, 0.24) 335.6deg,
-        rgba(132, 238, 206, 0.11) 338.4deg,
-        rgba(132, 238, 206, 0) 348.4deg,
-        rgba(132, 238, 206, 0) 360deg);;
-    animation-name: hh-inflow-mint;
-    animation-delay: 170ms;
-    animation-duration: 840ms;
+@keyframes hl-glow-in {
+    0% { opacity: 0; transform: scale(0.92); }
+    55% { opacity: 0.85; }
+    100% { opacity: 0.5; transform: scale(1); }
 }
 
-.hh-inflow.is-sheet {
-    background: conic-gradient(
-        from 11deg,
-        rgba(150, 232, 210, 0) 11.0deg,
-        rgba(150, 232, 210, 0.1) 51.5deg,
-        rgba(150, 232, 210, 0) 96.5deg,
-        rgba(150, 232, 210, 0) 101.0deg,
-        rgba(150, 232, 210, 0.1) 141.5deg,
-        rgba(150, 232, 210, 0) 186.5deg,
-        rgba(150, 232, 210, 0) 191.0deg,
-        rgba(150, 232, 210, 0.1) 231.5deg,
-        rgba(150, 232, 210, 0) 276.5deg,
-        rgba(150, 232, 210, 0) 281.0deg,
-        rgba(150, 232, 210, 0.1) 321.5deg,
-        rgba(150, 232, 210, 0) 366.5deg,
-        rgba(150, 232, 210, 0) 360deg);;
-    animation-name: hh-inflow-sheet;
-    animation-delay: 40ms;
-    animation-duration: 820ms;
-}
+/* ------------------------------------------------------------- 中间一组 */
 
-/* 0/12/34/58/80/93/100 都站位：起手先亮，收到中途最密，最后贴进中心消失 */
-@keyframes hh-inflow {
-    0% {
-        transform: scale(1.34) rotate(-6deg);
-        opacity: 0;
-    }
-    12% { opacity: 0.9; }
-    34% {
-        transform: scale(0.98) rotate(1deg);
-        opacity: 0.86;
-    }
-    58% {
-        transform: scale(0.66) rotate(7deg);
-        opacity: 0.72;
-    }
-    80% {
-        transform: scale(0.38) rotate(13deg);
-        opacity: 0.46;
-    }
-    93% {
-        transform: scale(0.2) rotate(17deg);
-        opacity: 0.2;
-    }
-    100% {
-        transform: scale(0.1) rotate(20deg);
-        opacity: 0;
-    }
-}
-
-@keyframes hh-inflow-mint {
-    0% {
-        transform: translate3d(-1vmin, -1.4vmin, 0) scale(1.18) rotate(12deg);
-        opacity: 0;
-    }
-    14% { opacity: 0.72; }
-    38% {
-        transform: translate3d(-0.4vmin, -0.6vmin, 0) scale(0.82) rotate(4deg);
-        opacity: 0.68;
-    }
-    62% {
-        transform: translate3d(0, 0, 0) scale(0.54) rotate(-4deg);
-        opacity: 0.52;
-    }
-    82% {
-        transform: translate3d(0, 0, 0) scale(0.3) rotate(-10deg);
-        opacity: 0.32;
-    }
-    100% {
-        transform: scale(0.12) rotate(-16deg);
-        opacity: 0;
-    }
-}
-
-@keyframes hh-inflow-sheet {
-    0% {
-        transform: scale(1.5) rotate(6deg);
-        opacity: 0;
-    }
-    16% { opacity: 0.7; }
-    42% {
-        transform: scale(1.06) rotate(14deg);
-        opacity: 0.62;
-    }
-    66% {
-        transform: scale(0.7) rotate(22deg);
-        opacity: 0.44;
-    }
-    86% {
-        transform: scale(0.4) rotate(28deg);
-        opacity: 0.24;
-    }
-    100% {
-        transform: scale(0.16) rotate(32deg);
-        opacity: 0;
-    }
-}
-
-/* 中心那一小团水：水流汇集的地方要有一个亮点，收拢才不显得空 */
-.hh-core {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 46vmin;
-    height: 46vmin;
-    margin-left: -23vmin;
-    margin-top: -23vmin;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(206, 250, 255, 0.52) 0%, rgba(140, 226, 250, 0.26) 38%, rgba(122, 226, 255, 0) 72%);
-    opacity: 0;
-    will-change: transform, opacity;
-    animation: hh-core-pulse 860ms cubic-bezier(0.3, 0.4, 0.24, 1) 80ms both;
-}
-
-@keyframes hh-core-pulse {
-    0% { transform: scale(0.2); opacity: 0; }
-    26% { transform: scale(0.72); opacity: 0.72; }
-    56% { transform: scale(1); opacity: 0.9; }
-    78% { transform: scale(0.86); opacity: 0.62; }
-    100% { transform: scale(0.3); opacity: 0; }
-}
-
-/* ---------------------------------------------------------- 图标与文字 */
-
-.jk-welcome-body {
+.hl-stage {
     position: relative;
     z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
-    transform: translateY(-6vh);
+    gap: 24px;
+    transform: translateY(-4vh);
 }
 
-.jk-welcome-icon {
+.hl-mark {
     position: relative;
+    width: clamp(108px, 31vw, 132px);
+    aspect-ratio: 1;
     display: grid;
     place-items: center;
-    width: clamp(104px, 30vw, 132px);
-    aspect-ratio: 1;
-    animation: hh-mark-in 700ms cubic-bezier(0.2, 0.9, 0.24, 1) 700ms both;
 }
 
-.jk-welcome-icon img {
-    position: relative;
-    z-index: 1;
-    display: block;
+/* 光环：一个 240 视角的圆，靠 dashoffset 从 0 画满。只画这一个圈，面积很小。 */
+.hl-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 152%;
+    height: 152%;
+    transform: translate(-50%, -50%) rotate(-90deg);
+    animation: hl-ring-out 520ms ease 980ms both;
+}
+
+.hl-ring circle {
+    fill: none;
+    stroke: rgba(178, 244, 255, 0.66);
+    stroke-width: 1.1;
+    stroke-linecap: round;
+    stroke-dasharray: 704;
+    stroke-dashoffset: 704;
+    animation: hl-draw 860ms cubic-bezier(0.32, 0.08, 0.2, 1) 180ms both;
+}
+
+@keyframes hl-draw {
+    from { stroke-dashoffset: 704; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes hl-ring-out {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+.hl-icon {
     width: 100%;
     height: 100%;
+    display: block;
     border-radius: 24%;
     object-fit: cover;
+    opacity: 0;
+    transform: scale(0.88);
     box-shadow:
-        0 18px 48px rgba(2, 10, 16, 0.55),
-        0 0 0 1px rgba(150, 236, 255, 0.16),
-        0 0 34px rgba(96, 206, 240, 0.22);
+        0 18px 44px rgba(1, 10, 16, 0.6),
+        0 0 0 1px rgba(150, 236, 255, 0.14),
+        0 0 28px rgba(86, 198, 236, 0.18);
     -webkit-user-drag: none;
     user-select: none;
+    animation: hl-icon-in 560ms cubic-bezier(0.2, 0.9, 0.24, 1) 700ms both;
 }
 
-/* 多点中间站：起手收得快，落定前慢慢贴住，弹跳不会一帧到位 */
-@keyframes hh-mark-in {
-    0% { transform: scale(0.66) translateZ(0); opacity: 0; }
-    38% { transform: scale(0.92) translateZ(0); opacity: 1; }
-    64% { transform: scale(1.035) translateZ(0); opacity: 1; }
-    82% { transform: scale(0.994) translateZ(0); }
-    100% { transform: scale(1) translateZ(0); opacity: 1; }
+@keyframes hl-icon-in {
+    0% { opacity: 0; transform: scale(0.88); }
+    62% { opacity: 1; transform: scale(1.025); }
+    100% { opacity: 1; transform: scale(1); }
 }
 
-/* 图标落定那一下的光圈：像水被压进中心后溢出来的一层 */
-.jk-welcome-halo {
-    position: absolute;
-    inset: -46%;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(122, 226, 255, 0.32) 0%, rgba(122, 226, 255, 0.1) 42%, rgba(122, 226, 255, 0) 68%);
-    opacity: 0;
-    will-change: transform, opacity;
-    animation: hh-halo-flash 960ms cubic-bezier(0.2, 0.7, 0.3, 1) 820ms both, hh-halo-breathe 6.4s ease-in-out 2s infinite;
-}
-
-@keyframes hh-halo-flash {
-    0% { transform: scale(0.42); opacity: 0; }
-    30% { transform: scale(1.14); opacity: 0.9; }
-    62% { transform: scale(1.04); opacity: 0.62; }
-    100% { transform: scale(1); opacity: 0.4; }
-}
-
-@keyframes hh-halo-breathe {
-    0%, 100% { transform: scale(1); opacity: 0.4; }
-    50% { transform: scale(1.06); opacity: 0.55; }
-}
-
-.jk-welcome-title {
+/* 名字：两个字分开上浮，间距就是品牌字距。 */
+.hl-title {
     margin: 0;
-    font-size: clamp(32px, 9vw, 40px);
-    font-weight: 700;
-    letter-spacing: 0.34em;
-    text-indent: 0.34em;
+    display: flex;
+    align-items: baseline;
+    gap: 0.3em;
+    font-size: clamp(30px, 8.4vw, 36px);
+    font-weight: 600;
     line-height: 1.1;
-    will-change: transform, opacity;
-    animation: hh-rise-in 620ms cubic-bezier(0.22, 1, 0.36, 1) 980ms both;
+    color: #ffffff;
+    letter-spacing: 0;
 }
 
-.jk-welcome-tagline {
+.hl-title span {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    animation: hl-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hl-title span:nth-child(1) { animation-delay: 1010ms; }
+.hl-title span:nth-child(2) { animation-delay: 1090ms; }
+
+.hl-tagline {
     margin: 0;
     max-width: min(78vw, 320px);
-    white-space: normal;
-    overflow-wrap: break-word;
     text-align: center;
     font-size: 14px;
     line-height: 1.7;
     letter-spacing: 0.02em;
-    will-change: transform, opacity;
-    animation: hh-rise-in 620ms cubic-bezier(0.22, 1, 0.36, 1) 1080ms both;
+    color: #dceffa;
+    opacity: 0;
+    animation: hl-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) 1200ms both;
 }
 
-@keyframes hh-rise-in {
-    0% { transform: translate3d(0, 12px, 0); opacity: 0; }
-    60% { transform: translate3d(0, -1px, 0); opacity: 0.94; }
-    100% { transform: translate3d(0, 0, 0); opacity: 1; }
+@keyframes hl-rise {
+    0% { opacity: 0; transform: translate3d(0, 10px, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 /* --------------------------------------------------------------- 底部 */
 
-.jk-welcome-foot {
+.hl-foot {
     position: absolute;
     left: 0;
     right: 0;
@@ -550,156 +180,145 @@
     flex-direction: column;
     align-items: center;
     gap: 14px;
-    will-change: transform, opacity;
-    animation: hh-rise-in 660ms cubic-bezier(0.22, 1, 0.36, 1) 1180ms both;
+    opacity: 0;
+    animation: hl-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) 1300ms both;
 }
 
-.jk-welcome.is-leaving .jk-welcome-body,
-.jk-welcome.is-leaving .jk-welcome-foot,
-
-/* 水流已经收完，离场时别再让它冒出来 */
-.jk-welcome.is-leaving .hh-converge { opacity: 0; transition: opacity 200ms linear; }
-
-.jk-welcome-cta {
+.hl-cta {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 190px;
-    height: 52px;
-    padding: 0 36px;
-    border: 1px solid rgba(150, 236, 255, 0.46);
+    min-width: 176px;
+    height: 46px;
+    padding: 0 30px;
+    border: 1px solid rgba(150, 236, 255, 0.32);
     border-radius: 999px;
-    /* 半透明水玻璃，不是白块：底色压深，字才看得清 */
-    background:
-        linear-gradient(180deg, rgba(122, 226, 255, 0.24) 0%, rgba(24, 84, 110, 0.62) 100%),
-        rgba(6, 30, 42, 0.72);
-    box-shadow:
-        0 10px 28px rgba(2, 12, 18, 0.45),
-        inset 0 1px 0 rgba(226, 250, 255, 0.28);
-    font-size: 15.5px;
+    background: rgba(9, 46, 60, 0.72);
+    color: #f2feff;
+    font-size: 15px;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s, opacity 0.22s;
+    letter-spacing: 0.06em;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 180ms cubic-bezier(0.2, 0.9, 0.24, 1), background-color 180ms ease, border-color 180ms ease;
 }
 
-.jk-welcome-cta-label { display: block; }
+.hl-cta.is-press {
+    transform: scale(0.965);
+    background: rgba(16, 74, 94, 0.9);
+    border-color: rgba(178, 244, 255, 0.5);
+}
 
-.jk-welcome-cta.is-press { transform: scale(0.945); box-shadow: 0 6px 16px rgba(2, 12, 18, 0.35); }
+.hl-cta.is-pop {
+    animation: hl-cta-pop 380ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
 
-.jk-welcome-cta.is-pop { animation: hh-welcome-cta-pop 440ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-
-@keyframes hh-welcome-cta-pop {
-    0% { transform: scale(0.945); }
-    38% { transform: scale(1.05); }
-    66% { transform: scale(0.988); }
+@keyframes hl-cta-pop {
+    0% { transform: scale(0.965); }
+    55% { transform: scale(1.035); }
     100% { transform: scale(1); }
 }
 
-.jk-welcome-version {
+.hl-cta-label {
+    position: relative;
+    z-index: 1;
+}
+
+.hl-version {
     margin: 0;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    color: rgba(214, 235, 245, 0.74);
 }
 
-/* ------------------------------------------------------- 点按后的水圈 */
+/* ------------------------------------------------- 点「开始体验」后的一镜到底 */
 
-.hh-burst {
+/* 洞的半径放到一个自定义属性上，keyframes 直接把它从 0 推到 58vmax。 */
+@property --hl-hole {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+.hl-launch.is-opening {
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--hl-hole), rgba(0, 0, 0, 0.62) calc(var(--hl-hole) + 22px), #000 calc(var(--hl-hole) + 46px));
+    mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--hl-hole), rgba(0, 0, 0, 0.62) calc(var(--hl-hole) + 22px), #000 calc(var(--hl-hole) + 46px));
+    animation: hl-open 820ms cubic-bezier(0.42, 0.12, 0.28, 1) 120ms both, hl-out 200ms linear 860ms both;
+}
+
+@keyframes hl-open {
+    0% { --hl-hole: 0vmax; }
+    100% { --hl-hole: 58vmax; }
+}
+
+/* 兜底：遮罩万一被老 WebView 忽略，最后两百毫秒也会整层淡掉，不留一条边。 */
+@keyframes hl-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+.hl-launch.is-opening .hl-stage,
+.hl-launch.is-opening .hl-foot {
+    opacity: 0;
+    transition: opacity 140ms linear;
+}
+
+/* 洞边那一圈水：两道很薄的环，从图标大小推出去。它在遮罩里面，会跟着洞一起长。 */
+.hl-wave {
     position: absolute;
-    inset: 0;
-    z-index: 3;
+    left: 50%;
+    top: 50%;
+    z-index: 1;
     pointer-events: none;
-    contain: strict;
 }
 
-/* 水圈：不是画出来的线，是一圈有厚度的水——用环状渐变做，边缘自己化开 */
-.hh-ring {
+.hl-wave span {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 104vmax;
-    height: 104vmax;
-    margin-left: -52vmax;
-    margin-top: -52vmax;
+    width: 136px;
+    height: 136px;
+    margin: -68px 0 0 -68px;
     border-radius: 50%;
-    background: radial-gradient(closest-side,
-        rgba(168, 242, 255, 0) 76%,
-        rgba(168, 242, 255, 0.22) 86%,
-        rgba(206, 250, 255, 0.6) 93%,
-        rgba(168, 242, 255, 0.18) 98%,
-        rgba(168, 242, 255, 0) 100%);
+    border: 1px solid rgba(178, 244, 255, 0.46);
+    opacity: 0.8;
+    animation: hl-wave 860ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+.hl-wave span:nth-child(2) {
+    border-color: rgba(178, 244, 255, 0.26);
+    animation-delay: 110ms;
+}
+
+@keyframes hl-wave {
+    0% { transform: scale(0.94); opacity: 0.8; }
+    100% { transform: scale(6.2); opacity: 0; }
+}
+
+/* ----------------------------------------------------------- 降低动态效果 */
+
+.hl-launch.is-quiet .hl-glow,
+.hl-launch.is-quiet .hl-icon,
+.hl-launch.is-quiet .hl-title span,
+.hl-launch.is-quiet .hl-tagline,
+.hl-launch.is-quiet .hl-foot {
+    animation: none;
+    opacity: 1;
+    transform: none;
+}
+
+.hl-launch.is-quiet .hl-ring {
+    display: none;
+}
+
+.hl-launch.is-quiet.is-opening .hl-stage,
+.hl-launch.is-quiet.is-opening .hl-foot {
+    transition: none;
+    opacity: 1;
+}
+
+.hl-launch.is-fading {
     opacity: 0;
-    transform: scale(0.04);
-    will-change: transform, opacity;
-    animation: hh-ring-out 800ms cubic-bezier(0.3, 0.72, 0.22, 1) 200ms both;
+    transition: opacity 160ms linear;
 }
-
-.hh-ring.is-two {
-    width: 74vmax;
-    height: 74vmax;
-    margin-left: -37vmax;
-    margin-top: -37vmax;
-    background: radial-gradient(closest-side,
-        rgba(136, 238, 208, 0) 76%,
-        rgba(136, 238, 208, 0.18) 86%,
-        rgba(198, 255, 236, 0.5) 93%,
-        rgba(136, 238, 208, 0.14) 98%,
-        rgba(136, 238, 208, 0) 100%);
-    animation-delay: 300ms;
-    animation-duration: 720ms;
-}
-
-@keyframes hh-ring-out {
-    0% { transform: scale(0.04); opacity: 0.95; }
-    46% { transform: scale(0.8); opacity: 0.66; }
-    78% { transform: scale(1.14); opacity: 0.3; }
-    100% { transform: scale(1.32); opacity: 0; }
-}
-
-/* 水铺开：一层半透明的水从中间漫上来，边缘化开，不留硬边 */
-.hh-fill {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 150vmax;
-    height: 150vmax;
-    margin-left: -75vmax;
-    margin-top: -75vmax;
-    border-radius: 50%;
-    background: radial-gradient(circle,
-        rgba(168, 242, 255, 0.2) 0%,
-        rgba(126, 220, 246, 0.16) 26%,
-        rgba(52, 142, 178, 0.1) 48%,
-        rgba(10, 46, 62, 0.05) 68%,
-        rgba(4, 18, 27, 0) 86%);
-    opacity: 0;
-    transform: scale(0.06);
-    will-change: transform, opacity;
-    animation: hh-fill-out 780ms cubic-bezier(0.3, 0.72, 0.22, 1) 210ms both;
-}
-
-@keyframes hh-fill-out {
-    0% { transform: scale(0.06); opacity: 0; }
-    24% { opacity: 0.95; }
-    62% { transform: scale(0.7); opacity: 0.8; }
-    100% { transform: scale(1); opacity: 0; }
-}
-
-/* 冷启动时 index.html 的遮罩已经把「水汇成图标」演完了：这里接着那一帧走，
-   不重播汇聚、不重播图标弹跳，只让说明与按钮浮上来，避免图标闪两次。 */
-
-
-/* 系统要求减少动态效果：所有动画停住，直接显示静态一帧 */
-.jk-welcome.is-quiet *,
-.jk-welcome.is-quiet {
-    animation: none !important;
-    transition: none !important;
-}
-
-.jk-welcome.is-quiet .jk-welcome-halo { opacity: 0.4; }
-.jk-welcome.is-quiet .hh-burst { display: none; }
-.jk-welcome.is-quiet .hh-converge { display: none; }

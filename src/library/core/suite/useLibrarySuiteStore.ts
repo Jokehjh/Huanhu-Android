@@ -12,6 +12,25 @@ import { LIBRARY_SUITE_INITIAL_CHOICE } from './librarySuites';
 // 切换走 app/switchLibrarySuite，它会先校验。
 
 const LIBRARY_SUITE_STORAGE_KEY = 'library_suite';
+// 默认界面从「墙」改成「网格」的那一次迁移：只跑一遍，之后用户在设置里怎么选都算他的。
+const GRID_DEFAULT_MIGRATION_KEY = 'huanhu.library.suite.grid-default.v1';
+
+/** 把旧默认（bravais）搬到 grid 一次；用户自己选过的其它套件不动。 */
+const migrateLegacyDefaultSuite = () => {
+    if (typeof window === 'undefined') return;
+    try {
+        if (localStorage.getItem(GRID_DEFAULT_MIGRATION_KEY) === '1') return;
+        const stored = localStorage.getItem(LIBRARY_SUITE_STORAGE_KEY);
+        if (!stored || stored === 'bravais') {
+            localStorage.setItem(LIBRARY_SUITE_STORAGE_KEY, 'grid');
+        }
+        localStorage.setItem(GRID_DEFAULT_MIGRATION_KEY, '1');
+    } catch {
+        // 存储不可用时不迁移，先用本次进程内的初始选择。
+    }
+};
+
+migrateLegacyDefaultSuite();
 
 const readStoredSuite = (): LibrarySuiteId | null => {
     if (typeof window === 'undefined') return null;

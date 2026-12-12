@@ -4,16 +4,16 @@ import { readReducedMotion } from '../../stores/useMotionSettingsStore';
 import '../../styles/welcomeSplash.css';
 
 // src/components/welcome/WelcomeSplash.tsx
-// 第一次打开、以及每次版本号变了（覆盖安装）时出现的开屏：
-// 背景是流动的湖水，几层半透明水流从四面八方聚到正中间，收成图标；
-// 图标落定后名字、说明、按钮依次浮现。点「开始体验」中间开出一个洞，
-// 洞沿着一圈水波一直涨到四角，露出下面的软件本体——不点就停在这里，不会自己走。
+// 第一次打开、以及每次版本号变了（覆盖安装）时出现的开屏（v4「光环」）：
+// 深湖底亮起一团中心微光 → 一圈细光环顺时针画满 → 环里落出图标 →
+// 「幻」「湖」两个字上浮 → 说明、按钮、版本号。
+// 点「开始体验」中间开出一个洞，洞沿着一圈水波涨到四角，露出下面的软件本体。
 
 const STORAGE_KEY = 'huanhu.welcome.version';
-// 和 welcomeSplash.css 里的时长对齐：先让文字退场，160ms 后水面从中间荡开，
-// 860ms 长到盖满整块屏幕（一镜到底），再多留 60ms 收尾。
-const REVEAL_DELAY_MS = 160;
-const REVEAL_MS = 860;
+// 和 welcomeSplash.css 里的时长对齐：先让文字退场，120ms 后水面从中间荡开，
+// 820ms 长到盖满整块屏幕（一镜到底），再多留 60ms 收尾。
+const REVEAL_DELAY_MS = 120;
+const REVEAL_MS = 820;
 const TAIL_MS = 60;
 
 type Phase = 'enter' | 'leaving' | 'fading' | 'gone';
@@ -24,12 +24,7 @@ const INK_SOFT = '#dceffa';
 const INK_FAINT = 'rgba(214, 235, 245, 0.74)';
 
 /** 和 welcomeSplash.css 里的底色一致，写在这里是为了任何样式表都盖不掉。 */
-const SHELL_BACKGROUND = [
-    'radial-gradient(120% 78% at 50% 26%, rgba(33, 116, 148, 0.42) 0%, rgba(6, 32, 45, 0) 62%)',
-    'radial-gradient(96% 60% at 14% 88%, rgba(38, 140, 118, 0.28) 0%, rgba(4, 18, 27, 0) 70%)',
-    'radial-gradient(90% 56% at 88% 74%, rgba(28, 92, 140, 0.3) 0%, rgba(4, 18, 27, 0) 72%)',
-    'linear-gradient(180deg, #06202d 0%, #04121b 56%, #030d14 100%)',
-].join(', ');
+const SHELL_BACKGROUND = 'linear-gradient(180deg, #071b24 0%, #04121b 52%, #020a0f 100%)';
 
 export const WelcomeSplash: React.FC = () => {
     const { t } = useTranslation();
@@ -41,19 +36,11 @@ export const WelcomeSplash: React.FC = () => {
             return 'enter';
         }
     });
-    // 会聚点要落在图标上，而不是屏幕正中：量一次图标中心相对屏幕中心的位移。
-    const [focusY, setFocusY] = useState(0);
-    const mark = useRef<HTMLDivElement | null>(null);
     const reduced = useRef(false);
     const timers = useRef<number[]>([]);
     const cta = useRef<HTMLButtonElement | null>(null);
 
     useEffect(() => {
-        const el = mark.current;
-        if (el) {
-            const rect = el.getBoundingClientRect();
-            setFocusY(Math.round(rect.top + rect.height / 2 - window.innerHeight / 2));
-        }
         reduced.current = readReducedMotion('uiMicroMotion');
         return () => {
             timers.current.forEach(id => window.clearTimeout(id));
@@ -104,7 +91,7 @@ export const WelcomeSplash: React.FC = () => {
 
     return (
         <div
-            className={`jk-welcome${phase === 'leaving' ? ' is-leaving is-revealing' : ''}${phase === 'fading' ? ' is-fading' : ''}${reduced.current ? ' is-quiet' : ''}`}
+            className={`hl-launch${phase === 'leaving' ? ' is-opening' : ''}${phase === 'fading' ? ' is-fading' : ''}${reduced.current ? ' is-quiet' : ''}`}
             role="dialog"
             aria-modal="true"
             aria-label={t('welcome.title')}
@@ -112,43 +99,34 @@ export const WelcomeSplash: React.FC = () => {
                 backgroundColor: '#04121b',
                 backgroundImage: SHELL_BACKGROUND,
                 color: INK,
-                ['--hh-focus-y' as string]: `${focusY}px`,
             }}
         >
-            {/* 底：单独一层不透明深湖色。无论外面套什么主题、系统怎么改配色，
-               这一层都保证底是深的，字才压得住。 */}
-            <div className="jk-welcome-veil" aria-hidden />
+            {/* 底：单独一层不透明深湖渐变，主题改不动它 */}
+            <div className="hl-veil" aria-hidden />
 
-            {/* 背景：流动的湖水，几道很宽的水带缓慢横移 */}
-            <div className="jk-welcome-bg" aria-hidden>
-                <span className="hh-flow is-a" />
-                <span className="hh-flow is-b" />
-                <span className="hh-flow is-c" />
-                <span className="hh-flow is-d" />
-            </div>
+            {/* 中心一团微光：先亮起来，之后一直淡淡地待着 */}
+            <div className="hl-glow" aria-hidden />
 
-            {/* 汇聚：三整块锥形水光从四周收向中心，中心一团亮水，外加两圈收缩的水涡 */}
-            <div className="hh-converge" aria-hidden>
-                <span className="hh-inflow" />
-                <span className="hh-inflow is-mint" />
-                <span className="hh-inflow is-sheet" />
-                <span className="hh-core" />
-            </div>
-
-            <div className="jk-welcome-body">
-                <div className="jk-welcome-icon" ref={mark}>
-                    <span className="jk-welcome-halo" aria-hidden />
-                    <img src="/huanhu-icon.png" alt="" draggable={false} />
+            <div className="hl-stage">
+                <div className="hl-mark">
+                    {/* 细光环：靠 dashoffset 从 12 点方向画满一圈 */}
+                    <svg className="hl-ring" viewBox="0 0 240 240" aria-hidden focusable="false">
+                        <circle cx="120" cy="120" r="112" />
+                    </svg>
+                    <img className="hl-icon" src="/huanhu-icon.png" alt="" draggable={false} />
                 </div>
-                <h1 className="jk-welcome-title" style={{ color: INK }}>幻湖</h1>
-                <p className="jk-welcome-tagline" style={{ color: INK_SOFT }}>{t('welcome.tagline')}</p>
+                <h1 className="hl-title" style={{ color: INK }}>
+                    <span>幻</span>
+                    <span>湖</span>
+                </h1>
+                <p className="hl-tagline" style={{ color: INK_SOFT }}>{t('welcome.tagline')}</p>
             </div>
 
-            <div className="jk-welcome-foot">
+            <div className="hl-foot">
                 <button
                     ref={cta}
                     type="button"
-                    className="jk-welcome-cta"
+                    className="hl-cta"
                     data-jk-press="none"
                     style={{ color: INK }}
                     onPointerDown={pressDown}
@@ -156,21 +134,20 @@ export const WelcomeSplash: React.FC = () => {
                     onPointerCancel={pressUp}
                     onPointerLeave={pressUp}
                     onAnimationEnd={(event) => {
-                        if (event.animationName === 'hh-welcome-cta-pop') cta.current?.classList.remove('is-pop');
+                        if (event.animationName === 'hl-cta-pop') cta.current?.classList.remove('is-pop');
                     }}
                     onClick={start}
                 >
-                    <span className="jk-welcome-cta-label">{t('welcome.start')}</span>
+                    <span className="hl-cta-label">{t('welcome.start')}</span>
                 </button>
-                <p className="jk-welcome-version" style={{ color: INK_FAINT }}>v{__APP_VERSION__}</p>
+                <p className="hl-version" style={{ color: INK_FAINT }}>v{__APP_VERSION__}</p>
             </div>
 
-            {/* 点下去才生成水圈：两圈透明水波从中间荡开，吃掉整页后进软件 */}
+            {/* 点下去才生成水波：两道薄环从图标大小推出去，跟洞一起长到四角 */}
             {phase !== 'enter' && !reduced.current ? (
-                <div className="hh-burst" aria-hidden>
-                    <span className="hh-ring is-one" />
-                    <span className="hh-ring is-two" />
-                    <span className="hh-fill" />
+                <div className="hl-wave" aria-hidden>
+                    <span />
+                    <span />
                 </div>
             ) : null}
         </div>

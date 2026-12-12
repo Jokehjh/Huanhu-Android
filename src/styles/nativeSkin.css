@@ -693,7 +693,7 @@ html[data-jk-native='true'] .bravais-wall-hint-text {
 
 /* 眉头：Porcelain 的小字距 + 一道赤陶短线（装饰，读屏不读）。 */
 html[data-jk-native='true'] .bravais-wall-hint-text::before {
-    content: "JOKE · LIBRARY";
+    content: "幻湖 · 资料库";
     display: block;
     margin-bottom: 14px;
     padding-left: 22px;
