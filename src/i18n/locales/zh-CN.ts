@@ -9038,6 +9038,8 @@ export default {
   "welcome": {
     "title": "欢迎使用幻湖",
     "tagline": "歌词一句一句亮起，点开就能跟着唱。",
-    "start": "开始体验"
+    "start": "开始体验",
+    "pitch1": "逐字亮起的歌词，唱到哪儿亮到哪儿。",
+    "pitch2": "网易云、酷狗、QQ 音乐、本地库，一处全搜到。"
   }
 } as const;

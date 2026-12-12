@@ -21,7 +21,6 @@ type Phase = 'enter' | 'leaving' | 'fading' | 'gone';
 /** 关键颜色直接写在元素上，避免被主题变量或系统强制配色冲淡。 */
 const INK = '#ffffff';
 const INK_SOFT = '#dceffa';
-const INK_FAINT = 'rgba(214, 235, 245, 0.74)';
 
 /** 和 welcomeSplash.css 里的底色一致，写在这里是为了任何样式表都盖不掉。 */
 const SHELL_BACKGROUND = 'linear-gradient(180deg, #071b24 0%, #04121b 52%, #020a0f 100%)';
@@ -42,7 +41,11 @@ export const WelcomeSplash: React.FC = () => {
 
     useEffect(() => {
         reduced.current = readReducedMotion('uiMicroMotion');
+        // 开屏这层是满屏深色，但页面/窗口如果还是浅色，屏幕四边会透出细细一圈白边。
+        // 挂载期间给 <html> 打个标记，把底一起压深，退场时再摘掉。
+        document.documentElement.classList.add('hl-splash-active');
         return () => {
+            document.documentElement.classList.remove('hl-splash-active');
             timers.current.forEach(id => window.clearTimeout(id));
             timers.current = [];
         };
@@ -119,7 +122,11 @@ export const WelcomeSplash: React.FC = () => {
                     <span>幻</span>
                     <span>湖</span>
                 </h1>
-                <p className="hl-tagline" style={{ color: INK_SOFT }}>{t('welcome.tagline')}</p>
+                <div className="hl-pitch">
+                    <p className="hl-tagline" style={{ color: INK_SOFT }}>{t('welcome.tagline')}</p>
+                    <p className="hl-tagline is-second" style={{ color: INK_SOFT }}>{t('welcome.pitch1')}</p>
+                    <p className="hl-tagline is-third" style={{ color: INK_SOFT }}>{t('welcome.pitch2')}</p>
+                </div>
             </div>
 
             <div className="hl-foot">
@@ -140,7 +147,6 @@ export const WelcomeSplash: React.FC = () => {
                 >
                     <span className="hl-cta-label">{t('welcome.start')}</span>
                 </button>
-                <p className="hl-version" style={{ color: INK_FAINT }}>v{__APP_VERSION__}</p>
             </div>
 
             {/* 点下去才生成水波：两道薄环从图标大小推出去，跟洞一起长到四角 */}

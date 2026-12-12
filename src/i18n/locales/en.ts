@@ -9040,6 +9040,8 @@ export default {
   "welcome": {
     "title": "Welcome to Huanhu",
     "tagline": "Lyrics light up line by line, ready to sing along.",
-    "start": "Get started"
+    "start": "Get started",
+    "pitch1": "Lyrics light up word by word, right on the beat.",
+    "pitch2": "NetEase, Kugou, QQ Music and local files — one search box."
   }
 } as const;
