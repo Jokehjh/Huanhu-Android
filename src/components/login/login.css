@@ -137,5 +137,9 @@
         max-height: calc(100vh - 24px) !important;
         max-height: calc(100dvh - 24px) !important;
         min-height: 0 !important;
+        /* 排版原样，整块按 0.84 画小：行高、字号、二维码、留白一起缩，比例不变，
+           四周也才留得出边——不然在 800×360 的横屏上它就是一块贴着四边的板子。
+           zoom 是排版级缩放，字仍然是按最终大小栅格化的，不糊。 */
+        zoom: 0.84;
     }
 }

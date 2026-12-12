@@ -193,7 +193,9 @@ export const PlatformColumn: React.FC<PlatformColumnProps> = ({ rows, chosenId, 
                 onKeyDown={handleKeyDown}
                 onScroll={readMore}
                 onMouseLeave={() => setPointed(null)}
-                className={`relative min-h-0 rounded-lg outline-none ${lie === 'column' ? 'st-scroll flex flex-1 flex-col overflow-y-auto overscroll-contain' : 'login-row-scroll flex gap-1 overflow-x-auto overscroll-x-contain'}`}
+                // overflow-x-hidden：竖着那一列只上下滚。只写 overflow-y-auto 时另一轴会算成 auto，
+                // 横屏矮屏里那几行一宽，底下就冒出一条横的滚动条（窗口左下角那道灰条）。
+                className={`relative min-h-0 rounded-lg outline-none ${lie === 'column' ? 'st-scroll flex flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain' : 'login-row-scroll flex gap-1 overflow-x-auto overscroll-x-contain'}`}
                 style={fade ? { WebkitMaskImage: fade, maskImage: fade } : undefined}
             >
                 <div
