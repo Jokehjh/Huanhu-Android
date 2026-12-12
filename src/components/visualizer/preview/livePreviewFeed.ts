@@ -19,6 +19,7 @@ export type LivePreviewContent = {
     /** Seconds; 0 when the player does not know it. */
     duration: number;
     songTitle?: string;
+    songArtist?: string;
     coverUrl?: string | null;
     currentLineIndex: number;
     /** One per song, as the player's seed is, so a style tells a new song from the same one. */
@@ -106,6 +107,7 @@ const sameContent = (a: LivePreviewContent | null, b: LivePreviewContent | null)
         && a.lines === b.lines
         && a.duration === b.duration
         && a.songTitle === b.songTitle
+        && a.songArtist === b.songArtist
         && a.coverUrl === b.coverUrl
         && a.currentLineIndex === b.currentLineIndex
         && a.seed === b.seed)

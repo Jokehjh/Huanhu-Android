@@ -18,10 +18,11 @@
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
-        <item name="android:windowBackground">@color/foliaWindowBackground</item>
-        <item name="android:statusBarColor">@color/foliaWindowBackground</item>
-        <item name="android:navigationBarColor">@color/foliaWindowBackground</item>
+        <item name="android:windowBackground">@color/foliaLaunchBackground</item>
+        <!-- 系统那层启动窗口结束之后交给正文主题：不写这一条，compat 会退回默认主题，闪一下亮底。 -->
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:statusBarColor">@color/foliaLaunchBackground</item>
+        <item name="android:navigationBarColor">@color/foliaLaunchBackground</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>

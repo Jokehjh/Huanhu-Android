@@ -2,9 +2,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useModMarketStore } from '../../../../mods/market/useModMarketStore';
 import { useDesktopSettingsStore } from '../../../../stores/useDesktopSettingsStore';
-import { Group, Row, Select, Toggle, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
+import { Group, Row, Toggle, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 import { useSettingsPage } from './settingsPageContext';
-import { IS_ANDROID_WEBVIEW } from '../../../../utils/platform';
 
 // src/components/modal/settings/pages/ModsPage.tsx
 // The 模组 page (desktop app only): the mod system's master switch, the community mods switch (Folium 2.0, the
@@ -17,8 +16,6 @@ const MANAGER: SettingsGroupDef = { id: 'modList', titleKey: 'mods.title' };
 
 const O = {
     enabled: option(SYSTEM, 'enableModSystem', 'options.enableModSystem'),
-    resolution: option(SYSTEM, 'modResolutionGuard', 'options.modResolutionGuard', { available: () => IS_ANDROID_WEBVIEW }),
-    resolutionLevel: option(SYSTEM, 'modResolutionGuardLevel', 'options.modResolutionGuardLevel', { available: () => IS_ANDROID_WEBVIEW }),
     community: option(SYSTEM, 'enableCommunityMods', 'options.enableCommunityMods'),
     market: option(MANAGER, 'modMarket', 'mods.market'),
 };
@@ -30,10 +27,6 @@ const ModsPage: React.FC = () => {
     const { onOpenModsWindow } = useSettingsPage();
     const enabled = useDesktopSettingsStore(state => state.modSystemEnabled);
     const setEnabled = useDesktopSettingsStore(state => state.handleToggleModSystem);
-    const resolutionGuard = useDesktopSettingsStore(state => state.modResolutionGuardEnabled);
-    const setResolutionGuard = useDesktopSettingsStore(state => state.handleToggleModResolutionGuard);
-    const resolutionLevel = useDesktopSettingsStore(state => state.modResolutionGuardLevel);
-    const setResolutionLevel = useDesktopSettingsStore(state => state.handleSetModResolutionGuardLevel);
     const communityEnabled = useDesktopSettingsStore(state => state.modCommunityEnabled);
     const setCommunityEnabled = useDesktopSettingsStore(state => state.handleToggleCommunityMods);
     // From the background update check (mainWindowStart); 0 until it has read the market.
@@ -41,30 +34,10 @@ const ModsPage: React.FC = () => {
 
     return (
         <>
-            <Group def={SYSTEM} bare>
+            <Group def={SYSTEM}>
                 <Row option={O.enabled} hint={t('options.enableModSystemDesc')} note={t('options.enableModSystemDescSub')}>
                     <Toggle checked={enabled} onChange={setEnabled} />
                 </Row>
-                {IS_ANDROID_WEBVIEW && (
-                    <>
-                        <Row option={O.resolution} hint={t('options.modResolutionGuardDesc')} note={t('options.modResolutionGuardDescSub')}>
-                            <Toggle checked={resolutionGuard} onChange={setResolutionGuard} />
-                        </Row>
-                        {resolutionGuard && (
-                            <Row option={O.resolutionLevel} hint={t('options.modResolutionGuardLevelDesc')}>
-                                <Select
-                                    value={resolutionLevel}
-                                    options={[
-                                        { value: 'light', label: t('options.modResolutionGuardLight') },
-                                        { value: 'medium', label: t('options.modResolutionGuardMedium') },
-                                        { value: 'strong', label: t('options.modResolutionGuardStrong') },
-                                    ]}
-                                    onChange={setResolutionLevel}
-                                />
-                            </Row>
-                        )}
-                    </>
-                )}
                 <Row option={O.community} hint={t('options.enableCommunityModsDesc')}>
                     <Toggle checked={communityEnabled} disabled={!enabled} onChange={(next) => { void setCommunityEnabled(next); }} />
                 </Row>

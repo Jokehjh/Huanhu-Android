@@ -8,10 +8,10 @@ import type { SettingsGroupDef } from './options';
 // gives it a tab in the page header and makes it a place a link or a search hit can land.
 
 /** The card rows sit in; the folded group draws the same one. st-card is what a row's hairline looks for. */
-export const GROUP_CARD_CLASS = 'st-card overflow-hidden rounded-xl bg-[var(--st-card)] shadow-[0_0_0_1px_var(--st-line)]';
+export const GROUP_CARD_CLASS = 'st-card overflow-hidden rounded-[20px] bg-[var(--st-card)]';
 
 /** Space above a group; the first one on a page sits a little closer, under the header's hairline. */
-export const GROUP_SPACING_CLASS = 'mt-7 first:mt-5';
+export const GROUP_SPACING_CLASS = 'mt-6 first:mt-2';
 
 type GroupProps = {
     def: SettingsGroupDef;
@@ -33,8 +33,8 @@ export const Group: React.FC<GroupProps> = ({ def, bare, action, preview, foot, 
     return (
         <SettingsAnchor anchorId={def.id} label={title} className={GROUP_SPACING_CLASS}>
             {!bare && (
-                <div className="mb-2 flex min-h-6 items-center justify-between gap-3 px-1">
-                    <h3 className="text-[13px] font-semibold leading-5 text-[color:var(--st-t2)]">{title}</h3>
+                <div className="mb-2 flex min-h-5 items-center justify-between gap-3 px-2">
+                    <h3 className="text-[12px] font-semibold leading-[18px] tracking-[0.06em] text-[color:var(--st-t3)]">{title}</h3>
                     {action}
                 </div>
             )}

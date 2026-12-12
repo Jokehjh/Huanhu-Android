@@ -1,9 +1,9 @@
 {
   "appId": "io.github.jokehjh.joke",
-  "appName": "Joke",
+  "appName": "幻湖",
   "webDir": "dist",
   "loggingBehavior": "debug",
-  "backgroundColor": "#09090b",
+  "backgroundColor": "#04121b",
   "android": {
     "allowMixedContent": true
   },
@@ -15,14 +15,14 @@
   "plugins": {
     "SplashScreen": {
       "launchAutoHide": true,
-      "launchShowDuration": 200,
-      "backgroundColor": "#09090b",
+      "launchShowDuration": 0,
+      "backgroundColor": "#04121B",
       "showSpinner": false
     },
     "StatusBar": {
       "overlaysWebView": true,
-      "style": "LIGHT",
-      "backgroundColor": "#09090b"
+      "style": "DARK",
+      "backgroundColor": "#00000000"
     }
   }
 }

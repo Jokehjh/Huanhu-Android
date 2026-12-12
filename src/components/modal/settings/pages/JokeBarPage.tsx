@@ -29,7 +29,7 @@ const JokeBarPage: React.FC = () => {
 
     return (
         <>
-            <Group def={LAYOUT} bare>
+            <Group def={LAYOUT}>
                 <Row label={t('jokeBar.size')} note={t('jokeBar.sizeDesc')}>
                     <Slider
                         value={scale}
@@ -52,7 +52,7 @@ const JokeBarPage: React.FC = () => {
                     />
                 </Row>
             </Group>
-            <Group def={BEHAVIOR} bare>
+            <Group def={BEHAVIOR}>
                 <Row label={t('jokeBar.autoHide')} note={t('jokeBar.autoHideDesc')}>
                     <Toggle checked={autoHide} onChange={setAutoHide} />
                 </Row>

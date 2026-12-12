@@ -58,7 +58,9 @@
     transition-timing-function: var(--st-ease-out);
 }
 
-/* ---- a row's hairline: above every row but the first of its card */
+/* ---- a row's hairline: above every row but the first of its card. Lists elsewhere in the app still
+   read by it; inside the settings window's page it is off, because 屿灵's settings has no rules
+   between rows and the taller rows already carry their own rhythm. */
 .st-row::before {
     content: '';
     position: absolute;
@@ -76,6 +78,11 @@
 .st-card > .st-row:first-child::before,
 .st-card > .st-unfold:first-child > div > .st-row:first-child::before {
     display: none;
+}
+
+[data-folia-settings-content] .st-row::before,
+html[data-jk-native='true'] [data-folia-settings-content] .st-row::before {
+    display: none !important;
 }
 
 /* ---- unfolding: a grid row that grows from nothing to its content's height */
@@ -166,4 +173,40 @@
         inset 0 0 0 1px var(--st-line2),
         0 0 0 2px var(--st-swatch-gap, var(--st-card)),
         0 0 0 3.5px var(--st-t1);
+}
+
+/* ---- the side list's items: 屿灵's are a plain column of names, 44 tall, 14 round, and the one in
+   view a wash of its accent under accent-coloured text that still reads against the surface - so
+   the accent is pulled toward the text colour rather than laid down as it is. */
+.st-nav-item {
+    display: flex;
+    height: 44px;
+    width: 100%;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: left;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--text-primary) 62%, transparent);
+    transition:
+        background-color var(--st-dur-fast) var(--st-ease-standard),
+        color var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.st-nav-item:hover {
+    background: var(--st-fill);
+    color: var(--st-t1);
+}
+
+.st-nav-item[aria-current='page'] {
+    background: color-mix(in srgb, var(--st-accent) 13%, transparent);
+    color: color-mix(in srgb, var(--st-accent) 78%, var(--text-primary));
+    font-weight: 600;
+}
+
+.st-nav-item[aria-current='page']:hover {
+    background: color-mix(in srgb, var(--st-accent) 17%, transparent);
 }

@@ -6,9 +6,7 @@ import { loadCachedOrFetchCover } from './services/coverCache';
 import SceneHost from './components/scenes/engine/SceneHost';
 import CommandPalette from './components/command-palette/CommandPalette';
 import AddToPlaylistHost from './components/app/AddToPlaylistHost';
-import ScratchpadHost from './components/app/scratchpad/ScratchpadHost';
 import { SongNotePinHost } from './components/song-notes/SongNoteProgress';
-import { useScratchpadPlayback, useScratchpadQueuePort } from './components/app/scratchpad/useScratchpadPlayback';
 import { useCommandPalette } from './components/command-palette/useCommandPalette';
 import { useCommandPaletteContext } from './hooks/useCommandPaletteContext';
 import { useReducedMotionFor } from './hooks/useReducedMotionFor';
@@ -22,7 +20,6 @@ import LoginHost from './components/login/LoginHost';
 import { useSettingsDialogModel } from './components/app/dialogs/useSettingsDialogModel';
 import AppOverlays from './components/app/overlays/AppOverlays';
 import SurfacePlaybackHost from './components/app/playback/surface/SurfacePlaybackHost';
-import PonderHost from './components/ponder/PonderHost';
 // Lazy so animejs (~38KB gz) stays out of the bootstrap chunk: this overlay only ever draws when the
 // animation switch is on AND the mode is automix, both off by default, so it is mounted only then.
 const AutomixTransitionAnimation = lazy(() => import('./components/app/overlays/AutomixTransitionAnimation'));
@@ -30,10 +27,9 @@ const loadLattice = () => import('./components/app/lattice/Lattice');
 const Lattice = lazy(loadLattice);
 import { useVisualizerAroundWall, wallExitCompleted, WALL_LAYER } from './components/app/lattice/wallLayer';
 import { useMorphKeepsHost } from './components/collectionFlight';
-import { UserGuideModal } from './components/modal/UserGuideModal';
 import ReleaseNotesDialog from './components/modal/ReleaseNotesDialog';
 import LegacyModelsPrompt from './components/modal/LegacyModelsPrompt';
-import { PlaybackEntryViewPrompt } from './components/modal/playback-entry-view/PlaybackEntryViewPrompt';
+import { SourcesOnboardingPrompt } from './components/modal/playback-entry-view/SourcesOnboardingPrompt';
 import { LocalFolderAccessPrompt } from './components/local-folder-access/LocalFolderAccessPrompt';
 import { useStartupExperienceGate } from './hooks/useStartupExperienceGate';
 import { useAppDialogsModel } from './components/app/dialogs/useAppDialogsModel';
@@ -2279,8 +2275,6 @@ export default function App() {
         onPopCollectionTo: popCollectionTo,
         onBackCollection: backCollection,
     });
-    const scratchpadPlayback = useScratchpadPlayback(homeModel.surfaceProps, handleQueueAddAndPlay, seekMainAudio);
-    const scratchpadQueue = useScratchpadQueuePort(playSong, setQueueOrder, shuffleQueue);
     const playerDisplayCatalogIndex = useMemo(() => buildLocalLibraryIndex(
         localLibraryCatalog.entities,
         localLibraryCatalog.assignments,
@@ -2983,10 +2977,6 @@ export default function App() {
             {/* 旧版 automix 模型留在用户自选目录里时，问一次要不要删；没有就什么都不画。 */}
             <LegacyModelsPrompt isDaylight={isDaylight} />
 
-            {/* 思索教程。常驻的只有悬停探测和提示胶囊；教程层自己走 React.lazy，
-                animejs 不进 bootstrap chunk。 */}
-            <PonderHost theme={theme} isDaylight={isDaylight} />
-
             {currentView === 'player' && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && (
                 <PlayerPanel model={playerPanelModel} />
             )}
@@ -3002,14 +2992,6 @@ export default function App() {
                 onAddSongsToNavidromePlaylist={addPickedSongsToNavidromePlaylist}
                 onCreateNavidromePlaylistWithSongs={createNavidromePlaylistWithSongs}
                 isFoliaSongLiked={isFoliaSongLiked}
-            />
-
-            {/* 速记簿：左缘的把手与滑出的抽屉，非模态，三个视图里都在；播放页隐藏 UI 时把手跟着藏起来。 */}
-            <ScratchpadHost
-                isDaylight={isDaylight}
-                playback={scratchpadPlayback}
-                queue={scratchpadQueue}
-                isHandleHidden={currentView === 'player' && isPlayerChromeHidden}
             />
 
             {/* 胶囊槽位「记下这个时刻」弹出的小框：全局一份，钉在点下的那个按钮上方。 */}
@@ -3053,8 +3035,7 @@ export default function App() {
                 isDaylight={isDaylight}
                 onClose={startupExperience.closeReleaseNotes}
             />
-            <UserGuideModal theme={theme} />
-            <PlaybackEntryViewPrompt theme={theme} />
+            <SourcesOnboardingPrompt theme={theme} />
             <LocalFolderAccessPrompt theme={theme} />
             {/* With 自动 AI 分词 on, segments a song that has no saved split by itself (issue #960). */}
             <AutoLyricSegmentationHost visualizerMode={visualizerMode} isLyricsLoading={isLyricsLoading} save={lyricSegmentationActions.save} />

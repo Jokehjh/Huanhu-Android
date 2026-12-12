@@ -50,45 +50,28 @@ describe('playback entry view store', () => {
         expect((await loadStore({ [ENTRY_VIEW_KEY]: '' })).getState().playbackEntryView).toBe('player');
     });
 
-    it('persists stay and marks the question as answered', async () => {
+    it('persists stay', async () => {
         const store = await loadStore();
         store.getState().setPlaybackEntryView('stay');
         expect(storage.get(ENTRY_VIEW_KEY)).toBe('stay');
-        expect(store.getState().hasChosenPlaybackEntryView).toBe(true);
         expect((await loadStore(Object.fromEntries(storage))).getState().playbackEntryView).toBe('stay');
     });
 
-    // 2026-10-10：首启提问分两页。「资料库界面」那一页每个安装问一次（自己的标记 library_suite_prompt_seen，不看版本）——
-    // 回答过旧版单页提问的安装只剩这一页；播放视图那一页仍只看 playback_entry_view_chosen。
-    it('opens with the pages still owed, and records both as answered when it closes', async () => {
+    // 2026-12-12：启动引导里不再问「资料库界面」「播放后进入的视图」，只剩桌面版首启的「用哪些平台听歌」。
+    it('only opens for the sources page, and says so when nothing is owed', async () => {
         const fresh = await loadStore();
-        expect(fresh.getState().requestPlaybackEntryViewPrompt({ withLibrarySuite: true })).toBe(true);
-        expect(fresh.getState().promptPages).toEqual(['library-suite', 'playback-entry-view']);
+        expect(fresh.getState().requestPlaybackEntryViewPrompt()).toBe(false);
+        expect(fresh.getState().isPlaybackEntryViewPromptOpen).toBe(false);
+
+        expect(fresh.getState().requestPlaybackEntryViewPrompt({ withSources: true })).toBe(true);
+        expect(fresh.getState().promptPages).toEqual(['sources']);
+        expect(fresh.getState().isPlaybackEntryViewPromptOpen).toBe(true);
+
+        // 已经开着就不再叠一层。
+        expect(fresh.getState().requestPlaybackEntryViewPrompt({ withSources: true })).toBe(false);
+
         fresh.getState().closePlaybackEntryViewPrompt();
-        expect(storage.get('playback_entry_view_chosen')).toBe('true');
-        expect(storage.get('library_suite_prompt_seen')).toBe('true');
-        expect(fresh.getState().requestPlaybackEntryViewPrompt({ withLibrarySuite: true })).toBe(false);
-
-        const answeredBefore = await loadStore({ playback_entry_view_chosen: 'true' });
-        expect(answeredBefore.getState().requestPlaybackEntryViewPrompt({ withLibrarySuite: true })).toBe(true);
-        expect(answeredBefore.getState().promptPages).toEqual(['library-suite']);
-
-        // 只有一套 suite 的构建不问界面：答过播放视图就什么都不问。
-        const singleSuite = await loadStore({ playback_entry_view_chosen: 'true' });
-        expect(singleSuite.getState().requestPlaybackEntryViewPrompt({ withLibrarySuite: false })).toBe(false);
-        expect((await loadStore()).getState().requestPlaybackEntryViewPrompt()).toBe(true);
-    });
-
-    // Folium 2.0 S8：全新安装欠的音源那一页排在最前；答过与否记在主进程，这里只按调用方说的加不加。
-    it('puts the sources page first when the caller says it is owed', async () => {
-        const fresh = await loadStore();
-        expect(fresh.getState().requestPlaybackEntryViewPrompt({ withSources: true, withLibrarySuite: true })).toBe(true);
-        expect(fresh.getState().promptPages).toEqual(['sources', 'library-suite', 'playback-entry-view']);
-
-        const answeredBoth = await loadStore({ playback_entry_view_chosen: 'true', library_suite_prompt_seen: 'true' });
-        expect(answeredBoth.getState().requestPlaybackEntryViewPrompt({ withSources: false, withLibrarySuite: true })).toBe(false);
-        expect(answeredBoth.getState().requestPlaybackEntryViewPrompt({ withSources: true, withLibrarySuite: true })).toBe(true);
-        expect(answeredBoth.getState().promptPages).toEqual(['sources']);
+        expect(fresh.getState().isPlaybackEntryViewPromptOpen).toBe(false);
     });
 
     it('recognises exactly the three values', () => {

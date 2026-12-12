@@ -25,6 +25,7 @@ export const readLivePreviewContent = (state = usePlaybackStore.getState()): Liv
         lines,
         duration: Number.isFinite(duration) && duration > 0 ? duration : 0,
         songTitle: song?.name,
+        songArtist: song?.artist,
         coverUrl: selectDisplayCoverUrl(state),
         currentLineIndex: state.currentLineIndex,
         seed: `live-preview-${song?.id ?? 'none'}`,

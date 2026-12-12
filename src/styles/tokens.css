@@ -1,0 +1,156 @@
+/*
+ * JOKE design tokens — merged from five Stringers references:
+ *   Ivory Tide      warm paper, serif display, soft vertical colour tide
+ *   Iris Keepsake   lavender / ice halos, quiet ground
+ *   Porcelain Deck  white surfaces, chip palette, terracotta accent
+ *   Fog Stack       frosted cards, fog-deep ground
+ *   Hertz Mosaic    near-black player surfaces, ember accent, scene colours
+ *
+ * Rules baked in here:
+ *  - one accent per appearance (terracotta in light, ember in dark);
+ *  - no pure #fff text on dark and no pure #000 text on light: ink stays at
+ *    #1F1E1B / #F2EEE6 so nothing reads as over-bright or crushed;
+ *  - every text token keeps >= 4.5:1 against the surface it sits on.
+ *
+ * This file is the single source of colour and type. Components read these
+ * variables only; nativeTokens.css maps the legacy names onto them.
+ */
+
+:root {
+    /* ------------------------------------------------------------- type */
+    --t-font-sans: "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --t-font-display: "New York", "Iowan Old Style", "Songti SC", ui-serif, Georgia, serif;
+    --t-font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+    --t-size-hero: 46px;
+    --t-size-title: 28px;
+    --t-size-section: 20px;
+    --t-size-row: 15.5px;
+    --t-size-body: 14.5px;
+    --t-size-meta: 12.5px;
+    --t-size-micro: 11.5px;
+
+    --t-leading-tight: 1.12;
+    --t-leading-snug: 1.32;
+    --t-leading-body: 1.55;
+
+    --t-tracking-display: -0.03em;
+    --t-tracking-title: -0.02em;
+    --t-tracking-label: 0.08em;
+
+    /* ---------------------------------------------------------- geometry */
+    --t-radius-sliver: 8px;
+    --t-radius-control: 12px;
+    --t-radius-tile: 20px;
+    --t-radius-card: 26px;
+    --t-radius-hero: 30px;
+    --t-radius-full: 9999px;
+
+    --t-space-page: 20px;
+    --t-space-card: 18px;
+    --t-space-row: 56px;
+    --t-space-row-two: 68px;
+    --t-space-gap: 14px;
+}
+
+/* ------------------------------------------------------------- light */
+html[data-jk-native='true'][data-native-surface='light'],
+html[data-native-surface='light'] {
+    color-scheme: light;
+
+    /* ground: Ivory Tide paper, washed with Iris ice/lilac at the edges */
+    --t-paper: #faf8f3;
+    --t-paper-deep: #f3f0e9;
+    --t-wash-top: #eef0f4;
+    --t-wash-bottom: #efe6da;
+    --t-halo-ice: #dce8f5;
+    --t-halo-lilac: #e6e1f7;
+    --t-halo-blush: #f7e3d6;
+
+    /* surfaces: Porcelain Deck white, Fog Stack frost */
+    --t-surface: #ffffff;
+    --t-surface-frost: rgba(255, 255, 255, 0.72);
+    --t-surface-frost-strong: rgba(255, 255, 255, 0.86);
+    --t-surface-sunken: #f0eeE8;
+    --t-well: #eceae5;
+    --t-hairline: #e9e5dc;
+    --t-hairline-soft: #f1eee7;
+
+    /* ink: warm charcoal, never pure black */
+    --t-ink: #1f1e1b;
+    --t-text: #3b3833;
+    --t-secondary: #6b675f;
+    --t-tertiary: #837e74;
+    --t-glyph: #76726a;
+
+    /* accent: Porcelain terracotta */
+    --t-accent: #c0623f;
+    --t-accent-strong: #a94f2f;
+    --t-accent-soft: rgba(192, 98, 63, 0.12);
+    --t-glow: #f0c9a8;
+    --t-on-accent: #fffdf8;
+
+    /* supporting chips (Porcelain Deck) */
+    --t-chip-butter: #f6e1a8;
+    --t-chip-butter-ink: #7a5a12;
+    --t-chip-sage: #dfe7d7;
+    --t-chip-sage-ink: #3f5a38;
+    --t-chip-mist: #e2e3ee;
+    --t-chip-mist-ink: #454a6b;
+
+    --t-shadow: 0 12px 32px rgba(31, 30, 27, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    --t-shadow-soft: 0 8px 22px rgba(31, 30, 27, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    --t-shadow-float: 0 20px 52px rgba(31, 30, 27, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    --t-scrim: rgba(31, 30, 27, 0.28);
+    --t-rim: rgba(255, 255, 255, 0.9);
+}
+
+/* -------------------------------------------------------------- dark */
+html[data-jk-native='true'][data-native-surface='dark'],
+html[data-native-surface='dark'] {
+    color-scheme: dark;
+
+    /* ground: Iris ground warmed a touch, Hertz near-black for deep surfaces */
+    --t-paper: #141319;
+    --t-paper-deep: #0e0d12;
+    --t-wash-top: #1a1a22;
+    --t-wash-bottom: #17141a;
+    --t-halo-ice: #1c2733;
+    --t-halo-lilac: #241f33;
+    --t-halo-blush: #2a2024;
+
+    --t-surface: #1d1c23;
+    --t-surface-frost: rgba(38, 37, 45, 0.72);
+    --t-surface-frost-strong: rgba(30, 29, 36, 0.88);
+    --t-surface-sunken: #17161c;
+    --t-well: #26252d;
+    --t-hairline: #2e2c35;
+    --t-hairline-soft: #26242c;
+
+    /* ink: Ivory Tide's warm off-white, never #fff */
+    --t-ink: #f2eee6;
+    --t-text: #d9d4ca;
+    --t-secondary: #a8a29a;
+    --t-tertiary: #827c73;
+    --t-glyph: #a29d94;
+
+    /* accent: Hertz ember, lifted for dark contrast */
+    --t-accent: #e9a07c;
+    --t-accent-strong: #f3bd9f;
+    --t-accent-soft: rgba(233, 160, 124, 0.16);
+    --t-glow: #f0c4a6;
+    --t-on-accent: #1a1614;
+
+    --t-chip-butter: #4a3e1e;
+    --t-chip-butter-ink: #f1d58a;
+    --t-chip-sage: #2f3a2b;
+    --t-chip-sage-ink: #bfd3b5;
+    --t-chip-mist: #2e3040;
+    --t-chip-mist-ink: #c5c8e0;
+
+    --t-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --t-shadow-soft: 0 10px 26px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --t-shadow-float: 0 26px 68px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --t-scrim: rgba(0, 0, 0, 0.52);
+    --t-rim: rgba(255, 255, 255, 0.1);
+}

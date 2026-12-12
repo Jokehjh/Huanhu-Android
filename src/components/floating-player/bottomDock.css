@@ -61,6 +61,12 @@
     translate: calc(var(--dock-edge-pad) - var(--dock-capsule-right)) 10px;
 }
 
+/* 面板开着时再往上让一格：挂件那颗圆按钮（面板打开时是关闭）就在胶囊右端，面板底边原本落在胶囊顶上
+   10px 处，正好压在按钮身上，也压住面板自己的页签栏。让开的距离 = 按钮直径 48 + 上下各 6。 */
+.dock-companion--panel-surface.is-docked.is-open {
+    translate: calc(var(--dock-edge-pad) - var(--dock-capsule-right)) 64px;
+}
+
 .dock-companion--panel-surface.is-docked [data-testid='unified-panel-surface'] {
     max-width: calc(100vw - 2 * var(--dock-capsule-right));
 }

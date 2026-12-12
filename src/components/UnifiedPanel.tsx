@@ -29,7 +29,6 @@ import { usePlayerPanelTabShortcut } from '../hooks/usePlayerPanelTabShortcut';
 import { FOLIUM_PANEL_TAB_PREFIX, FoliumPanelTabBody, useFoliumPanelTabs } from '../mods/folium/registries/playerPanelTabs';
 import { countRender } from '../dev/renderCount';
 import { useAppViewStore } from '../stores/useAppViewStore';
-import { openScratchpadQueueCanvas } from '../stores/useScratchpadStore';
 
 // src/components/UnifiedPanel.tsx
 // The playing page's panel: which tabs there are for the playing song, and what each one is given.
@@ -436,11 +435,6 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
                         onMoveSongToEnd={onMoveSongToEnd}
                         onMoveSongToNext={onMoveSongToNext}
                         onOpenLattice={queue.onOpenLattice}
-                        // 在速记簿里展开队列：面板收起来，让开给展开的速记簿画布。
-                        onOpenScratchpadQueue={() => {
-                            openScratchpadQueueCanvas();
-                            onToggle();
-                        }}
                         canSavePlaylist={canSaveQueueAsPlaylist(currentSong, playQueue)}
                         onSaveCurrentQueueAsPlaylist={onSaveCurrentQueueAsPlaylist}
                         isDaylight={isDaylight}

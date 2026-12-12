@@ -8,7 +8,6 @@ import { sanitizeDualTheme } from '../../../services/themeSanitizer';
 export type ThemeEditTarget = 'ai' | 'custom';
 export type EditableMode = 'light' | 'dark';
 export type EditableColorKey = 'backgroundColor' | 'primaryColor' | 'accentColor' | 'secondaryColor';
-export type ThemeParkTab = 'colors' | 'details' | 'content' | 'ai';
 
 export type WordColorEntry = { word: string; color: string; };
 

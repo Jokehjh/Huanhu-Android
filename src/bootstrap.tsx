@@ -5,6 +5,7 @@ import './index.css';
 import './styles/androidPhoneFit.css';
 import App from './App';
 import AppSplashGate from './components/AppSplashGate';
+import { WelcomeSplash } from './components/welcome/WelcomeSplash';
 import ChunkLoadBoundary from './components/app/ChunkLoadBoundary';
 import { installPlaybackHeartbeat } from './services/playbackHeartbeat';
 import RemoteControlApp from './components/remote/RemoteControlApp';
@@ -24,6 +25,7 @@ import { isCapacitorAndroid } from './platform/runtime';
 import { noteFoliumFirstScreenMounted, startFoliumForMainWindow } from './mods/runtime/mainWindowStart';
 import { installModResolutionGuard } from './mods/runtime/modResolutionGuard';
 import { installNativeDragGuard } from './utils/nativeDragGuard';
+import { installPressBounce } from './services/pressBounce';
 import { prewarmSavedVisualizer, prewarmVisualizersWhenIdle } from './components/visualizer/prewarmVisualizers';
 import { bootNavidromeServerPreset } from './services/navidromeServerPreset';
 import { isNavidromeEnabled } from './services/navidromeService';
@@ -55,6 +57,9 @@ const FIRST_SCREEN_MOD_WAIT_MS = 1500;
 // here, for every surface this bundle mounts, rather than inside App so the remote-control and OBS
 // roots are covered too and App.tsx does not grow. See utils/nativeDragGuard.ts.
 installNativeDragGuard();
+
+// 按压回弹挂在 window 上、按「能点」判定目标，所以 App 之外的远程控制、OBS 面也一并覆盖。
+installPressBounce();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -98,7 +103,7 @@ const renderApp = () => root.render(
                 ? <RemoteControlApp />
                 : isPerfCheckSurface
                   ? <React.Suspense fallback={null}><PerfCheckApp /></React.Suspense>
-                  : <FirstScreenMounted><App /></FirstScreenMounted>}
+                  : <FirstScreenMounted><App /><WelcomeSplash /></FirstScreenMounted>}
       </AppSplashGate>
       </ChunkLoadBoundary>
     </React.StrictMode>
@@ -120,7 +125,7 @@ else if (!isModsBridgeAvailable()) registerWebSources();
 if (isMainApp) installProviderSearchCommands();
 // One command per state each source can be switched to (Settings → Sources), following the main process's states.
 if (isMainApp) installSourceSwitchCommands();
-// One #tag command per song-note tag (opens the scratchpad's Moments sheet at that tag), following the tags.
+// One #tag command per song-note tag, following the tags.
 if (isMainApp) installSongNoteTagCommands();
 
 // 界面缩放（#1264）在首屏渲染前套上，免得先按 100% 排一遍版再缩。只缩主窗口。

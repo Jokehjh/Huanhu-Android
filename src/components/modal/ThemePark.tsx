@@ -20,7 +20,7 @@ import type { VisualizerBackgroundConfig } from '../visualizer/backgrounds/defin
 import StudioWindow from '../shared/StudioWindow';
 import { useSettingsKitTheme } from './settings/kit';
 import ThemePreview from './theme-park/ThemeParkPreview';
-import { ThemeParkHeaderActions, ThemeParkHeaderSlot } from './theme-park/ThemeParkHeader';
+import { ThemeParkHeaderActions } from './theme-park/ThemeParkHeader';
 import ThemeParkColumn from './theme-park/ThemeParkColumn';
 import { useThemeParkDraft } from './theme-park/useThemeParkDraft';
 import { useThemeParkPreviewClock } from './theme-park/useThemeParkPreviewClock';
@@ -60,7 +60,8 @@ interface ThemeParkProps {
     lyricsCustomFontFamily?: string | null;
     onClose: () => void;
     onSaveCustomTheme: (dualTheme: DualTheme) => void;
-    onSaveAiTheme: (dualTheme: DualTheme, song: SongResult | null, songKey: ThemeCacheSongKey | null) => void;
+    /** Kept by the caller for the song's AI theme; the editor no longer edits that theme. */
+    onSaveAiTheme?: (dualTheme: DualTheme, song: SongResult | null, songKey: ThemeCacheSongKey | null) => void;
 }
 
 const ThemePark: React.FC<ThemeParkProps> = ({
@@ -83,13 +84,13 @@ const ThemePark: React.FC<ThemeParkProps> = ({
     lyricsCustomFontFamily,
     onClose,
     onSaveCustomTheme,
-    onSaveAiTheme,
 }) => {
     const { t } = useTranslation();
     // The app's own theme colours the window; the sample alone shows the theme being edited.
     const { theme: appTheme } = useSettingsKitTheme();
     const [isPaused, setIsPaused] = useState(false);
-    const [previewSource, setPreviewSource] = useState<PreviewSource>('builtin');
+    // The preview opens on what the player is showing; the sample is only a stand-in when it has nothing.
+    const [previewSource, setPreviewSource] = useState<PreviewSource>('live');
     const previewBoxRef = useRef<HTMLDivElement>(null);
     // What the player shows now, when the sample is set aside for it; null while it has no lyrics.
     const livePreview = useLivePreviewFeed({ enabled: previewSource === 'live', paused: isPaused, stageRef: previewBoxRef });
@@ -97,29 +98,22 @@ const ThemePark: React.FC<ThemeParkProps> = ({
 
     // Shared theme-editing context (also feeding the quick editor): the live AI / custom themes
     // plus the current song, so a saved AI theme lands on the right cache entry.
-    const { aiTheme, customTheme, bgMode, coverUrl, song, songKey, promptSourceText, isPureMusic, songTitle } = useThemeQuickEditorStore(
+    const { aiTheme, customTheme, coverUrl } = useThemeQuickEditorStore(
         useShallow(state => ({
             aiTheme: state.aiTheme,
             customTheme: state.customTheme,
-            bgMode: state.bgMode,
             coverUrl: state.coverUrl,
-            song: state.song,
-            songKey: state.songKey,
-            promptSourceText: state.promptSourceText,
-            isPureMusic: state.isPureMusic,
-            songTitle: state.songTitle,
         })),
     );
 
     const editor = useThemeParkDraft({
         aiTheme,
         customTheme,
-        bgMode,
         seedTheme: initialTheme,
         isDaylight,
         defaultCustomTheme: BASE_DUAL_THEME,
     });
-    const { target, setTarget, mode, draft, safeDraft, baseTheme, reset, buildFinalTheme } = editor;
+    const { mode, draft, safeDraft, baseTheme, reset, buildFinalTheme } = editor;
 
     // The sample's clock rests while the live picture is drawn.
     const sampleClock = useThemeParkPreviewClock(visualizerMode, isPaused || liveContent !== null);
@@ -152,17 +146,8 @@ const ThemePark: React.FC<ThemeParkProps> = ({
             return;
         }
 
-        const finalTheme = buildFinalTheme();
-        if (target === 'custom') {
-            onSaveCustomTheme(finalTheme);
-        } else {
-            onSaveAiTheme(finalTheme, song, songKey);
-        }
+        onSaveCustomTheme(buildFinalTheme());
     };
-
-    const targetHint = target === 'custom'
-        ? (customTheme ? t('theme.targetCustomHint') : t('theme.targetCustomNewHint'))
-        : (aiTheme ? t('theme.targetAiHint') : t('theme.targetAiNewHint'));
 
     return (
         <StudioWindow
@@ -172,8 +157,7 @@ const ThemePark: React.FC<ThemeParkProps> = ({
             isDaylight={isDaylight}
             theme={appTheme}
             ponderId="theme-park"
-            slot={<ThemeParkHeaderSlot target={target} targetHint={targetHint} onTargetChange={setTarget} />}
-            actions={<ThemeParkHeaderActions target={target} canSave={isNameValid} onReset={reset} onSave={handleSave} />}
+            actions={<ThemeParkHeaderActions canSave={isNameValid} onReset={reset} onSave={handleSave} />}
             stage={(
                 <ThemePreview
                     theme={previewTheme[mode]}
@@ -206,11 +190,7 @@ const ThemePark: React.FC<ThemeParkProps> = ({
                 />
             )}
         >
-            <ThemeParkColumn
-                editor={editor}
-                recommendedColors={recommendedColors}
-                promptSource={{ promptSourceText, isPureMusic, songTitle }}
-            />
+            <ThemeParkColumn editor={editor} recommendedColors={recommendedColors} />
         </StudioWindow>
     );
 };

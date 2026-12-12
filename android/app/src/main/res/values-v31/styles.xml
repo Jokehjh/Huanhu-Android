@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 起的系统启动屏（SplashScreen API）。不写这些条目时，系统会拿桌面壁纸
+         当底色，表现为「点了图标先看到一张模糊壁纸加转圈，几秒后才进动画」。 -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:windowBackground">@color/foliaLaunchBackground</item>
+        <item name="windowSplashScreenBackground">@color/foliaLaunchBackground</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/foliaLaunchBackground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:statusBarColor">@color/foliaLaunchBackground</item>
+        <item name="android:navigationBarColor">@color/foliaLaunchBackground</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

@@ -191,7 +191,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
   // 开发服务器可以用 FOLIA_DEV_BUILD_KIND 钉住（Playwright 用）；vite build 不认这个变量。
   const buildKind = resolveDevBuildKindOverride(_config.command, process.env) ?? resolveBuildKind(process.env);
 
-  const appVersionLabel = process.env.APP_VERSION_LABEL?.trim() || 'Joke';
+  const appVersionLabel = process.env.APP_VERSION_LABEL?.trim() || '幻湖';
   const appReleaseChannel = process.env.APP_RELEASE_CHANNEL?.trim().toLowerCase() || 'realeco';
   const dockerStackVersion = process.env.DOCKER_STACK_VERSION?.trim() || '';
 
@@ -314,17 +314,17 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
           navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/__folia_cover\//]
         },
         manifest: {
-          name: 'Folia Music',
-          short_name: 'Folia',
-          description: 'A beautiful AI-themed music player',
+          name: '幻湖',
+          short_name: '幻湖',
+          description: '幻湖，一个会跟着歌词亮的音乐播放器',
           theme_color: '#09090b',
           background_color: '#09090b',
           display: 'standalone',
           icons: [
             {
-              src: 'icon.svg',
+              src: 'huanhu-icon.png',
               sizes: '512x512',
-              type: 'image/svg+xml',
+              type: 'image/png',
               purpose: 'any maskable'
             }
           ]

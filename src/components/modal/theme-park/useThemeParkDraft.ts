@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { DualTheme, Theme, ThemeMode } from '../../../types';
+import type { DualTheme, Theme } from '../../../types';
 import {
     normalizeThemeParkDualTheme,
     patchDualThemeMode,
@@ -18,36 +18,22 @@ const COLOR_THROTTLE_MS = 33; // ~30fps
 type UseThemeParkDraftOptions = {
     aiTheme: DualTheme | null;
     customTheme: DualTheme | null;
-    bgMode: ThemeMode;
     seedTheme: DualTheme;
     isDaylight: boolean;
     defaultCustomTheme?: DualTheme;
 };
 
-const resolveInitialTarget = (
-    bgMode: ThemeMode,
-    aiTheme: DualTheme | null,
-    customTheme: DualTheme | null,
-): ThemeEditTarget => {
-    if (bgMode === 'custom' && customTheme) return 'custom';
-    if (bgMode === 'ai') return 'ai';
-    return aiTheme ? 'ai' : 'custom';
-};
+/** Only the custom theme is edited now that the AI target is gone, whatever the song is showing. */
+const INITIAL_TARGET: ThemeEditTarget = 'custom';
 
 export const useThemeParkDraft = ({
     aiTheme,
     customTheme,
-    bgMode,
     seedTheme,
     isDaylight,
     defaultCustomTheme,
 }: UseThemeParkDraftOptions) => {
-    const [target, setTarget] = useState<ThemeEditTarget>(() => resolveInitialTarget(bgMode, aiTheme, customTheme));
-    const hasChosenTargetRef = useRef(false);
-    const chooseTarget = useCallback((nextTarget: ThemeEditTarget) => {
-        hasChosenTargetRef.current = true;
-        setTarget(nextTarget);
-    }, []);
+    const [target, setTarget] = useState<ThemeEditTarget>(INITIAL_TARGET);
     const [mode, setMode] = useState<EditableMode>(() => (isDaylight ? 'light' : 'dark'));
     const [activeColorKey, setActiveColorKey] = useState<EditableColorKey>('accentColor');
 
@@ -77,14 +63,6 @@ export const useThemeParkDraft = ({
             custom: current.custom === previousBaseThemes.custom ? baseThemes.custom : current.custom,
         }));
     }, [baseThemes]);
-
-    // Until the user picks a target explicitly, follow the app's current theme source.
-    useEffect(() => {
-        if (hasChosenTargetRef.current) {
-            return;
-        }
-        setTarget(resolveInitialTarget(bgMode, aiTheme, customTheme));
-    }, [aiTheme, bgMode, customTheme]);
 
     useEffect(() => {
         setMode(isDaylight ? 'light' : 'dark');
@@ -190,7 +168,6 @@ export const useThemeParkDraft = ({
 
     return {
         target,
-        setTarget: chooseTarget,
         mode,
         setMode,
         activeColorKey,

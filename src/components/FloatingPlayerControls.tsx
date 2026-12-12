@@ -757,7 +757,9 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                         ? 'max-w-[min(calc(544px_+_var(--folium-player-bar-extra,0px)),100vw)] px-3 landscape:max-w-[min(calc(420px_+_var(--folium-player-bar-extra,0px)),100vw)]'
                         : currentView === 'home'
                             ? 'max-w-[calc(100vw-120px)] md:max-w-[min(calc(32rem_+_var(--folium-player-bar-extra,0px)),calc(100vw-120px))] landscape:max-w-[calc(400px_+_var(--folium-player-bar-extra,0px))]'
-                            : 'max-w-[min(calc(32rem_+_var(--folium-player-bar-extra,0px)),100vw)] px-4 landscape:max-w-[calc(400px_+_var(--folium-player-bar-extra,0px))]'}`}
+                            // 紧凑档在播放页也用和首页同一套宽度（两侧各 12）：bottomDock.css 里算挂件位置用的
+                            // 是同一组数，换一套内边距胶囊就会比公式窄 4px，右端的圆按钮便压在圆角外面。
+                            : 'max-w-[min(calc(544px_+_var(--folium-player-bar-extra,0px)),100vw)] px-3 landscape:max-w-[min(calc(420px_+_var(--folium-player-bar-extra,0px)),100vw)]'}`}
                 style={{
                     bottom: bottomBarBottomPx,
                     transform: 'translateX(-50%)',
@@ -870,8 +872,8 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                             ${isPositioning ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}
                             ${isCompact
                                 // 紧凑档收起和展开同一个宽度、同一个圆角（展开是圆角卡片，不是更高的胶囊），内边距交给里面的排布。
-                                ? `compact-capsule w-full ${glassBgExpanded}`
-                                : `rounded-full ${showExpanded ? `p-3 ${glassBgExpanded} w-full` : `px-4 py-2 ${glassBgCollapsed} ${COLLAPSED_WIDTH_CLASS}`}`}`}
+                                ? `compact-capsule jk-native-player-surface w-full ${glassBgExpanded}`
+                                : `jk-native-player-surface rounded-full ${showExpanded ? `p-3 ${glassBgExpanded} w-full` : `px-4 py-2 ${glassBgCollapsed} ${COLLAPSED_WIDTH_CLASS}`}`}`}
                     >
                         <motion.div
                             layout

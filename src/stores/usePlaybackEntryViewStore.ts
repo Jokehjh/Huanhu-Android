@@ -1,12 +1,15 @@
 // src/stores/usePlaybackEntryViewStore.ts
-// Which surface a "play this song" action lands on, plus the one-time prompt that asks for it.
+// Which surface a "play this song" action lands on.
 //
 // Kept out of useAppViewStore on purpose: that store is where the app *is*, this one is a stored
-// preference about where playback should take it. The prompt's open state lives here too, because
-// the only thing that opens it is this preference never having been chosen.
+// preference about where playback should take it.
+//
+// 2026-12-12：启动引导里不再问「资料库用哪种界面」和「点击播放后进入哪个视图」两页。两项都只在
+// 设置里改：资料库界面在「设置 → 界面设置 → 资料库界面」，播放落点在「设置 → 播放页 → 播放后进入的视图」。
+// 这里只留下偏好本身；桌面版首次启动的「用哪些平台听歌」那一页（sources）仍然保留。
 
 import { create } from 'zustand';
-import { getStoredBoolean, getStoredString, setStoredBoolean } from './storagePrimitives';
+import { getStoredString } from './storagePrimitives';
 
 /**
  * Where pressing play lands. `player` is the visualizer page, `lattice` the queue collage, and
@@ -32,24 +35,16 @@ export const resolvePlaybackSurface = (view: PlaybackEntryView): 'player' | 'lat
 );
 
 const ENTRY_VIEW_KEY = 'playback_entry_view';
-const ENTRY_VIEW_CHOSEN_KEY = 'playback_entry_view_chosen';
-/**
- * The library-interface page (grid / bravais) of the startup prompt has been shown once on this install.
- * Its own flag, not tied to any version: everyone sees that page exactly once (2026-10-10), including installs
- * that answered the older single-page prompt — and it must not ride on the release-notes version, which moves
- * every release.
- */
-const LIBRARY_SUITE_PROMPT_SEEN_KEY = 'library_suite_prompt_seen';
 
 /**
- * The pages the startup prompt can show, in order. `sources` (Folium 2.0 plan §5.3) is asked of a fresh desktop
+ * The pages the startup prompt can still show. `sources` (Folium 2.0 plan §5.3) is asked of a fresh desktop
  * profile once; whether it is owed and its answer live in the main process, not here
  * (components/modal/playback-entry-view/sourcesOnboarding.ts).
  */
-export type StartupPromptPage = 'sources' | 'library-suite' | 'playback-entry-view';
+export type StartupPromptPage = 'sources';
 
 /** What the assembly layer knows about the pages this store does not keep the answers of. */
-export type StartupPromptOptions = { withSources?: boolean; withLibrarySuite?: boolean };
+export type StartupPromptOptions = { withSources?: boolean };
 
 const readEntryView = (): PlaybackEntryView => {
     const stored = getStoredString(ENTRY_VIEW_KEY, 'player');
@@ -58,61 +53,40 @@ const readEntryView = (): PlaybackEntryView => {
 
 export type PlaybackEntryViewState = {
     playbackEntryView: PlaybackEntryView;
-    /** True once the listener has answered the prompt, or changed the setting by hand. */
-    hasChosenPlaybackEntryView: boolean;
-    /** True once the library-interface page has been shown (see LIBRARY_SUITE_PROMPT_SEEN_KEY). */
-    hasSeenLibrarySuitePrompt: boolean;
     isPlaybackEntryViewPromptOpen: boolean;
     /** The pages of the prompt that is open (empty while closed); fixed for one opening. */
     promptPages: readonly StartupPromptPage[];
 
     setPlaybackEntryView: (view: PlaybackEntryView) => void;
     /**
-     * Opens the prompt with the pages still unanswered: the sources page when `withSources` (the main process says a
-     * fresh profile owes it), the library-interface page when `withLibrarySuite` (both suites exist in this build)
-     * and it has not been shown yet, the playback page when that has not been chosen. Returns whether it opened
-     * (nothing left to ask → false).
+     * Opens the prompt with the pages still owed: only the sources page of a fresh desktop profile is left.
+     * Returns whether it opened (nothing left to ask → false).
      */
     requestPlaybackEntryViewPrompt: (options?: StartupPromptOptions) => boolean;
-    /** Closes the prompt and records both questions as answered, so it never opens again. */
+    /** Closes the prompt. */
     closePlaybackEntryViewPrompt: () => void;
 };
 
 export const usePlaybackEntryViewStore = create<PlaybackEntryViewState>((set, get) => ({
     playbackEntryView: readEntryView(),
-    hasChosenPlaybackEntryView: getStoredBoolean(ENTRY_VIEW_CHOSEN_KEY, false),
-    hasSeenLibrarySuitePrompt: getStoredBoolean(LIBRARY_SUITE_PROMPT_SEEN_KEY, false),
     isPlaybackEntryViewPromptOpen: false,
     promptPages: [],
 
-    // Picking a view *is* answering the question, wherever it is picked, so this also retires the
-    // prompt: someone who set it in the options should not be asked about it again afterwards.
     setPlaybackEntryView: (view) => {
         if (typeof window !== 'undefined') {
             localStorage.setItem(ENTRY_VIEW_KEY, view);
         }
-        setStoredBoolean(ENTRY_VIEW_CHOSEN_KEY, true);
-        set({ playbackEntryView: view, hasChosenPlaybackEntryView: true });
+        set({ playbackEntryView: view });
     },
-    requestPlaybackEntryViewPrompt: ({ withSources = false, withLibrarySuite = false } = {}) => {
-        const state = get();
-        if (state.isPlaybackEntryViewPromptOpen) {
+    requestPlaybackEntryViewPrompt: ({ withSources = false } = {}) => {
+        if (get().isPlaybackEntryViewPromptOpen || !withSources) {
             return false;
         }
-        const pages: StartupPromptPage[] = [];
-        if (withSources) pages.push('sources');
-        if (withLibrarySuite && !state.hasSeenLibrarySuitePrompt) pages.push('library-suite');
-        if (!state.hasChosenPlaybackEntryView) pages.push('playback-entry-view');
-        if (pages.length === 0) {
-            return false;
-        }
-        set({ isPlaybackEntryViewPromptOpen: true, promptPages: pages });
+        set({ isPlaybackEntryViewPromptOpen: true, promptPages: ['sources'] });
         return true;
     },
     closePlaybackEntryViewPrompt: () => {
-        setStoredBoolean(ENTRY_VIEW_CHOSEN_KEY, true);
-        setStoredBoolean(LIBRARY_SUITE_PROMPT_SEEN_KEY, true);
-        set({ isPlaybackEntryViewPromptOpen: false, hasChosenPlaybackEntryView: true, hasSeenLibrarySuitePrompt: true });
+        set({ isPlaybackEntryViewPromptOpen: false });
     },
 }));
 

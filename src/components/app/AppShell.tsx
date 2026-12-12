@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { isCapacitorAndroid } from '../../platform/runtime';
 import { Lock, LockOpen } from 'lucide-react';
 import type { Theme } from '../../types';
 import { SettingsKitThemeContext } from '../modal/settings/kit/kitTheme';
@@ -82,6 +83,23 @@ const AppShell: React.FC<AppShellProps> = ({
     usePlayerOverlayReservation('window-titlebar-reveal', 'window', titlebarRevealArea, usesCustomWindowChrome);
     // Light or dark and the theme, for the shared parts that colour themselves wherever they open (a dialog's sheet).
     const kitTheme = useMemo(() => ({ isDaylight, theme }), [isDaylight, theme]);
+
+    useEffect(() => {
+        document.documentElement.dataset.nativeSurface = isDaylight ? 'light' : 'dark';
+        const capacitorPlatform = (window as unknown as { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.();
+        const isAndroidRuntime = capacitorPlatform === 'android';
+        const isPhoneFitLayout = document.documentElement.dataset.foliaPhoneFit === 'true';
+        if (isAndroidRuntime || isPhoneFitLayout) {
+            document.documentElement.dataset.jkNative = 'true';
+        } else {
+            delete document.documentElement.dataset.jkNative;
+        }
+        return () => {
+            delete document.documentElement.dataset.nativeSurface;
+            delete document.documentElement.dataset.jkNative;
+        };
+    }, [isDaylight]);
+
     const [sheetLayer, setSheetLayer] = useState<HTMLDivElement | null>(null);
     const [isWindowMaximized, setIsWindowMaximized] = useState(false);
     const [isWindowFullscreen, setIsWindowFullscreen] = useState(false);
@@ -212,10 +230,25 @@ const AppShell: React.FC<AppShellProps> = ({
         void window.electron?.setTrafficLightsVisible(usesCustomWindowChrome && areTitlebarControlsVisible && !isMainWindowClickThroughEnabled);
     }, [nativeTrafficLights, usesCustomWindowChrome, areTitlebarControlsVisible, isMainWindowClickThroughEnabled]);
 
+    // 状态栏图标跟随外观：浅色底用深色图标，深色底用浅色图标，避免切换主题后看不清。
+    useEffect(() => {
+        if (!isCapacitorAndroid()) return;
+        let cancelled = false;
+        void import('@capacitor/status-bar')
+            .then(async ({ StatusBar, Style }) => {
+                if (cancelled) return;
+                await StatusBar.setStyle({ style: isDaylight ? Style.Dark : Style.Light }).catch(() => undefined);
+                await StatusBar.setBackgroundColor({ color: '#00000000' }).catch(() => undefined);
+            })
+            .catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [isDaylight]);
+
     return (
         <div
             ref={layoutRootRef}
             data-folia-app-shell="true"
+            data-native-surface={isDaylight ? 'light' : 'dark'}
             className="fixed inset-0 w-full h-full flex flex-col overflow-hidden font-sans transition-colors duration-500"
             style={{
                 ...appStyle,

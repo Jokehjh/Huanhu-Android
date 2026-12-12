@@ -25,7 +25,7 @@ import VisPlaygroundSampleStage, { SampleBox } from '../../visualizer/window/Vis
 import PreviewSourceSwitch, { type PreviewSource } from '../../visualizer/preview/PreviewSourceSwitch';
 import type { LivePreviewContent } from '../../visualizer/preview/livePreviewFeed';
 import { Tooltip } from '../settings/kit';
-import { SAMPLE_COLOR_MOTION_CLASS, ThemeSampleButton, ThemeSampleCard, themeSampleVars } from './ThemeSample';
+import { SAMPLE_COLOR_MOTION_CLASS, ThemeSampleCard, themeSampleVars } from './ThemeSample';
 import type { EditableMode } from './themeParkDraft';
 
 // src/components/modal/theme-park/ThemeParkPreview.tsx
@@ -186,38 +186,43 @@ const ThemePreview: React.FC<{
                     </div>
                 </VisPlaygroundSampleStage>
 
-                {/* A picture of the theme at work: nothing in it takes the pointer or the keyboard. */}
-                <div aria-hidden className="pointer-events-none absolute inset-0 z-10">
-                    <div className="absolute left-5 right-16 top-4">
+                {/* The theme at work: the title row takes the pointer only on its controls, the song card
+                    below takes none. Both are laid out, not stacked on top of each other, so a narrow
+                    window wraps the name under the controls instead of drawing them over it. */}
+                <div className="absolute inset-x-4 top-3 z-20 flex items-start gap-2">
+                    <div aria-hidden className="pointer-events-none min-w-0 flex-1">
                         <div className={`${SAMPLE_COLOR_MOTION_CLASS} min-h-5 truncate text-sm font-semibold leading-5 text-[color:var(--ts-fg)]`}>{name}</div>
                         <div className={`${SAMPLE_COLOR_MOTION_CLASS} truncate text-xs leading-[18px] text-[color:var(--ts-muted)]`}>{description}</div>
                     </div>
-                    <div className="absolute inset-x-5 bottom-[18px] flex items-center gap-4">
-                        <ThemeSampleCard />
-                        <ThemeSampleProgress currentTime={progressTime} duration={liveContent ? liveContent.duration : VIS_PLAYGROUND_PREVIEW_LOOP_DURATION} />
-                        <ThemeSampleButton />
+                    <div className="flex shrink-0 items-center gap-2">
+                        <PreviewSourceSwitch
+                            value={previewSource}
+                            onChange={onPreviewSourceChange}
+                            liveEmpty={previewSource === 'live' && liveContent === null}
+                            className="inline-flex"
+                        />
+                        <Tooltip text={pauseLabel} className="inline-flex">
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onTogglePause();
+                                }}
+                                aria-label={pauseLabel}
+                                className="st-t-fast grid h-8 w-8 shrink-0 place-items-center rounded-full bg-black/45 text-white transition-colors hover:bg-black/65"
+                            >
+                                {isPaused ? <Play size={14} className="translate-x-[1px]" fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
+                            </button>
+                        </Tooltip>
                     </div>
                 </div>
 
-                <PreviewSourceSwitch
-                    value={previewSource}
-                    onChange={onPreviewSourceChange}
-                    liveEmpty={previewSource === 'live' && liveContent === null}
-                    className="absolute right-[60px] top-3 z-30 inline-flex"
-                />
-                <Tooltip text={pauseLabel} className="absolute right-3 top-3 z-30 inline-flex">
-                    <button
-                        type="button"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onTogglePause();
-                        }}
-                        aria-label={pauseLabel}
-                        className="st-t-fast grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white transition-colors hover:bg-black/65"
-                    >
-                        {isPaused ? <Play size={14} className="translate-x-[1px]" fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
-                    </button>
-                </Tooltip>
+                <div aria-hidden className="pointer-events-none absolute inset-0 z-10">
+                    <div className="absolute inset-x-5 bottom-[18px] flex items-center gap-3">
+                        <ThemeSampleCard title={liveContent?.songTitle} artist={liveContent?.songArtist} coverUrl={liveContent?.coverUrl ?? undefined} />
+                        <ThemeSampleProgress currentTime={progressTime} duration={liveContent ? liveContent.duration : VIS_PLAYGROUND_PREVIEW_LOOP_DURATION} />
+                    </div>
+                </div>
             </SampleBox>
         );
     };

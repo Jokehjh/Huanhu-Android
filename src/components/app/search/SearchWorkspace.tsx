@@ -17,7 +17,6 @@ import SearchComposition from './SearchComposition';
 import SearchTabs, { useSearchSourceLabel } from './SearchTabs';
 import { useCollectionNavigationStore } from '../../../stores/useCollectionNavigationStore';
 import { useSearchSources } from './searchSources';
-import { collectToScratchpad } from '../../../stores/useScratchpadStore';
 import { canOpenPlaylistPickerFor, openAddSongsToPlaylist } from '../../../stores/useAddToPlaylistStore';
 import './search.css';
 
@@ -115,9 +114,6 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     const kinds = useMemo(() => getSearchKinds(searchSourceTab), [searchSourceTab]);
     const hasCollection = useCollectionNavigationStore(state => Boolean(state.snapshot?.stack.length));
     const getSourceLabel = useSearchSourceLabel();
-    const collectTrack = useCallback((track: UnifiedSong) => {
-        collectToScratchpad([track], submittedQuery.trim() ? { label: t('scratchpad.originSearch', { query: submittedQuery.trim() }) } : undefined);
-    }, [submittedQuery, t]);
     const saveTrackToPlaylist = useCallback((track: UnifiedSong) => {
         if (canOpenPlaylistPickerFor(track)) openAddSongsToPlaylist([track]);
     }, []);
@@ -255,7 +251,6 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                         onScrollTopChange={setSearchScrollTop}
                                         onPlayTrack={onPlayTrack}
                                         onAddTrackToQueue={onAddTrackToQueue}
-                                        onCollectTrack={collectTrack}
                                         canSaveTrackToPlaylist={canOpenPlaylistPickerFor}
                                         onSaveTrackToPlaylist={saveTrackToPlaylist}
                                         onOpenArtist={onOpenArtist}

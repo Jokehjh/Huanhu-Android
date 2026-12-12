@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark appearance: the launch window already matches the dark paper, so the
+         in-app splash takes over without a bright flash. -->
+    <color name="foliaLaunchBackground">#030B11</color>
+</resources>

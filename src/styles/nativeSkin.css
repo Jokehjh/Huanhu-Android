@@ -1,0 +1,905 @@
+/*
+ * JOKE × Stringers Native skin (DESIGN.md).
+ * Scope: the phone runtime only — the attribute is set on Android / phone-fit layouts by AppShell.
+ * Business logic, playback and native bridges are untouched.
+ * Tokens live in ./nativeTokens.css. Rollback: drop the two imports in index.css.
+ */
+
+@import "./nativeTokens.css";
+
+/* ------------------------------------------------------------------ shell */
+
+html[data-jk-native='true'] [data-folia-app-shell] {
+    font-family: var(--jk-font-sans) !important;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background-color: var(--jk-canvas) !important;
+    /* Quiet backdrop: warm canvas, a breath of cool mist over the top, one warm glow at top right. */
+    background-image:
+        radial-gradient(340px 260px at 92% 70px, var(--jk-glow-soft) 0%, transparent 72%),
+        linear-gradient(180deg, color-mix(in srgb, var(--jk-mist) 88%, transparent) 0%, transparent 42%),
+        linear-gradient(180deg, var(--jk-canvas) 0%, var(--jk-canvas) 100%) !important;
+}
+
+html[data-jk-native='true'][data-native-surface='dark'] [data-folia-app-shell] {
+    background-image:
+        radial-gradient(340px 260px at 92% 70px, var(--jk-glow-soft) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(38, 52, 64, 0.55) 0%, transparent 42%),
+        linear-gradient(180deg, #101216 0%, var(--jk-canvas) 46%) !important;
+}
+
+/* ------------------------------------------------------------------ glass */
+
+html[data-jk-native='true'] .st-window,
+html[data-jk-native='true'] [data-folia-settings-panel],
+html[data-jk-native='true'] [data-testid='unified-panel-surface'],
+html[data-jk-native='true'] .theme-glass-panel {
+    border-radius: var(--jk-radius-hero) !important;
+    background: var(--jk-glass-strong) !important;
+    border: 1px solid var(--jk-glass-edge) !important;
+    box-shadow: var(--jk-shadow-float) !important;
+    backdrop-filter: blur(28px) saturate(1.3) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(1.3) !important;
+}
+
+html[data-jk-native='true'] [data-folia-settings-overlay] {
+    background-color: var(--jk-scrim) !important;
+    backdrop-filter: blur(10px) saturate(1.1);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+}
+
+html[data-jk-native='true'] .st-card {
+    border-radius: var(--jk-radius-panel) !important;
+    background: var(--jk-glass) !important;
+    border: 1px solid var(--jk-glass-edge) !important;
+    box-shadow: var(--jk-shadow-soft) !important;
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+}
+
+/* ------------------------------------------------------------------ type */
+
+html[data-jk-native='true'] .st-window,
+html[data-jk-native='true'] [data-testid='unified-panel-surface'] {
+    font-family: var(--jk-font-sans);
+    letter-spacing: 0;
+}
+
+html[data-jk-native='true'] .st-row {
+    min-height: var(--jk-row-height);
+}
+
+/* A row's hairline starts after the icon column (18 + 30 + 12), like the reference tables. */
+html[data-jk-native='true'] .st-row::before {
+    left: 60px !important;
+    background: var(--jk-hairline) !important;
+    height: 0.5px !important;
+}
+
+html[data-jk-native='true'] .st-row[data-sub]::before {
+    left: 60px !important;
+}
+
+html[data-jk-native='true'] .st-row .tabular-nums,
+html[data-jk-native='true'] .st-window .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+}
+
+/* ------------------------------------------------------------------ buttons */
+
+/* Every capsule button of the kit: ghost glass by default, amber-glow for the one primary action. */
+html[data-jk-native='true'] .st-window [data-st-btn] {
+    height: 32px;
+    border-radius: var(--jk-radius-full) !important;
+    font-weight: 600;
+    letter-spacing: 0;
+    transition: transform 140ms cubic-bezier(0.22, 0.9, 0.3, 1), background-color 160ms ease, opacity 160ms ease;
+}
+
+html[data-jk-native='true'] .st-window [data-st-btn='fill'] {
+    background: color-mix(in srgb, var(--jk-ink) 6%, transparent) !important;
+    color: var(--jk-ink) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jk-ink) 7%, transparent);
+}
+
+html[data-jk-native='true'] .st-window [data-st-btn='fill']:hover {
+    background: color-mix(in srgb, var(--jk-ink) 10%, transparent) !important;
+}
+
+/* Primary: glow fill, ink label — never white on amber (DESIGN.md §4 Buttons). */
+html[data-jk-native='true'] .st-window [data-st-btn='primary'] {
+    background: var(--jk-glow) !important;
+    color: var(--jk-ink) !important;
+    box-shadow: 0 6px 16px -10px rgba(17, 17, 19, 0.45), inset 0 0 0 0.5px rgba(255, 255, 255, 0.55);
+}
+
+html[data-jk-native='true'] .st-window [data-st-btn='quiet'] {
+    background: transparent !important;
+    color: var(--jk-ink-2) !important;
+}
+
+/* Anything else that fills itself with the accent becomes the same glow capsule. */
+/* 开关的轨道也是这个类，但它要的是实色强调，不是按钮那层光晕。 */
+html[data-jk-native='true'] .st-window button[class*='bg-[var(--st-accent)]']:not([role='switch']),
+html[data-jk-native='true'] [data-ponder='sign-in'] {
+    background-color: var(--jk-glow) !important;
+    color: var(--jk-ink) !important;
+    border-radius: var(--jk-radius-full) !important;
+    box-shadow: 0 8px 20px -12px rgba(17, 17, 19, 0.4), inset 0 0 0 0.5px rgba(255, 255, 255, 0.5);
+}
+
+/* ------------------------------------------------------------------ controls */
+
+/* Toggle: 44 × 26 well track, white knob, amber when on. */
+html[data-jk-native='true'] .st-window button[role='switch'] {
+    width: 44px !important;
+    height: 26px !important;
+}
+
+html[data-jk-native='true'] .st-window button[role='switch'][aria-checked='true'] {
+    background-color: var(--jk-amber) !important;
+}
+
+html[data-jk-native='true'] .st-window button[role='switch'] > span:last-child {
+    height: 20px !important;
+    width: 20px !important;
+    top: 3px !important;
+    left: 3px !important;
+    background: #ffffff !important;
+    box-shadow: 0 1px 3px rgba(17, 17, 19, 0.28) !important;
+}
+
+/* Segmented control: well track, white selected pill, 13px labels. Only the segmented control wears
+   the well: Chips and PictureChoice are [role=group] too, and giving them a pill-shaped well drew a
+   big grey blob under them. */
+html[data-jk-native='true'] .st-window [data-st-segmented] {
+    background: var(--jk-well) !important;
+    border-radius: var(--jk-radius-full) !important;
+    padding: 2px !important;
+}
+
+html[data-jk-native='true'] .st-window [data-st-segmented] > button {
+    height: 30px !important;
+    border-radius: var(--jk-radius-full) !important;
+}
+
+html[data-jk-native='true'] .st-window [data-st-segmented] [class*='bg-[var(--st-raise)]'] {
+    background: #ffffff !important;
+    border-radius: var(--jk-radius-full) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Fields: the system font, no boxes. */
+html[data-jk-native='true'] [data-folia-app-shell] input,
+html[data-jk-native='true'] [data-folia-app-shell] textarea {
+    font-family: var(--jk-font-sans);
+}
+
+html[data-jk-native='true'] input[placeholder*='搜索在线'],
+html[data-jk-native='true'] input[placeholder*='Search'],
+html[data-jk-native='true'] .bravais-seam-search input {
+    background: var(--jk-glass) !important;
+    border: 1px solid var(--jk-glass-edge) !important;
+    border-radius: var(--jk-radius-full) !important;
+    color: var(--jk-ink) !important;
+    box-shadow: var(--jk-shadow-soft);
+    height: 44px;
+}
+
+html[data-jk-native='true'] input[placeholder*='搜索在线']::placeholder,
+html[data-jk-native='true'] input[placeholder*='Search']::placeholder {
+    color: var(--jk-ink-3) !important;
+}
+
+/* ------------------------------------------------------------------ chrome */
+
+/* Toolbar circles: 40pt glass, ink glyph, on the page margin. */
+html[data-jk-native='true'] .bravais-seam-icon,
+html[data-jk-native='true'] .bravais-seam-back {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: var(--jk-radius-full) !important;
+    background: var(--jk-glass) !important;
+    border: 1px solid var(--jk-glass-edge) !important;
+    box-shadow: var(--jk-shadow-soft) !important;
+    color: var(--jk-ink-2) !important;
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+html[data-jk-native='true'] .bravais-seam-icon:hover,
+html[data-jk-native='true'] .bravais-seam-back:hover {
+    color: var(--jk-ink) !important;
+    background: var(--jk-glass-strong) !important;
+}
+
+html[data-jk-native='true'] .bravais-seam-icon.is-active,
+html[data-jk-native='true'] .bravais-seam-icon[aria-pressed='true'] {
+    color: var(--jk-amber) !important;
+}
+
+html[data-jk-native='true'] .bravais-seam-icon svg,
+html[data-jk-native='true'] .bravais-seam-back svg {
+    width: 18px !important;
+    height: 18px !important;
+}
+
+/* The tab strip (J / N / F …) becomes one glass capsule with a well pill behind the current tab. */
+html[data-jk-native='true'] div:has(> [data-home-group]) {
+    background: var(--jk-glass) !important;
+    border: 1px solid var(--jk-glass-edge) !important;
+    border-radius: var(--jk-radius-full) !important;
+    box-shadow: var(--jk-shadow-soft) !important;
+    padding: 4px !important;
+    backdrop-filter: blur(22px) saturate(1.25);
+    -webkit-backdrop-filter: blur(22px) saturate(1.25);
+}
+
+html[data-jk-native='true'] [data-home-group] {
+    border-radius: var(--jk-radius-full) !important;
+    color: var(--jk-ink-2) !important;
+    font-weight: 600;
+}
+
+html[data-jk-native='true'] [data-home-group][aria-current='page'] {
+    color: var(--jk-amber) !important;
+}
+
+html[data-jk-native='true'] [data-home-group] > span[class*='bg-white'] {
+    background: var(--jk-well) !important;
+    box-shadow: none !important;
+}
+
+/* ------------------------------------------------------------------ empty state */
+
+/* The wall hint was a ghost headline over a photo wall; on Native it is a real glass panel. */
+html[data-jk-native='true'] .bravais-wall-hint {
+    padding: 88px 24px 140px;
+}
+
+html[data-jk-native='true'] .bravais-wall-hint-text {
+    max-width: 22em;
+    padding: 26px 22px 24px;
+    border-radius: var(--jk-radius-hero);
+    background: var(--jk-glass);
+    border: 1px solid var(--jk-glass-edge);
+    box-shadow: var(--jk-shadow);
+    backdrop-filter: blur(24px) saturate(1.25);
+    -webkit-backdrop-filter: blur(24px) saturate(1.25);
+}
+
+html[data-jk-native='true'] .bravais-wall-hint-title {
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.01em !important;
+    color: var(--jk-ink) !important;
+}
+
+html[data-jk-native='true'] .bravais-wall-hint-body {
+    margin-top: 10px !important;
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+    color: var(--jk-ink-2) !important;
+}
+
+/* ------------------------------------------------------------------ player */
+
+html[data-jk-native='true'] .jk-native-player-surface {
+    background: var(--jk-glass) !important;
+    border: 1px solid var(--jk-glass-edge) !important;
+    box-shadow: var(--jk-shadow-float) !important;
+    backdrop-filter: blur(28px) saturate(1.3) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(1.3) !important;
+    border-radius: var(--jk-radius-full) !important;
+}
+
+html[data-jk-native='true'] .jk-native-player-surface .text-\[color\:var\(--text-primary\)\] {
+    color: var(--jk-ink) !important;
+}
+
+html[data-jk-native='true'] .compact-capsule {
+    border-radius: var(--jk-radius-full) !important;
+}
+
+/* ------------------------------------------------------------------ rows */
+
+html[data-jk-native='true'] [data-native-list-row] {
+    min-height: 56px;
+    padding: 8px 12px !important;
+    border-radius: var(--jk-radius-control) !important;
+    transition: background-color 180ms ease, transform 180ms ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html[data-jk-native='true'] [data-native-list-row]:hover {
+    background: color-mix(in srgb, var(--jk-ink) 5%, transparent) !important;
+}
+
+html[data-jk-native='true'] [data-native-list-row][class*='bg-black/10'],
+html[data-jk-native='true'] [data-native-list-row][class*='bg-white/10'] {
+    background: var(--jk-amber-soft) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jk-amber) 26%, transparent);
+}
+
+html[data-jk-native='true'] [data-native-list-row] img,
+html[data-jk-native='true'] [data-native-list-row] .rounded {
+    border-radius: 8px !important;
+}
+
+/* ------------------------------------------------------------------ misc */
+
+html[data-jk-native='true'] .st-window button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+html[data-jk-native='true'] [data-folia-app-shell] ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+html[data-jk-native='true'] [data-folia-app-shell] ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--jk-ink) 14%, transparent);
+    border-radius: var(--jk-radius-full);
+}
+
+html[data-jk-native='true'] [data-folia-app-shell] ::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-jk-native='true'] *,
+    html[data-jk-native='true'] *::before,
+    html[data-jk-native='true'] *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+/* ------------------------------------------------------------------ seam */
+
+/* The strip between the two wall halves is the phone's main toolbar: make it a glass ribbon
+   instead of a sheet of paper, so the canvas stays the only thing that is opaque. */
+html[data-jk-native='true'] .bravais-seam {
+    --bravais-seam-paper: var(--jk-glass-strong);
+    --bravais-seam-surface: var(--jk-glass-strong);
+    background: var(--jk-glass-strong) !important;
+    box-shadow: 0 1px 0 var(--jk-glass-edge), 0 -1px 0 var(--jk-glass-edge), var(--jk-shadow-soft) !important;
+    backdrop-filter: blur(24px) saturate(1.3);
+    -webkit-backdrop-filter: blur(24px) saturate(1.3);
+    color: var(--jk-ink) !important;
+}
+
+/* Wall poster grid: keep the tiles, drop the noisy texture. */
+html[data-jk-native='true'] .bravais-wall {
+    background-image: none !important;
+}
+
+/* ------------------------------------------------------------------ dialogs */
+
+/* First-run prompts and small dialogs: the same glass sheet as settings, one glow button. */
+html[data-jk-native='true'] .fixed.inset-0.z-\[200\] {
+    background: var(--jk-scrim) !important;
+    backdrop-filter: blur(10px) saturate(1.1);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+}
+
+html[data-jk-native='true'] [role='dialog'] {
+    border-radius: var(--jk-radius-hero) !important;
+    background: color-mix(in srgb, var(--jk-canvas) 94%, #fff) !important;
+    border: 1px solid var(--jk-glass-edge) !important;
+    box-shadow: var(--jk-shadow-float) !important;
+    color: var(--jk-ink);
+    backdrop-filter: blur(26px) saturate(1.3);
+    -webkit-backdrop-filter: blur(26px) saturate(1.3);
+}
+
+/* Cards inside a prompt: 24pt tiles, glass, no coloured borders. */
+html[data-jk-native='true'] [role='dialog'] [class*='rounded-xl'],
+html[data-jk-native='true'] [role='dialog'] [class*='rounded-2xl'] {
+    border-radius: var(--jk-radius-tile) !important;
+}
+
+html[data-jk-native='true'] [role='dialog'] button[class*='bg-gradient-to-r'] {
+    background: var(--jk-glow) !important;
+    background-image: none !important;
+    color: var(--jk-ink) !important;
+    border-radius: var(--jk-radius-full) !important;
+    box-shadow: 0 8px 20px -12px rgba(17, 17, 19, 0.4), inset 0 0 0 0.5px rgba(255, 255, 255, 0.5) !important;
+    font-weight: 600 !important;
+}
+
+html[data-jk-native='true'] [role='dialog'] button[class*='bg-zinc-100'],
+html[data-jk-native='true'] [role='dialog'] button[class*='bg-white/[0.06]'] {
+    background: color-mix(in srgb, var(--jk-ink) 7%, transparent) !important;
+    color: var(--jk-ink-2) !important;
+    border-radius: var(--jk-radius-full) !important;
+    font-weight: 600 !important;
+}
+
+/* ------------------------------------------------------- home atmosphere */
+
+/* The wall used to paint its own opaque paper, which hid the canvas gradient
+   (mist at the top, one amber bloom at the top right). Let the shell show through. */
+html[data-jk-native='true'] .lattice-field,
+html[data-jk-native='true'] .bravais-field,
+html[data-jk-native='true'] .absolute.inset-0.z-0 {
+    background: transparent !important;
+}
+
+/* A single soft mist wash so the top of the wall is not a flat white band. */
+html[data-jk-native='true'] .absolute.inset-0.z-0::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 220px;
+    pointer-events: none;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--jk-mist) 55%, transparent), transparent);
+}
+
+/* --------------------------------------------------------- wall empty state */
+
+html[data-jk-native='true'] .bravais-wall-hint {
+    border-radius: var(--jk-radius-hero);
+    background: var(--jk-glass);
+    border: 1px solid var(--jk-glass-edge);
+    box-shadow: var(--jk-shadow-float);
+    backdrop-filter: blur(24px) saturate(1.2);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+    padding: 22px 22px 20px;
+}
+
+html[data-jk-native='true'] .bravais-wall-hint-text {
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    color: var(--jk-ink-2);
+    font-size: 14.5px;
+    line-height: 1.6;
+}
+
+html[data-jk-native='true'] .bravais-wall-hint-text b,
+html[data-jk-native='true'] .bravais-wall-hint-text strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--jk-ink);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* ------------------------------------------------------------ typography */
+
+/* Native rows are 54 / 66pt with a 17pt title; the stock settings kit renders 13–15px. */
+html[data-jk-native='true'] .st-row {
+    min-height: 56px;
+    padding-inline: 18px;
+}
+
+html[data-jk-native='true'] .st-row > span:first-child,
+html[data-jk-native='true'] .st-row [class*='text-[15px]'],
+html[data-jk-native='true'] .st-row [class*='text-sm'] {
+    font-size: 15.5px !important;
+    letter-spacing: -0.005em;
+}
+
+html[data-jk-native='true'] [data-folia-settings-panel] h1,
+html[data-jk-native='true'] [data-folia-settings-panel] h2 {
+    letter-spacing: -0.02em;
+}
+
+/* --------------------------------------------------- seam as a floating dock */
+
+/* Only the compact (phone) row: a 40pt glass capsule sitting inside the strip.
+   The strip itself stays transparent so it reads as floating over the wall. */
+html[data-jk-native='true'] .bravais-seam.is-compact,
+html[data-jk-native='true'] .bravais-seam-home-row.is-compact {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+html[data-jk-native='true'] .bravais-seam-home-row.is-compact {
+    margin: 6px 10px;
+    padding-inline: 4px;
+    border-radius: var(--jk-radius-full);
+    background: var(--jk-glass-strong) !important;
+    border: 1px solid var(--jk-glass-edge);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, var(--jk-shadow-soft);
+    backdrop-filter: blur(24px) saturate(1.3);
+    -webkit-backdrop-filter: blur(24px) saturate(1.3);
+}
+
+/* The strip itself: canvas colour, no paper preset and no accent light-leak at the end. */
+html[data-jk-native='true'] .bravais-seam {
+    background: var(--jk-canvas) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html[data-jk-native='true'] .bravais-seam::before,
+html[data-jk-native='true'] .bravais-seam::after {
+    background-image: none !important;
+    opacity: 0 !important;
+}
+
+/* ------------------------------------------------------------ about hero */
+
+.jk-about-hero {
+    padding: 18px 4px 10px;
+}
+
+.jk-about-hero-eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--st-t3, var(--jk-ink-3, #b4b4b9));
+}
+
+.jk-about-hero-figure {
+    margin-top: 2px;
+    font-size: 46px;
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    /* 设置窗口里读设置自己的墨色：网页构建没有 data-native-surface，--jk-* 会落到兜底色，
+       深色下就成了深字压深底。 */
+    color: var(--st-t1, var(--jk-ink, #111113));
+}
+
+.jk-about-hero-v {
+    margin-right: 2px;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--st-t3, var(--jk-ink-3, #b4b4b9));
+    vertical-align: 14px;
+}
+
+.jk-about-hero-caption {
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--st-t2, var(--jk-ink-2, #6e6e73));
+}
+
+/* The wall painted its own opaque paper on top of the canvas gradient. */
+html[data-jk-native='true'] .bravais-root .absolute.inset-0,
+html[data-jk-native='true'] .lattice-root .absolute.inset-0 {
+    background: transparent !important;
+}
+
+/* The wall's base layer is a hand-off veil that stays opaque; give it the canvas
+   atmosphere instead of flat paper so the top mist and the amber bloom survive. */
+html[data-jk-native='true'] .bravais-handoff-veil {
+    background-color: var(--jk-canvas) !important;
+    background-image:
+        radial-gradient(360px 280px at 92% 48px, color-mix(in srgb, var(--jk-glow) 42%, transparent), transparent 72%),
+        linear-gradient(180deg, color-mix(in srgb, var(--jk-mist) 78%, transparent) 0%, transparent 46%) !important;
+}
+
+/* ------------------------------------------------------- type & surfaces */
+
+/* Ivory Tide: serif display for hero figures, sans for everything functional. */
+html[data-jk-native='true'] .jk-about-hero-figure {
+    font-family: var(--t-font-display);
+    font-size: var(--t-size-hero);
+    font-weight: 600;
+    letter-spacing: var(--t-tracking-display);
+}
+
+html[data-jk-native='true'] .jk-about-hero-eyebrow {
+    font-family: var(--t-font-sans);
+    font-size: var(--t-size-micro);
+    letter-spacing: var(--t-tracking-label);
+    text-transform: uppercase;
+    color: var(--t-tertiary);
+}
+
+html[data-jk-native='true'] .jk-about-hero-caption {
+    font-family: var(--t-font-sans);
+    font-size: var(--t-size-body);
+    color: var(--t-secondary);
+}
+
+/* Fog Stack: pages sit on the paper with one soft frost sheet, not a hard white box. */
+html[data-jk-native='true'] .st-window,
+html[data-jk-native='true'] [data-folia-settings-panel],
+html[data-jk-native='true'] [data-testid='unified-panel-surface'] {
+    background: var(--t-surface-frost) !important;
+    border: 1px solid var(--t-rim) !important;
+    box-shadow: var(--t-shadow) !important;
+}
+
+/* Porcelain Deck: hairline only where it separates content, softer than before. */
+html[data-jk-native='true'] .st-row::before {
+    background: var(--t-hairline) !important;
+}
+
+/* Section labels read as small caps, never bold shouting. */
+html[data-jk-native='true'] [data-folia-settings-panel] h2 {
+    font-size: var(--t-size-meta) !important;
+    font-weight: 500 !important;
+    letter-spacing: var(--t-tracking-label) !important;
+    text-transform: uppercase;
+    color: var(--t-tertiary) !important;
+}
+
+/* Ivory Tide ground: one warm paper, a soft ice wash at the top and a sand tide at
+   the bottom, plus a single blush bloom. Everything else sits on top of it. */
+html[data-jk-native='true'] [data-folia-app-shell='true'] {
+    background-image:
+        radial-gradient(560px 420px at 88% -80px, color-mix(in srgb, var(--t-halo-blush) 70%, transparent), transparent 72%),
+        radial-gradient(420px 360px at 4% 8%, color-mix(in srgb, var(--t-halo-ice) 55%, transparent), transparent 70%),
+        linear-gradient(180deg, var(--t-wash-top) 0%, transparent 42%, transparent 68%, var(--t-wash-bottom) 100%) !important;
+}
+
+/* ==================================================================
+   FUSION PASS (2026-12-11)
+   Ivory Tide 的纸与衬线标题 + Iris 的淡色晕 + Porcelain 的赤陶与 chip +
+   Fog Stack 的磨砂 + Hertz 的深色播放面。只动排版与表面，不动墙的引擎：
+   墙仍是同一张画布，只是换了一口纸的质感，空态从「一块玻璃板」改成
+   一页排过版的纸。
+   ================================================================== */
+
+html[data-jk-native='true'] {
+    --t-spring: cubic-bezier(0.22, 1.12, 0.28, 1);
+    --t-spring-soft: cubic-bezier(0.24, 0.82, 0.24, 1);
+    --t-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.035'/></svg>");
+}
+
+/* 铁律：界面里的字既不打光，也不压暗。清掉所有遗留的投影与渐变字。 */
+html[data-jk-native='true'] [data-folia-app-shell] :where(h1, h2, h3, h4, h5, h6, p, span, a, li, label, button, div) {
+    text-shadow: none !important;
+}
+
+html[data-jk-native='true'] [data-folia-app-shell] :where(h1, h2, h3) {
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+/* --- 墙 = 象牙纸：顶上一点冰、右上一片薄腮红、底上一线潮 ------------------- */
+html[data-jk-native='true'] .bravais-root {
+    background:
+        radial-gradient(120% 70% at 88% 4%, color-mix(in srgb, var(--t-halo-blush) 70%, transparent), transparent 62%),
+        radial-gradient(90% 60% at 6% 0%, color-mix(in srgb, var(--t-halo-ice) 62%, transparent), transparent 58%),
+        linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--t-halo-lilac) 46%, transparent) 88%, transparent 100%),
+        var(--t-paper) !important;
+}
+
+html[data-jk-native='true'] .bravais-root::after {
+    opacity: 0.5 !important;
+    background-image: var(--t-grain);
+    background-repeat: repeat;
+}
+
+/* --- 空态：一页排好版的纸，而不是一块浮起来的玻璃 ------------------------ */
+html[data-jk-native='true'] .bravais-wall-hint {
+    padding: 76px 26px 150px;
+    align-items: center;
+}
+
+html[data-jk-native='true'] .bravais-wall-hint-text {
+    max-width: 21em;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    text-align: left;
+}
+
+/* 眉头：Porcelain 的小字距 + 一道赤陶短线（装饰，读屏不读）。 */
+html[data-jk-native='true'] .bravais-wall-hint-text::before {
+    content: "JOKE · LIBRARY";
+    display: block;
+    margin-bottom: 14px;
+    padding-left: 22px;
+    font-family: var(--t-font-sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    color: var(--t-tertiary);
+    background: linear-gradient(90deg, var(--t-accent) 0 12px, transparent 12px) left 50% / 12px 1px no-repeat;
+}
+
+html[data-jk-native='true'] .bravais-wall-hint-title {
+    font-family: var(--t-font-display) !important;
+    font-size: 29px !important;
+    font-weight: 500 !important;
+    line-height: 1.24 !important;
+    letter-spacing: -0.015em !important;
+    color: var(--t-ink) !important;
+    text-wrap: balance;
+}
+
+html[data-jk-native='true'] .bravais-wall-hint-body {
+    margin: 14px 0 0 !important;
+    padding-top: 14px;
+    border-top: 1px solid var(--t-hairline);
+    max-width: 30em !important;
+    font-size: 14px !important;
+    line-height: 1.68 !important;
+    letter-spacing: 0.002em;
+    color: var(--t-secondary) !important;
+    text-wrap: pretty;
+}
+
+/* --- 工具条：一条磨砂胶囊，不再是散落的圆片 ----------------------------- */
+html[data-jk-native='true'] [data-bravais-seam-axis='y'] .bravais-seam-home-tools,
+html[data-jk-native='true'] [data-bravais-seam-axis='y'] [data-bravais-tools] {
+    gap: 8px !important;
+}
+
+html[data-jk-native='true'] .bravais-seam-icon,
+html[data-jk-native='true'] .bravais-seam-back {
+    transition:
+        scale 380ms var(--t-spring),
+        background-color 200ms ease,
+        color 200ms ease,
+        box-shadow 240ms ease;
+}
+
+html[data-jk-native='true'] .bravais-seam-icon:active,
+html[data-jk-native='true'] .bravais-seam-back:active {
+    scale: 0.9;
+    transition-duration: 90ms;
+}
+
+/* --- 全局按压：Q 弹，且不抢组件自己的 transform（用独立的 scale 属性） --- */
+html[data-jk-native='true'] [data-folia-app-shell] button:not(:disabled),
+html[data-jk-native='true'] [data-folia-app-shell] [data-st-btn],
+html[data-jk-native='true'] [data-folia-app-shell] [data-native-list-row] {
+    transition:
+        scale 420ms var(--t-spring),
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 240ms ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html[data-jk-native='true'] [data-folia-app-shell] button:not(:disabled):active,
+html[data-jk-native='true'] [data-folia-app-shell] [data-st-btn]:active {
+    scale: 0.955;
+    transition-duration: 80ms;
+}
+
+html[data-jk-native='true'] [data-folia-app-shell] [data-native-list-row]:active {
+    scale: 0.985;
+    transition-duration: 90ms;
+    background: color-mix(in srgb, var(--t-ink) 6%, transparent) !important;
+}
+
+/* 用键盘 / 读屏聚焦时给一圈赤陶细环，触摸时不出现。 */
+html[data-jk-native='true'] [data-folia-app-shell] button:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--t-accent) 55%, transparent);
+    outline-offset: 2px;
+}
+
+/* --- 弹层进场：轻微过冲，像纸被放下 -------------------------------- */
+@keyframes jk-sheet-in {
+    from { opacity: 0; scale: 0.965; translate: 0 10px; }
+    to { opacity: 1; scale: 1; translate: 0 0; }
+}
+
+html[data-jk-native='true'] [role='dialog'] > *,
+html[data-jk-native='true'] [data-folia-settings-panel] {
+    animation: jk-sheet-in 420ms var(--t-spring) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-jk-native='true'] [role='dialog'] > *,
+    html[data-jk-native='true'] [data-folia-settings-panel] {
+        animation: none !important;
+    }
+    html[data-jk-native='true'] [data-folia-app-shell] button:active {
+        scale: 1;
+    }
+}
+
+/* --- 设置 / 弹层：纸要做到能读，墙上的字不许透上来 ---------------------- */
+html[data-jk-native='true'] .st-window,
+html[data-jk-native='true'] [data-folia-settings-panel],
+html[data-jk-native='true'] [data-testid='unified-panel-surface'],
+html[data-jk-native='true'] .theme-glass-panel {
+    background: color-mix(in srgb, var(--t-paper) 97%, var(--t-surface)) !important;
+    backdrop-filter: blur(30px) saturate(1.1) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(1.1) !important;
+}
+
+/* 行与行之间不再画线：设置按屿灵的排版，靠行高和留白分。这条以前为了表格感加的线留在别处没有用途，
+   一并去掉（别的列表仍用 .st-row::before 那条细线）。 */
+html[data-jk-native='true'] [data-folia-settings-panel] .st-row + .st-row {
+    border-top: 0 !important;
+}
+
+/* 设置里的说明文字：一律副文色，不靠透明度做层级。 */
+html[data-jk-native='true'] [data-folia-settings-panel] .text-zinc-500,
+html[data-jk-native='true'] [data-folia-settings-panel] .text-zinc-400,
+html[data-jk-native='true'] [data-folia-settings-panel] [class*='text-white/'],
+html[data-jk-native='true'] [data-folia-settings-panel] [class*='opacity-50'],
+html[data-jk-native='true'] [data-folia-settings-panel] [class*='opacity-60'] {
+    color: var(--t-secondary) !important;
+    opacity: 1 !important;
+}
+
+/* --- 首页窄缝（手机上的工具行）：当成一张从底边抽出来的纸 ---------------- */
+html[data-jk-native='true'] .bravais-seam-home-row {
+    background: linear-gradient(180deg,
+        color-mix(in srgb, var(--t-paper) 92%, var(--t-surface)) 0%,
+        var(--t-paper) 42%,
+        color-mix(in srgb, var(--t-paper) 94%, var(--t-halo-blush)) 100%) !important;
+    border-top: 1px solid var(--t-hairline) !important;
+    border-radius: 26px 26px 0 0 !important;
+    box-shadow: 0 -14px 36px rgba(31, 30, 27, 0.05) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+html[data-jk-native='true'][data-native-surface='dark'] .bravais-seam-home-row {
+    box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* 工具行下面那片留白收一点，字就不会悬在中间。 */
+html[data-jk-native='true'] .bravais-wall-hint {
+    padding-bottom: 96px;
+}
+
+/* --- 弹窗卡片：白纸 + 赤陶描边，标题用衬线 ------------------------------ */
+html[data-jk-native='true'] [role='dialog'] h1,
+html[data-jk-native='true'] [role='dialog'] h2 {
+    font-family: var(--t-font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--t-ink);
+}
+
+/* --- 深色下的「选中」与「说明」：不许白底白字，也不许 42% 透明度的字 ---------- */
+html[data-jk-native='true'] [data-folia-settings-panel],
+html[data-jk-native='true'] .st-window {
+    --st-t1: var(--t-ink) !important;
+    --st-t2: var(--t-secondary) !important;
+    --st-t3: color-mix(in srgb, var(--t-secondary) 82%, var(--t-ink)) !important;
+    --st-win: var(--t-paper) !important;
+    --st-card: var(--t-surface) !important;
+    --st-line: var(--t-hairline-soft) !important;
+    --st-line2: var(--t-hairline) !important;
+}
+
+html[data-jk-native='true'][data-native-surface='light'] [data-folia-settings-panel],
+html[data-jk-native='true'][data-native-surface='light'] .st-window {
+    --st-raise: #ffffff !important;
+    --st-fill: #efede7 !important;
+    --st-fill2: #e7e4dc !important;
+}
+
+/* 深色：选中的胶囊是比轨道亮一档的灰，字是墨白——原来的硬编码白底会把白字吃掉。 */
+html[data-jk-native='true'][data-native-surface='dark'] [data-folia-settings-panel],
+html[data-jk-native='true'][data-native-surface='dark'] .st-window {
+    --st-raise: #3d3b45 !important;
+    --st-fill: #24232b !important;
+    --st-fill2: #2e2d36 !important;
+    --st-track: #34323c !important;
+}
+
+html[data-jk-native='true'] .st-window [data-st-segmented] [class*='bg-[var(--st-raise)]'] {
+    background: var(--st-raise) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t-ink) 8%, transparent) !important;
+}
+
+html[data-jk-native='true'] .st-window [data-st-segmented] button[aria-pressed='true'] {
+    color: var(--t-ink) !important;
+}
+
+html[data-jk-native='true'] .st-window [data-st-segmented] button[aria-pressed='false'] {
+    color: var(--t-secondary) !important;
+}
+
+/* 开关：关着时的轨道别再压到看不见。 */
+html[data-jk-native='true'][data-native-surface='dark'] .st-window button[role='switch'][aria-checked='false'] {
+    background: #3a3944 !important;
+}

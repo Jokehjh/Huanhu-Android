@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
-import { getActiveLibrarySuiteId, isWallLibrarySuite, useActiveLibrarySuiteId } from '../../../../library/app/librarySuiteChoice';
 import FastColorPicker from '../../../shared/FastColorPicker';
 import { useColorPreviewThrottle } from '../../../shared/useColorPreviewThrottle';
 import { playerBottomBarLiveOffset } from '../../../../stores/motionSignals';
@@ -55,9 +54,6 @@ const O = {
     cardMode: option(CARD, 'stageTrackPillMode', 'options.stageTrackPillMode'),
     cardTimeout: option(CARD, 'stageTrackPillTimeout', 'options.stageTrackPillTimeout'),
     cardPosition: option(CARD, 'stageTrackPillReposition', 'options.stageTrackPillReposition'),
-    cardOnHome: option(CARD, 'stageTrackPillOnHome', 'options.stageTrackPillOnHome', { available: () => !isWallLibrarySuite(getActiveLibrarySuiteId()) }),
-    cardInObs: option(CARD, 'stageTrackPillInObs', 'options.stageTrackPillInObs'),
-    cardCloseButton: option(CARD, 'showOpenPanelCloseButton', 'options.showOpenPanelCloseButton'),
     videoEnabled: option(VIDEO, 'videoLayerEnabled', 'options.videoLayerEnabled'),
     videoFile: option(VIDEO, 'videoLayerLocalFile', 'options.videoLayerLocalFile'),
     videoUrl: option(VIDEO, 'videoLayerUrl', 'options.videoLayerUrl'),
@@ -114,7 +110,6 @@ const PlayerPage: React.FC = () => {
         alwaysBackButton: state.alwaysShowPlayerBackButton,
         alwaysTrackSwitch: state.alwaysShowTrackSwitchButtons,
         headerBlur: state.playerHeaderBlur,
-        cardCloseButton: state.showOpenPanelCloseButton,
         setAutoHide: state.handleToggleAutoHidePlayerChrome,
         setAutoHideCursor: state.handleToggleAutoHideCursorWithPlayerChrome,
         setHideCursorWhenIdle: state.handleToggleHideCursorWhenIdle,
@@ -126,17 +121,12 @@ const PlayerPage: React.FC = () => {
         setAlwaysBackButton: state.handleToggleAlwaysShowPlayerBackButton,
         setAlwaysTrackSwitch: state.handleToggleAlwaysShowTrackSwitchButtons,
         setHeaderBlur: state.handleTogglePlayerHeaderBlur,
-        setCardCloseButton: state.handleToggleOpenPanelCloseButton,
     })));
     const card = useStageSettingsStore(useShallow(state => ({
         mode: state.stageTrackPillMode,
         timeoutSec: state.stageTrackPillTimeoutSec,
-        onHome: state.stageTrackPillOnHome,
-        inObs: state.stageTrackPillInObs,
         setMode: state.handleSetStageTrackPillMode,
         setTimeoutSec: state.handleSetStageTrackPillTimeoutSec,
-        setOnHome: state.handleToggleStageTrackPillOnHome,
-        setInObs: state.handleToggleStageTrackPillInObs,
     })));
     const video = useVideoLayerSettingsStore(useShallow(state => ({
         enabled: state.videoLayerEnabled,
@@ -159,8 +149,6 @@ const PlayerPage: React.FC = () => {
     const hasCurrentSong = usePlaybackStore(state => Boolean(state.currentSong));
     const canPositionCard = usePlaybackStore(hasNowPlayingCardSong);
     const requestCardPosition = useNowPlayingCardLayoutStore(state => state.requestPositioning);
-    // Same test App asks the card with (homeIsWall).
-    const homeIsWall = isWallLibrarySuite(useActiveLibrarySuiteId());
     const requestPositioning = usePlayerBottomBarLayoutStore(state => state.requestPositioning);
     const tintColorPreview = useColorPreviewThrottle(lattice.setTintColor);
 
@@ -332,21 +320,6 @@ const PlayerPage: React.FC = () => {
                         <Slider value={card.timeoutSec} min={3} max={60} onChange={card.setTimeoutSec} format={value => `${value}s`} />
                     </Row>
                 </Reveal>
-                {!homeIsWall && (
-                    <Reveal when={card.mode !== 'never'}>
-                        <Row option={O.cardOnHome} note={t('options.stageTrackPillOnHomeDesc')}>
-                            <Toggle checked={card.onHome} onChange={card.setOnHome} />
-                        </Row>
-                    </Reveal>
-                )}
-                <Reveal when={card.mode !== 'never'}>
-                    <Row option={O.cardInObs} note={t('options.stageTrackPillInObsDesc')}>
-                        <Toggle checked={card.inObs} onChange={card.setInObs} />
-                    </Row>
-                </Reveal>
-                <Row option={O.cardCloseButton} hint={t('options.showOpenPanelCloseButtonDesc')}>
-                    <Toggle checked={chrome.cardCloseButton} onChange={chrome.setCardCloseButton} />
-                </Row>
             </Group>
 
             <Group def={VIDEO}>

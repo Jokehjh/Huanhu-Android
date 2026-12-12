@@ -12,13 +12,16 @@
     --jk-slow: 380ms;
 }
 
-/* 一、按压反馈：全应用的按钮 / 可点区域，一律按下即缩 4%，松开弹回。
+/* 一、按压反馈：全应用的按钮 / 可点区域，按下即缩，松手弹回来还带一点过冲。
+   这一段是没跑到 JS 时的兜底（首帧、被禁用的脚本环境）；
+   真正的手感由 services/pressBounce.ts 用 Web Animations 演，两边的数值保持一致。
    用独立的 scale 属性，不会和组件自己的 transform 打架。 */
 @media (prefers-reduced-motion: no-preference) {
     button:not(:disabled),
     [role='button']:not([aria-disabled='true']),
     [data-jk-press] {
-        transition: scale var(--jk-fast) var(--jk-ease), filter var(--jk-fast) ease,
+        /* 回弹用一条过冲曲线：1 → 1.06 → 0.98 → 1，就是那口「Q」。 */
+        transition: scale 520ms cubic-bezier(0.22, 1, 0.36, 1), filter var(--jk-fast) ease,
             background-color var(--jk-move) ease, border-color var(--jk-move) ease,
             color var(--jk-move) ease, box-shadow var(--jk-move) ease;
     }
@@ -26,16 +29,31 @@
     button:not(:disabled):active,
     [role='button']:not([aria-disabled='true']):active,
     [data-jk-press]:active {
-        scale: 0.96;
+        scale: 0.938;
+        /* 按下去要快，松手才慢，一快一慢才有回弹感。 */
+        transition-duration: 110ms;
+        transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
     }
 
     /* 列表项、卡片这类大块可点区域，缩得轻一点，不然像在抖。 */
     [data-jk-press='soft'] {
-        transition: scale var(--jk-fast) var(--jk-ease), background-color var(--jk-move) ease;
+        transition: scale 520ms cubic-bezier(0.22, 1, 0.36, 1), background-color var(--jk-move) ease;
     }
     [data-jk-press='soft']:active {
-        scale: 0.985;
+        scale: 0.988;
     }
+}
+
+/* 关掉微动效时，按压只留一个不会动的落点，连曲线都不要。 */
+:root[data-reduce-motion~='uiMicroMotion'] button,
+:root[data-reduce-motion~='uiMicroMotion'] [role='button'],
+:root[data-reduce-motion~='uiMicroMotion'] [data-jk-press] {
+    transition: none;
+}
+:root[data-reduce-motion~='uiMicroMotion'] button:active,
+:root[data-reduce-motion~='uiMicroMotion'] [role='button']:active,
+:root[data-reduce-motion~='uiMicroMotion'] [data-jk-press]:active {
+    scale: 1;
 }
 
 /* 二、一镜到底：页面 / 面板进场统一走同一条曲线，从下方 10px 并入，透明度先起。 */

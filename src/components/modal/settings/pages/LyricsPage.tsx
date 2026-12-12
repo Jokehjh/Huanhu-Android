@@ -22,7 +22,6 @@ import { useSettingsPage } from './settingsPageContext';
 
 const SOURCE: SettingsGroupDef = { id: 'lyrics', titleKey: 'options.settingsHeadingLyricSource' };
 const ADJUST: SettingsGroupDef = { id: 'lyricAdjust', titleKey: 'options.settingsHeadingLyricTiming' };
-const WORDS: SettingsGroupDef = { id: 'lyricWordSegmentation', titleKey: 'options.settingsHeadingLyricSegmentation' };
 const FORMATS: SettingsGroupDef = { id: 'localLyricFormatOrder', titleKey: 'options.localLyricFormatOrder' };
 
 const O = {
@@ -32,7 +31,6 @@ const O = {
     localPriority: option(SOURCE, 'localLyricsPriority', 'options.localLyricsPriority'),
     globalOffset: option(ADJUST, 'globalLyricTimelineOffset', 'options.globalLyricTimelineOffset'),
     filter: option(ADJUST, 'lyricFilterRegex', 'options.lyricFilterRegex'),
-    autoAiSegmentation: option(WORDS, 'autoAiLyricSegmentation', 'options.autoAiLyricSegmentation'),
     formatOrder: option(FORMATS, 'localLyricFormatOrderList', 'options.localLyricFormatOrderList'),
 };
 
@@ -57,13 +55,11 @@ const LyricsPage: React.FC = () => {
         localPriority: state.localLyricsPriority,
         formatOrder: state.localLyricFormatOrder,
         globalOffsetMs: state.globalLyricTimelineOffsetMs,
-        autoAiSegmentation: state.autoAiLyricSegmentation,
         setAutoBest: state.handleToggleAutoUseBestLyric,
         setPreferredSource: state.handleSetPreferredAlternativeLyricSource,
         setKeepProviderWordTiming: state.handleToggleKeepProviderWordTiming,
         setLocalPriority: state.handleSetLocalLyricsPriority,
         setFormatOrder: state.handleSetLocalLyricFormatOrder,
-        setAutoAiSegmentation: state.handleToggleAutoAiLyricSegmentation,
     })));
     const { ready: sources, skipped } = useCrossSourceParticipants('lyrics');
     // A choice that is not on offer now is not in force either: the matcher falls back the same way, to the
@@ -167,12 +163,6 @@ const LyricsPage: React.FC = () => {
                     <Value>{`${lyric.globalOffsetMs > 0 ? '+' : ''}${lyric.globalOffsetMs} ms`}</Value>
                 </Row>
                 <Row option={O.filter} hint={t('options.lyricFilterRegexDesc')} onClick={onOpenLyricFilterSettings} />
-            </Group>
-
-            <Group def={WORDS}>
-                <Row option={O.autoAiSegmentation} note={t('options.autoAiLyricSegmentationDesc')}>
-                    <Toggle checked={lyric.autoAiSegmentation} onChange={lyric.setAutoAiSegmentation} />
-                </Row>
             </Group>
 
             <FoldedGroup def={FORMATS} summary={t('options.localLyricFormatOrderFirst', { format: `.${lyric.formatOrder[0]}` })}>

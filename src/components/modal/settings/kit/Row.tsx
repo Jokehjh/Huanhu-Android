@@ -87,7 +87,7 @@ export const Row: React.FC<RowProps> = ({ option, label, notice, hint, note, sub
             data-settings-row={option?.id}
             data-sub={sub || undefined}
             onClick={isLink && !disabled ? openLink : undefined}
-            className={`st-row relative flex min-h-14 flex-wrap items-center gap-x-6 py-2.5 pr-4 ${sub ? 'pl-10' : 'pl-4'}${isLink && !disabled ? ' st-t-fast cursor-pointer transition-colors hover:bg-[var(--st-fill)]' : ''}`}
+            className={`st-row relative flex min-h-16 flex-wrap items-center gap-x-5 py-3 pr-4 ${sub ? 'pl-11' : 'pl-5'}${isLink && !disabled ? ' st-t-fast cursor-pointer transition-colors hover:bg-[var(--st-fill)]' : ''}`}
         >
             <RowNamingContext.Provider value={naming}>
                 {isLink && (
@@ -112,7 +112,7 @@ export const Row: React.FC<RowProps> = ({ option, label, notice, hint, note, sub
                     </div>
                 ) : text ? (
                     <div className="relative min-w-0 flex-[1_1_140px]">
-                        <div className="flex items-center gap-1.5 text-sm leading-5 text-[color:var(--st-t1)]">
+                        <div className="flex items-center gap-1.5 text-[15px] font-medium leading-6 text-[color:var(--st-t1)]">
                             <span id={naming.labelId} className={`min-w-0${disabled ? ' opacity-40' : ''}`}>{text}</span>
                             {tag && (
                                 <span className="shrink-0 rounded bg-[var(--st-fill)] px-1.5 text-[11px] leading-[18px] text-[color:var(--st-t2)]">{tag}</span>
@@ -136,7 +136,7 @@ export const Row: React.FC<RowProps> = ({ option, label, notice, hint, note, sub
                             )}
                         </div>
                         {hint && (
-                            <div id={naming.hintId} className={`mt-0.5 text-xs leading-[18px] text-[color:var(--st-t2)]${disabled ? ' opacity-40' : ''}`}>
+                            <div id={naming.hintId} className={`mt-0.5 text-[13px] leading-[19px] text-[color:var(--st-t2)]${disabled ? ' opacity-40' : ''}`}>
                                 {hint}
                             </div>
                         )}

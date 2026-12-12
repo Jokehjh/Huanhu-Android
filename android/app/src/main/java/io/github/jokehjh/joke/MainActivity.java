@@ -49,6 +49,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(FoliaAnalysisModelsPlugin.class);
         registerPlugin(FoliaModsPlugin.class);
         registerPlugin(FoliaNativeStagePlugin.class);
+        registerPlugin(JokeUpdaterPlugin.class);
         registerPlugin(io.github.jokehjh.joke.coloros.FoliaColorOsLyricsPlugin.class);
         super.onCreate(savedInstanceState);
         CrashDiagnostics.recordText(

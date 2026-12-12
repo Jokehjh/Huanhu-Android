@@ -1,5 +1,5 @@
 import type { SettingsSubviewId } from '../../../../stores/useSettingsModalStore';
-import { SETTINGS_NAV_GROUP_SPECS, type SettingsSectionId } from './settingsNavModel';
+import { navSectionOf, SETTINGS_NAV_GROUP_SPECS, type SettingsSectionId } from './settingsNavModel';
 
 // src/components/modal/settings/navigation/settingsLastSection.ts
 // Remembers which options-tab section the settings dialog was last on, and decides which section it
@@ -43,7 +43,7 @@ export const sectionForSettingsSubview = (subview: SettingsSubviewId | null | un
         return null;
     }
     if (subview === 'globalLyricOffset' || subview === 'lyricFilter') {
-        return 'lyrics';
+        return 'playback';
     }
     // The mods window opens from the mods page, and that page is what lies behind it.
     if (subview === 'modsWindow') {
@@ -81,7 +81,8 @@ export const readLastSettingsSection = (
         if (!stored) {
             return null;
         }
-        return getAvailableSettingsSectionIds(availability).find(id => id === stored) ?? null;
+        // A section merged into another one since it was stored lands on the item it went into.
+        return getAvailableSettingsSectionIds(availability).find(id => id === navSectionOf(stored as SettingsSectionId)) ?? null;
     } catch {
         return null;
     }

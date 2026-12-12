@@ -1,6 +1,6 @@
-> **这个仓库是 Joke 的源码**
+> **这个仓库是幻湖（Huanhu）的源码**
 >
-> Joke 是基于 [Folia for Android](https://github.com/whycfawa/folia-android)（其上游为 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)）的个人二次开发版本，包名 `io.github.jokehjh.joke`，面向 Android 手机使用。仍按上游项目的 **AGPL-3.0** 发布，原始版权与署名见 [LICENSE](LICENSE)、[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) 与下方 Folia 说明。
+> 幻湖是基于 [Folia for Android](https://github.com/whycfawa/folia-android)（其上游为 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)）的个人二次开发版本，包名 `io.github.jokehjh.joke`，面向 Android 手机使用。仍按上游项目的 **AGPL-3.0** 发布，原始版权与署名见 [LICENSE](LICENSE)、[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) 与下方 Folia 说明。
 >
 > **本仓库与 Folia 上游作者无关，也不代表他们的立场。**
 >
@@ -14,9 +14,9 @@
 - 原作者与贡献者名单见 [CONTRIBUTORS.md](CONTRIBUTORS.md) 的 83 项 all-contributors 记录（含 issue、文档、设计、测试等非代码贡献），与面板的 64 位代码作者口径不同，两者不矛盾。
 - 本仓库的改动部分版权归 Jokehjh，同样以 AGPL-3.0 授权。
 
-## Joke 相对 Folia for Android 的改动
+## 幻湖相对 Folia for Android 的改动
 
-- 包名改为 `io.github.jokehjh.joke`，启动图标与名称换成 Joke
+- 包名改为 `io.github.jokehjh.joke`，启动图标与名称换成幻湖
 - 移除了整个自动更新链路（设置页更新组、更新弹窗、后台检查、更新清单解析），安装包只由本仓库自行构建分发
 - 首页底部播放条进入首页时固定为缩小态，不再自动展开挡住内容
 - 设置页在手机窄屏下改为整页式分类菜单（不再与设置内容并排叠放）
@@ -73,7 +73,7 @@ Lyrics Reimagined // 辞曲新境
 
 ## 项目简介
 
-Joke 是一个以全屏沉浸式歌词播放为核心的在线音乐播放器，安卓版只带网易云、酷狗、QQ 音乐三家在线音源，另有 Navidrome 与本地音乐库，通过智能歌词匹配、AI 生成的配色主题和多种全屏歌词动画提供听歌体验。
+幻湖是一个以全屏沉浸式歌词播放为核心的在线音乐播放器，安卓版只带网易云、酷狗、QQ 音乐三家在线音源，另有 Navidrome 与本地音乐库，通过智能歌词匹配、AI 生成的配色主题和多种全屏歌词动画提供听歌体验。
 
 
 ## 快速下载

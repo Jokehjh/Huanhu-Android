@@ -1,10 +1,9 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpDown, FileMusic, ListPlus, NotebookPen, type LucideIcon } from 'lucide-react';
+import { ArrowUpDown, FileMusic, ListPlus, type LucideIcon } from 'lucide-react';
 import type { LocalLibraryGroup, LocalSong } from '../../../types';
 import type { FoliaPlaylistSummary } from '../../../types/foliaPlaylist';
 import { openFoliaPlaylistDialog } from '../../../components/folia-playlists/foliaPlaylistDialogStore';
-import { useScratchpadStore } from '../../../stores/useScratchpadStore';
 import { openSongNoteTag } from '../../../components/song-notes/songNoteNavigation';
 import { songNoteTagOfCard, useSongNoteTagCards } from '../../../components/song-notes/useSongNoteTagCards';
 import { FOLIA_HOME_SECTIONS, isFoliaHomeSection, useFoliaHomeSectionStore } from '../../core/home/foliaHomeSection';
@@ -35,7 +34,6 @@ const ACTION_ICONS: Record<FoliaHomeActionId, LucideIcon> = {
     'folia-new-playlist': ListPlus,
     'folia-reorder-playlists': ArrowUpDown,
     'folia-import-playlist': FileMusic,
-    'folia-open-scratchpad': NotebookPen,
 };
 
 export const BravaisHomeFolia: React.FC<{
@@ -67,15 +65,14 @@ export const BravaisHomeFolia: React.FC<{
     }, [setSection]);
     const { snapshot: actionState } = useLibraryHomeActions(homeActions);
     const canImport = common.declaredActions.actions.includes('home-import-playlist');
-    // 标签页签只留「打开速记簿」（新建、排序、导入是歌单的事）。
+    // 标签页签没有自己的动作（新建、排序、导入是歌单的事）。
     const foliaActions = resolveFoliaHomeActions({ reorderableCount: folia.reorderableCount, importingPlaylist: actionState.importingPlaylist })
         .filter(action => action.id !== 'folia-import-playlist' || canImport)
-        .filter(action => !onTags || action.id === 'folia-open-scratchpad');
+        .filter(() => !onTags);
     const runAction = (id: string) => {
         if (id === 'folia-new-playlist') openFoliaPlaylistDialog('create');
         else if (id === 'folia-reorder-playlists') openFoliaPlaylistDialog('reorder');
         else if (id === 'folia-import-playlist') playlistFileInputRef.current?.click();
-        else if (id === 'folia-open-scratchpad') useScratchpadStore.getState().setOpen(true);
     };
     const runActionRef = useRef(runAction);
     runActionRef.current = runAction;

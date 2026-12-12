@@ -4,11 +4,9 @@ import { useShallow } from 'zustand/react/shallow';
 import { ChosenSceneName } from '../../../scenes/settings/SceneWindow';
 import { getVisualizerModeLabel } from '../../../visualizer/registry';
 import { usePlayerChromeSettingsStore } from '../../../../stores/usePlayerChromeSettingsStore';
-import { openSettings } from '../../../../stores/useSettingsModalStore';
 import { useThemeSettingsStore } from '../../../../stores/useThemeSettingsStore';
 import { useVisualizerSettingsStore } from '../../../../stores/useVisualizerSettingsStore';
-import { Button, Group, Reveal, Row, Segmented, Toggle, Value, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
-import { settingsAnchorSubview } from '../../../../utils/settingsAnchorModel';
+import { Group, Reveal, Row, Segmented, Toggle, Value, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/AppearancePage.tsx
@@ -57,7 +55,7 @@ const AppearancePage: React.FC = () => {
 
     return (
         <>
-            <Group def={LYRICS} bare>
+            <Group def={LYRICS}>
                 {nativeBlurEnabled && <Row notice={t('options.nativeBlurBackgroundNotice')} />}
                 <Row option={O.lyricsAnimation} hint={t('options.lyricsRendererDesc')} onClick={onOpenVisPlayground}>
                     <Value>{randomEnabled ? t('ui.visualizerRandom') : getVisualizerModeLabel(visualizerMode, t)}</Value>
@@ -112,24 +110,20 @@ const AppearancePage: React.FC = () => {
                         <Toggle checked={themeControls.songThemeAutoGenerateEnabled} onChange={themeControls.onToggleSongThemeAutoGenerate} />
                     </Row>
                 </Reveal>
-                <Row
-                    option={O.source}
-                    note={t(themeControls.themeGenerationSource === 'cover' ? 'options.themeGenerationSourceCoverDesc' : 'options.themeGenerationSourceAiDesc')}
-                >
-                    <Segmented
-                        value={themeControls.themeGenerationSource}
-                        options={[
-                            { value: 'ai', label: t('options.themeGenerationSourceAi'), disabled: themeControls.aiApiKeyStatus !== 'configured' },
-                            { value: 'cover', label: t('options.themeGenerationSourceCover') },
-                        ]}
-                        onChange={themeControls.onChangeThemeGenerationSource}
-                    />
-                </Row>
-                <Reveal when={themeControls.aiApiKeyStatus === 'missing'}>
-                    <Row sub notice={t('options.themeGenerationSourceAiUnavailable')}>
-                        <Button onClick={() => openSettings('options', settingsAnchorSubview('electronSettings'), null, 'electronSettings')}>
-                            {t('options.configureAiApiKey')}
-                        </Button>
+                {/* AI 主题生成：AI 服务页已按主人要求删除，只有之前配过密钥的安装还能选；没有密钥时不出现这一行。 */}
+                <Reveal when={themeControls.aiApiKeyStatus === 'configured'}>
+                    <Row
+                        option={O.source}
+                        note={t(themeControls.themeGenerationSource === 'cover' ? 'options.themeGenerationSourceCoverDesc' : 'options.themeGenerationSourceAiDesc')}
+                    >
+                        <Segmented
+                            value={themeControls.themeGenerationSource}
+                            options={[
+                                { value: 'ai', label: t('options.themeGenerationSourceAi'), disabled: themeControls.aiApiKeyStatus !== 'configured' },
+                                { value: 'cover', label: t('options.themeGenerationSourceCover') },
+                            ]}
+                            onChange={themeControls.onChangeThemeGenerationSource}
+                        />
                     </Row>
                 </Reveal>
                 <Row option={O.preferCustom} hint={t('options.preferCustomThemeDesc')}>

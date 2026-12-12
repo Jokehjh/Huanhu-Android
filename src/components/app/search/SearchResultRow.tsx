@@ -1,5 +1,5 @@
 import React from 'react';
-import { Disc, NotebookPen, Play, Plus, Star } from 'lucide-react';
+import { Disc, Play, Plus, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { UnifiedSong } from '../../../types';
 import type { MediaId } from '../../../types/onlineMusic';
@@ -146,18 +146,6 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
                     {formatDuration(metadata.durationMs)}
                 </span>
                 {/* 行尾的三颗与队列那颗一样，宽屏上悬停或键盘聚焦这一行才出现（search.css 的 .search-row-action）。 */}
-                {!isUnavailable && onCollectTrack && (
-                    <button
-                        type="button"
-                        onClick={() => onCollectTrack(track)}
-                        className="search-row-action"
-                        title={t('scratchpad.collect')}
-                        aria-label={t('scratchpad.collect')}
-                        data-search-row-action="collect"
-                    >
-                        <NotebookPen size={16} />
-                    </button>
-                )}
                 {!isUnavailable && onSaveTrackToPlaylist && canSaveTrackToPlaylist?.(track) && (
                     <button
                         type="button"

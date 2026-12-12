@@ -10,16 +10,16 @@ import SettingsSideList from './SettingsSideList';
 import type { SettingsNavGroup, SettingsSectionId } from './settingsNavModel';
 // src/components/modal/settings/navigation/SettingsCompactNav.tsx
 // 紧凑档（窄于 768px）的设置导航：顶上一行只有菜单按钮、搜索框和关闭按钮，没有横排的分类条。
-// 菜单按钮打开的就是宽屏那个侧栏（分组标题、Help 在底部），只是不带搜索框——搜索框留在顶栏上。
+// 菜单按钮打开的就是宽屏那个侧栏（一列分类名），只是不带搜索框——搜索框留在顶栏上。抽屉占满整个窗口：
+// 顶栏那颗关闭按钮在抽屉外面，抽屉只占一窄条的话会有第二颗关闭按钮，两种关法看着打架。
 // 关闭按钮也在这条栏的右端，所以页眉那边不再画（`PageHeader showClose={false}`）。
 // 选完一个类别、按 Escape、点遮罩都会把它收起；收起后焦点回到菜单按钮。
 
 type SettingsCompactNavProps = {
     groups: SettingsNavGroup[];
-    /** The category on screen, 'help', or null while search results are shown. */
-    activeId: SettingsSectionId | 'help' | null;
+    /** The category on screen, or null while search results are shown. */
+    activeId: SettingsSectionId | null;
     onSelectSection: (sectionId: SettingsSectionId) => void;
-    onSelectHelp: () => void;
     query: string;
     onQueryChange: (query: string) => void;
     /** Enter in the search field. */
@@ -39,7 +39,6 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
     groups,
     activeId,
     onSelectSection,
-    onSelectHelp,
     query,
     onQueryChange,
     onSubmitQuery,
@@ -177,10 +176,6 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
                                 onSelectSection={sectionId => {
                                     close();
                                     onSelectSection(sectionId);
-                                }}
-                                onSelectHelp={() => {
-                                    close();
-                                    onSelectHelp();
                                 }}
                                 query={query}
                                 onQueryChange={onQueryChange}

@@ -189,12 +189,12 @@ export const StudioWindow: React.FC<StudioWindowProps> = ({
                 initial={ARRIVE_FROM}
                 animate={{ opacity: 1, y: 0, scale: 1, transition: kitTransition('unfold', reduced) }}
                 exit={{ ...LEAVE_TO, transition: kitTransition('move', reduced) }}
-                className="st-window relative grid h-[780px] max-h-full w-[1240px] max-w-full grid-rows-[64px_minmax(0,1fr)] overflow-hidden rounded-2xl bg-[var(--st-win)] text-[color:var(--st-t1)] shadow-[0_36px_90px_rgba(0,0,0,0.5),0_0_0_1px_var(--st-line2)]"
+                className="st-window relative grid h-[780px] max-h-full w-[1240px] max-w-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-2xl bg-[var(--st-win)] text-[color:var(--st-t1)] shadow-[0_36px_90px_rgba(0,0,0,0.5),0_0_0_1px_var(--st-line2)]"
                 // The window holds focus without a mark of its own.
                 style={{ outline: 'none', ...settingsTokens(isDaylight, theme), ...kitMotionTokens(reduced) }}
             >
                 <SettingsKitThemeContext.Provider value={kitTheme}>
-                    <header inert={hasOver} className="flex min-w-0 items-center gap-2 pl-4 pr-5">
+                    <header inert={hasOver} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2 px-3 py-2 sm:h-16 sm:flex-nowrap sm:py-0 sm:pl-4 sm:pr-5">
                         <Tooltip text={backLabel} className="inline-flex shrink-0">
                             <button
                                 type="button"
@@ -205,9 +205,9 @@ export const StudioWindow: React.FC<StudioWindowProps> = ({
                                 <ChevronLeft size={18} />
                             </button>
                         </Tooltip>
-                        <h2 id={titleId} className="ml-1 mr-2 shrink-0 whitespace-nowrap text-xl font-semibold leading-8">{title}</h2>
-                        <div className="flex min-w-0 flex-1 items-center gap-2">{slot}</div>
-                        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+                        <h2 id={titleId} className="ml-1 mr-1 min-w-0 shrink truncate text-lg font-semibold leading-8 sm:mr-2 sm:shrink-0 sm:whitespace-nowrap sm:text-xl">{title}</h2>
+                        <div className="order-last flex min-w-0 basis-full items-center gap-2 sm:order-none sm:basis-auto sm:flex-1">{slot}</div>
+                        {actions && <div className="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">{actions}</div>}
                     </header>
                     {stage === undefined ? (
                         <div inert={hasOver} className="min-h-0 min-w-0 overflow-hidden">{children}</div>

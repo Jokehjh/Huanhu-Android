@@ -44,9 +44,9 @@ export default {
     "notice_override-unconfirmed": "模组目录里有「{{mod}}」的 v{{version}}（官方签名，比内置的新），确认后替代内置副本。",
     "notice_override-not-verified": "模组目录里「{{mod}}」的 v{{version}} 没有通过官方签名校验，继续用内置副本。",
     "notice_override-not-newer": "模组目录里「{{mod}}」的 v{{version}} 不比内置副本新，继续用内置副本。",
-    "notice_override-host-range": "模组目录里「{{mod}}」的 v{{version}} 要的 Joke 版本和这个版本不符，继续用内置副本。",
+    "notice_override-host-range": "模组目录里「{{mod}}」的 v{{version}} 要的幻湖版本和这个版本不符，继续用内置副本。",
     "notice_override-superseded": "「{{mod}}」的 v{{version}} 没有加载：内置副本已经由「{{other}}」替代。",
-    "notice_bundled-source-missing": "安装包声明带了{{source}}，却找不到它的内置副本，安装可能损坏，请重新安装 Joke；「{{mod}}」因此没有加载。",
+    "notice_bundled-source-missing": "安装包声明带了{{source}}，却找不到它的内置副本，安装可能损坏，请重新安装幻湖；「{{mod}}」因此没有加载。",
     "notice_shadowed": "内置的「{{mod}}」现在由「{{other}}」替代。",
     "notice_override-running": "「{{mod}}」现在用的是模组目录里的 v{{version}}，替代了内置副本。",
     "installLabel": "安装音源模组",
@@ -253,8 +253,8 @@ export default {
     "importNothing": "没有要添加的：里面的都已经有了",
     "importFailed": "导入失败，什么都没有改",
     "fileErrorNotJson": "这不是 JSON 文件",
-    "fileErrorUnknownFormat": "认不出这个文件：不是 Joke 的时刻文件，也不是「音乐笔记」模组导出的",
-    "fileErrorNewerVersion": "这个文件是更新版本的 Joke 写的，请先更新 Joke",
+    "fileErrorUnknownFormat": "认不出这个文件：不是幻湖的时刻文件，也不是「音乐笔记」模组导出的",
+    "fileErrorNewerVersion": "这个文件是更新版本的幻湖写的，请先更新幻湖",
     "fileErrorDamaged": "文件内容不对，读不出来",
     "fileErrorTooLarge": "文件太大了",
     "fileErrorUnreadable": "读不了这个文件",
@@ -264,7 +264,7 @@ export default {
     "modHintDismiss": "不再提示",
     "exportTooLarge": "时刻太多，超出了一个文件能读回来的上限，没有导出",
     "importModUnreadable": "读不出「音乐笔记」模组的数据",
-    "fileErrorModNewerVersion": "这是更新版本的「音乐笔记」模组导出的文件，这一版 Joke 还读不了",
+    "fileErrorModNewerVersion": "这是更新版本的「音乐笔记」模组导出的文件，这一版幻湖还读不了",
     "saveFailed": "评论没存上（本机存储打不开或已满）"
   },
   "scratchpad": {
@@ -763,8 +763,8 @@ export default {
     "closeToQuit": "关闭窗口将退出应用",
     "wallpaperModeOn": "已开启壁纸模式",
     "wallpaperModeOff": "已关闭壁纸模式",
-    "macWallpaperInputMonitoringNeeded": "壁纸模式需要“输入监控”权限：请在 系统设置 → 隐私与安全性 → 输入监控 中勾选 Joke，然后重新开启壁纸模式",
-    "macWallpaperAccessibilitySuggested": "开着台前调度时，点壁纸也会被当成点桌面，把窗口收到一边。在 系统设置 → 隐私与安全性 → 辅助功能 中允许 Joke 并重启 Joke 后就不会了，桌面图标照常能点",
+    "macWallpaperInputMonitoringNeeded": "壁纸模式需要“输入监控”权限：请在 系统设置 → 隐私与安全性 → 输入监控 中勾选幻湖，然后重新开启壁纸模式",
+    "macWallpaperAccessibilitySuggested": "开着台前调度时，点壁纸也会被当成点桌面，把窗口收到一边。在 系统设置 → 隐私与安全性 → 辅助功能 中允许幻湖并重启幻湖后就不会了，桌面图标照常能点",
     "macWallpaperAutohideDockOn": "已开启：自动隐藏 Dock 栏",
     "macWallpaperAutohideDockOff": "已关闭：不再自动隐藏 Dock 栏",
     "voiceInputPauseOn": "语音输入时暂停已开启",
@@ -780,7 +780,7 @@ export default {
     "autoPlayOnLaunchOn": "启动后将自动续播上次的歌曲",
     "autoPlayOnLaunchOff": "启动后将恢复上次的歌曲并保持暂停",
     "openHomeOnLaunch": "启动后将默认进入首页",
-    "gpuPreferenceChanged": "渲染显卡已更改，重启 Joke 后生效",
+    "gpuPreferenceChanged": "渲染显卡已更改，重启幻湖后生效",
     "backgroundThrottlingOn": "已开启后台节流",
     "backgroundThrottlingOff": "已关闭后台节流",
     "uiZoomChanged": "界面缩放：{{percent}}%",
@@ -831,7 +831,7 @@ export default {
     "mainWindowTitlebarAlwaysShown": "主窗口标题栏控制按钮将始终显示",
     "mainWindowTitlebarAutoHidden": "主窗口标题栏控制按钮将悬停显示",
     "playerHeaderBlurOn": "播放页顶栏已加上模糊背景",
-    "restartToApplyWindowChrome": "窗口按钮样式将在重启 Joke 后生效",
+    "restartToApplyWindowChrome": "窗口按钮样式将在重启幻湖后生效",
     "playerHeaderBlurOff": "播放页顶栏模糊背景已关闭",
     "cursorAutoHideOn": "鼠标指针将随控制栏一起隐藏",
     "cursorAutoHideOff": "控制栏隐藏时鼠标指针将保持显示",
@@ -919,9 +919,9 @@ export default {
     "providerLibraryUnavailable": "{{provider}} 暂未提供歌单库。",
     "songUnavailable": "歌曲已下架",
     "externalPlayerMovedOn": "播放器已换到其他歌曲，已暂停",
-    "externalVideoExportUnavailable": "这首歌由平台自己的播放器播放，声音不经过 Joke，无法导出视频。",
+    "externalVideoExportUnavailable": "这首歌由平台自己的播放器播放，声音不经过幻湖，无法导出视频。",
     "externalBypassTitle": "这首歌由平台自己的播放器播放",
-    "externalBypassBody": "声音不经过 Joke，这里的均衡器和音效不会改变你听到的声音。设置会保留，播放其他歌曲时照常生效。",
+    "externalBypassBody": "声音不经过幻湖，这里的均衡器和音效不会改变你听到的声音。设置会保留，播放其他歌曲时照常生效。",
     "externalReplayGainBypassed": "由平台自己的播放器播放，不应用 ReplayGain",
     "songUnavailableAlternativeTitle": "可播放其他版本",
     "songUnavailableAlternativeDescription": "当前歌曲已下架，{{typeDesc}}。是否改为播放其他版本？",
@@ -1328,11 +1328,11 @@ export default {
         "description": "开启或关闭 FOLIA 智能过渡"
       },
       "transition-mode-crossfade": {
-        "title": "过渡模式：Joke Crossfade",
+        "title": "过渡模式：幻湖 Crossfade",
         "description": "使用简单的一淡出一淡入交叉淡化"
       },
       "transition-mode-automix": {
-        "title": "过渡模式：Joke Automix",
+        "title": "过渡模式：幻湖 Automix",
         "description": "分析两首曲目并自动混音"
       },
       "transition-performance-toggle": {
@@ -1389,7 +1389,7 @@ export default {
       },
       "export-current-lyrics-fia": {
         "title": "导出当前歌词为 .fia",
-        "description": "以 Joke 无损格式保存这首歌的歌词，含你保存的分词"
+        "description": "以幻湖无损格式保存这首歌的歌词，含你保存的分词"
       },
       "export-current-lyrics-lrc": {
         "title": "导出当前歌词为 LRC",
@@ -1449,7 +1449,7 @@ export default {
       },
       "desktop-toggle-background-throttling": {
         "title": "后台节流",
-        "description": "切换 Joke 最小化或隐藏时节流渲染、停下歌词动画"
+        "description": "切换幻湖最小化或隐藏时节流渲染、停下歌词动画"
       },
       "desktop-toggle-community-mods": {
         "title": "社区模组",
@@ -1644,8 +1644,8 @@ export default {
         "description": "切换浏览器全屏"
       },
       "home-folia": {
-        "title": "打开 Joke 歌单",
-        "description": "打开首页的 Joke 页签"
+        "title": "打开幻湖歌单",
+        "description": "打开首页的幻湖页签"
       },
       "home-playlist": {
         "title": "打开歌单",
@@ -1709,19 +1709,19 @@ export default {
       },
       "grid-reorder-playlist": {
         "title": "调整歌曲顺序",
-        "description": "编辑当前 Joke 歌单的歌曲顺序"
+        "description": "编辑当前幻湖歌单的歌曲顺序"
       },
       "grid-export-playlist": {
         "title": "导出此歌单",
-        "description": "把这个 Joke 歌单保存为 JSON 或 M3U8 文件"
+        "description": "把这个幻湖歌单保存为 JSON 或 M3U8 文件"
       },
       "grid-save-to-folia": {
-        "title": "存成 Joke 歌单",
-        "description": "把这张平台歌单或专辑存成 Joke 歌单，可以选择改由别的音源播放"
+        "title": "存成幻湖歌单",
+        "description": "把这张平台歌单或专辑存成幻湖歌单，可以选择改由别的音源播放"
       },
       "grid-refresh-from-origin": {
         "title": "从原歌单更新",
-        "description": "重新读一遍原歌单，把新增的歌加进这张 Joke 歌单"
+        "description": "重新读一遍原歌单，把新增的歌加进这张幻湖歌单"
       },
       "grid-edit-entity": {
         "title": "编辑此专辑或艺人",
@@ -1761,7 +1761,7 @@ export default {
       },
       "directory-create-playlist": {
         "title": "用选中的卡片新建歌单",
-        "description": "用选中卡片的歌曲新建一个 Joke 歌单"
+        "description": "用选中卡片的歌曲新建一个幻湖歌单"
       },
       "directory-remove-selection": {
         "title": "从曲库删除选中的",
@@ -1977,7 +1977,7 @@ export default {
       },
       "hifi-software-volume-toggle": {
         "title": "HiFi 软件音量",
-        "description": "开关是否让 Joke 的音量滑杆调 mpv 的音量；开着时不再是原生直通"
+        "description": "开关是否让幻湖的音量滑杆调 mpv 的音量；开着时不再是原生直通"
       },
       "hifi-redetect-mpv": {
         "title": "重新检测 mpv",
@@ -1985,7 +1985,7 @@ export default {
       },
       "hifi-download-mpv": {
         "title": "下载或更新 mpv",
-        "description": "下载推荐给 HiFi 用的 mpv，或更新 Joke 下载的那份；进度显示在 播放引擎设置里"
+        "description": "下载推荐给 HiFi 用的 mpv，或更新幻湖下载的那份；进度显示在 播放引擎设置里"
       },
       "hifi-signal-path": {
         "title": "HiFi 信号链路",
@@ -2724,10 +2724,10 @@ export default {
     "scopeOnlineDesc": "播放过的在线歌曲缓存下来的歌词",
     "scopeLocal": "本地曲库",
     "scopeLocalDesc": "本地歌曲在线匹配到的歌词，按音频文件名和原目录导出，解压后可直接放回歌曲旁边",
-    "formatFia": ".fia（Joke 无损）",
-    "formatFiaDesc": "完整保留逐字时间轴、翻译、背景和声和你保存的分词，可以直接导回 Joke",
+    "formatFia": ".fia（幻湖无损）",
+    "formatFiaDesc": "完整保留逐字时间轴、翻译、背景和声和你保存的分词，可以直接导回幻湖",
     "formatLrc": "增强型 LRC",
-    "formatLrcDesc": "其他播放器也能读；背景和声、分词等 Joke 专有信息会丢失",
+    "formatLrcDesc": "其他播放器也能读；背景和声、分词等幻湖专有信息会丢失",
     "includeTranslationDesc": "翻译写成与原文同一时间戳的下一行",
     "includeRomanizationDesc": "罗马音写在翻译之后",
     "resolveOnline": "联网补全歌名",
@@ -2757,7 +2757,7 @@ export default {
     "descriptionExportOnly": "把这首歌当前显示的歌词存成文件。",
     "importHeading": "导入",
     "importChoose": "选择歌词文件",
-    "importFormats": "lrc、vtt、ttml、qrc、yrc、krc、txt，或 Joke 导出的 .fia",
+    "importFormats": "lrc、vtt、ttml、qrc、yrc、krc、txt，或幻湖导出的 .fia",
     "exportHeading": "导出这首歌",
     "batchTitle": "批量导出本机歌词",
     "batchDesc": "在命令面板里一次导出所有缓存的歌词"
@@ -2816,7 +2816,7 @@ export default {
         "builtin": "内置",
         "source": "音源",
         "beta": "先行测试",
-        "awesome": "Awesome-Joke",
+        "awesome": "Awesome-幻湖",
         "expired": "版本声明过期"
       },
       "sort": {
@@ -2827,7 +2827,7 @@ export default {
         "updates": "有更新",
         "expired": "版本声明过期",
         "installed": "已安装",
-        "awesome": "Awesome-Joke · 外部作品"
+        "awesome": "Awesome-幻湖 · 外部作品"
       },
       "categoryOther": "其他",
       "noResults": "没有找到匹配的模组",
@@ -2850,7 +2850,7 @@ export default {
       "tryLoad": "仍然尝试加载",
       "tryLoadAll": "全部尝试加载",
       "revokeForced": "撤销强制加载",
-      "needsJoke": "需要更新 Joke",
+      "needsJoke": "需要更新幻湖",
       "enableCommunity": "打开社区模组后安装",
       "communityShort": "社区模组",
       "openRepository": "前往仓库",
@@ -2871,16 +2871,16 @@ export default {
       "reportToAuthor": "向作者反馈",
       "marketPage": "市场页面",
       "homepage": "主页",
-      "feedbackHint": "模组的问题请向作者反馈，不要提交到 Joke 的仓库。",
+      "feedbackHint": "模组的问题请向作者反馈，不要提交到幻湖的仓库。",
       "noFeedback": "这个模组没有登记反馈地址。",
       "markExternal": "外部链接",
       "markForced": "强制加载",
       "markExpired": "版本声明过期",
       "betaNote": "先行测试模组只通过了安全审查，功能可能不完整，甚至无法工作。",
-      "expiredNote": "这个模组声明只支持 Joke {{range}}，当前版本超出了这个范围，所以没有加载。可以手动尝试加载；出问题时请向作者反馈。",
-      "expiredInstallNote": "这个模组声明只支持 Joke {{range}}，已经过期。仍然可以安装，装好后可以手动尝试加载。",
-      "needsJokeNote": "这个模组需要 Joke {{range}}，请先更新 Joke。",
-      "rangeOverriddenDetail": "它声明只支持 Joke {{range}}，是你手动放行加载的。可以在「更多操作」里撤销。",
+      "expiredNote": "这个模组声明只支持幻湖 {{range}}，当前版本超出了这个范围，所以没有加载。可以手动尝试加载；出问题时请向作者反馈。",
+      "expiredInstallNote": "这个模组声明只支持幻湖 {{range}}，已经过期。仍然可以安装，装好后可以手动尝试加载。",
+      "needsJokeNote": "这个模组需要幻湖 {{range}}，请先更新幻湖。",
+      "rangeOverriddenDetail": "它声明只支持幻湖 {{range}}，是你手动放行加载的。可以在「更多操作」里撤销。",
       "tabReadme": "说明",
       "tabSettings": "设置",
       "tabPermissions": "权限与兼容",
@@ -2893,10 +2893,10 @@ export default {
       "hasMain": "带有后台（Node.js）部分，以应用的完整权限运行。",
       "embedHeading": "可以嵌入的网站",
       "experimentalHeading": "选用的实验接口",
-      "experimentalHint": "实验接口以后可能改变，这类模组更容易在 Joke 更新后失效。",
+      "experimentalHint": "实验接口以后可能改变，这类模组更容易在幻湖更新后失效。",
       "compatHeading": "兼容",
-      "foliaRange": "声明支持的 Joke 版本：{{range}}",
-      "foliaAny": "没有限定 Joke 版本。",
+      "foliaRange": "声明支持的幻湖版本：{{range}}",
+      "foliaAny": "没有限定幻湖版本。",
       "foliumVersion": "使用 Folium {{version}} 接口",
       "installedVersion": "已安装版本",
       "marketVersion": "市场版本",
@@ -2938,7 +2938,7 @@ export default {
     },
     "trustRevoked": "该模组的文件在你上次确认之后发生了变化，已自动禁用。请确认来源无误后重新启用。",
     "devSourceHint": "开发目录中的模组：确认后修改文件不会撤销授权（仅开发版）。",
-    "platformReadHint": "可以用你在 Joke 登录的账号读取{{platforms}}上的数据，例如听歌记录（实验接口 platform.raw）。",
+    "platformReadHint": "可以用你在幻湖登录的账号读取{{platforms}}上的数据，例如听歌记录（实验接口 platform.raw）。",
     "platformWriteHint": "还可以用你的账号改动{{platforms}}账号里的内容，例如点赞、歌单和关注。",
     "queueReplaced": "「{{name}}」替换了播放队列",
     "queueReplaceUndo": "撤销",
@@ -3020,8 +3020,8 @@ export default {
     "faultNoticeOpen": "去看看",
     "faultNoticeMute": "出错和启动慢都不再提示",
     "faultNoticeSwitch": "这个模组出错或启动慢时提示我",
-    "skippedThisRun": "这次没有启动。下次打开 Joke 时照常启动。",
-    "startSkippedBanner": "这次模组都没有启动。下次打开 Joke 时照常启动。",
+    "skippedThisRun": "这次没有启动。下次打开幻湖时照常启动。",
+    "startSkippedBanner": "这次模组都没有启动。下次打开幻湖时照常启动。",
     "cost": {
       "title": "用了多少时间",
       "start": "启动用了 {{seconds}} 秒",
@@ -3037,7 +3037,7 @@ export default {
       "noFailures": "没有出错",
       "main": "后台部分一共用了 {{total}} 毫秒，最长一次 {{longest}} 毫秒",
       "slow": "慢",
-      "slowHint": "这个模组启动慢，或者运行时用的时间多。Joke 不会因此关掉它。"
+      "slowHint": "这个模组启动慢，或者运行时用的时间多。幻湖不会因此关掉它。"
     },
     "commandUnavailable": "该模组命令已不可用。",
     "cancelExport": "取消",
@@ -3074,8 +3074,8 @@ export default {
       "install-too-many-files": "模组包文件数量超出限制（最多 2000 个）",
       "install-main-missing": "模组包缺少 mod.json 中声明的 main 文件",
       "install-client-missing": "模组包缺少 mod.json 中声明的 client 文件",
-      "host-version-mismatch": "该模组使用内部接口，不支持当前 Joke 版本",
-      "host-range-expired": "这个模组声明只支持 Joke {{range}}，当前版本超出了这个范围。可以在详情里手动尝试加载",
+      "host-version-mismatch": "该模组使用内部接口，不支持当前幻湖版本",
+      "host-range-expired": "这个模组声明只支持幻湖 {{range}}，当前版本超出了这个范围。可以在详情里手动尝试加载",
       "no-expired-range": "没有可以放行的版本声明过期的模组",
       "range-override-failed": "没能放行：{{value}}",
       "uninstall-not-user-mod": "只有用户模组目录里的模组能在这里卸载",
@@ -3376,7 +3376,7 @@ export default {
     "mutationUnsupported": "{{provider}}不支持对这首歌这样操作",
     "withReason": "{{action}}：{{reason}}",
     "noteCheckNetwork": "请检查网络",
-    "noteRestartApp": "请重启 Joke",
+    "noteRestartApp": "请重启幻湖",
     "noteRetryLater": "请稍后重试",
     "noteSignIn": "请重新登录",
     "noteUnknown": "未知错误",
@@ -3398,8 +3398,8 @@ export default {
     "foliaTagsEmpty": "还没有标签。在速记簿「时刻」页给歌打上标签，这里就会出现。",
     "foliaTagDescription": "标签",
     "foliaReorderPlaylists": "调整歌单顺序",
-    "foliaPlaylist": "Joke 歌单",
-    "welcome": "欢迎使用 Joke",
+    "foliaPlaylist": "幻湖歌单",
+    "welcome": "欢迎使用幻湖",
     "lattice": "队列拼贴",
     "latticeLabel": "队列拼贴",
     "latticeExplore": "探索拼贴",
@@ -3453,13 +3453,13 @@ export default {
     "restartingBackend": "正在重启…",
     "retryQr": "刷新二维码",
     "qrTipsTitle": "可以先试试",
-    "qrTipRestart": "重启 Joke，再重新扫码。",
-    "qrTipSwitchNetwork": "换一个网络（例如手机热点），再重启 Joke。",
+    "qrTipRestart": "重启幻湖，再重新扫码。",
+    "qrTipSwitchNetwork": "换一个网络（例如手机热点），再重启幻湖。",
     "qrDeviceLimit": "这个 QQ 音乐账号的登录设备数已达上限，需要先移除旧设备。",
     "qrDeviceLimitTipsTitle": "先清理登录设备",
     "qrDeviceLimitTipRemove": "打开 QQ 音乐官方客户端，进入「设置 → 设备管理」（在设置页最下面），移除不再使用的登录设备。",
     "qrDeviceLimitTipQuota": "QQ 音乐限制同时登录的设备数：免费用户 1 台，绿钻 3 台，超级会员 5 台。",
-    "qrDeviceLimitTipRescan": "移除后回到 Joke，重新扫码登录。",
+    "qrDeviceLimitTipRescan": "移除后回到幻湖，重新扫码登录。",
     "qrDiagnosticsToggle": "还是不行？把诊断信息发给我们",
     "qrDiagnosticsToggleElsewhere": "还是不行？查看诊断信息",
     "qrDiagnosticsPrompt": "复制诊断信息反馈给我们，能帮助定位原因。",
@@ -3467,20 +3467,20 @@ export default {
     "qrDiagnosticsDisclosure": "诊断信息包含：应用与系统版本、网卡与 IP 地址、代理设置、登录请求的记录与错误原文、网络检查结果。不含账号密码、cookie 和 token。",
     "qrDiagnosticsCopy": "复制诊断信息",
     "qrDiagnosticsReport": "去 GitHub 反馈",
-    "qrDiagnosticsPasteHint": "请把 Joke 复制的诊断信息粘贴在这里，并简单描述当时的情况（网络环境、是否开了代理等）。",
+    "qrDiagnosticsPasteHint": "请把幻湖复制的诊断信息粘贴在这里，并简单描述当时的情况（网络环境、是否开了代理等）。",
     "qrReportWebDeployment": "这是网页版部署的问题：这个网站没有配置音乐平台的 API 服务，或者连不上它。请把诊断报告交给这个网站的部署者；如果你就是部署者，请按部署文档检查 VITE_*_API_BASE 并重新构建。只想直接使用的话，可以下载官方桌面版。",
-    "qrReportUnofficialBuild": "你正在使用的不是 Joke 官方构建的版本，也不是文档里的自部署方式（可能是他人打包或修改过的版本），问题请反馈给提供这个版本的人。官方版本请从 GitHub Releases 下载。",
+    "qrReportUnofficialBuild": "你正在使用的不是幻湖官方构建的版本，也不是文档里的自部署方式（可能是他人打包或修改过的版本），问题请反馈给提供这个版本的人。官方版本请从 GitHub Releases 下载。",
     "qrSelfCheckTitle": "自动检查",
     "qrSelfCheckRunning": "正在检查网络与本地服务…",
     "qrSelfCheckFailed": "自动检查没能完成：{{message}}",
-    "qrSelfCheckBackendDown": "{{provider}}本地服务没有正常运行（{{detail}}）。重启 Joke 后再试。",
+    "qrSelfCheckBackendDown": "{{provider}}本地服务没有正常运行（{{detail}}）。重启幻湖后再试。",
     "qrSelfCheckRemoteUnreachable": "连不上 API 服务器（{{detail}}）。请检查部署地址与网络。",
-    "qrSelfCheckCredentialStore": "系统钥匙串不可用（{{detail}}），QQ 登录态无法加密保存。请安装并解锁 GNOME Keyring 或 KWallet，然后重启 Joke。",
-    "qrSelfCheckDnsFailed": "无法解析{{provider}}服务器的域名（{{detail}}）。请检查网络或 DNS 设置，或换个网络后重启 Joke。",
-    "qrSelfCheckTlsReset": "连接{{provider}}服务器时在加密握手阶段被断开（{{detail}}）。常见原因是代理、加速器、防火墙或网络环境的干扰：换个网络或关闭代理后，重启 Joke 再试。",
-    "qrSelfCheckUnreachable": "连不上{{provider}}服务器（{{detail}}）。请检查网络连接，或换个网络后重启 Joke。",
+    "qrSelfCheckCredentialStore": "系统钥匙串不可用（{{detail}}），QQ 登录态无法加密保存。请安装并解锁 GNOME Keyring 或 KWallet，然后重启幻湖。",
+    "qrSelfCheckDnsFailed": "无法解析{{provider}}服务器的域名（{{detail}}）。请检查网络或 DNS 设置，或换个网络后重启幻湖。",
+    "qrSelfCheckTlsReset": "连接{{provider}}服务器时在加密握手阶段被断开（{{detail}}）。常见原因是代理、加速器、防火墙或网络环境的干扰：换个网络或关闭代理后，重启幻湖再试。",
+    "qrSelfCheckUnreachable": "连不上{{provider}}服务器（{{detail}}）。请检查网络连接，或换个网络后重启幻湖。",
     "qrSelfCheckIpv6Failed": "通过 IPv6 连接{{provider}}服务器失败，IPv4 正常（{{detail}}）。可以在系统里关闭 IPv6 或 Teredo 后重试。",
-    "qrSelfCheckHttpsFailed": "能连上{{provider}}服务器，但请求失败（{{detail}}）。换个网络后重启 Joke 再试。",
+    "qrSelfCheckHttpsFailed": "能连上{{provider}}服务器，但请求失败（{{detail}}）。换个网络后重启幻湖再试。",
     "qrSelfCheckClockSkew": "系统时间与服务器相差约 {{detail}} 分钟。请校准系统时间后重试。",
     "qrSelfCheckNetworkOk": "网络检查没有发现问题。",
     "qrSelfCheckProxyFakeIp": "检测到 TUN 模式代理（fake-ip）接管了连接。如果仍然失败，可以让{{provider}}的域名直连后再试。",
@@ -3539,7 +3539,7 @@ export default {
     "gridFolderRemoveSelectedTitle": "移除已选歌曲？",
     "gridFolderRemoveSelectedDescription": "移除 {{count}} 首歌曲。根目录直接移除，完整选中的子文件夹忽略扫描。磁盘文件不变。",
     "gridFolderRemoveRootTitle": "移除导入根目录？",
-    "gridFolderRemoveRootDescription": "从 Joke 移除 {{path}} 及其中全部歌曲？不会删除磁盘文件。",
+    "gridFolderRemoveRootDescription": "从幻湖移除 {{path}} 及其中全部歌曲？不会删除磁盘文件。",
     "login": "登录",
     "welcomeBack": "欢迎回来",
     "guestTitle": "先搜几首喜欢的歌试试看",
@@ -3613,13 +3613,13 @@ export default {
     "dislikeRecommendationFailed": "暂时无法更换这首推荐，请稍后重试",
     "removeTrackFailed": "移除失败",
     "stage": "舞台",
-    "foliaTab": "Joke",
+    "foliaTab": "幻湖",
     "onlineGroup": "在线",
     "onlineTabsLabel": "{{source}} 的页签",
     "noSourcesTitle": "还没有启用在线音源",
     "noSourcesBody": "在「设置 → 音源」里启用一个，它的歌单、推荐和专辑就会出现在这里。",
     "noSourcesAction": "打开音源设置",
-    "foliaTitle": "Joke 歌单",
+    "foliaTitle": "幻湖歌单",
     "loginTitle": "使用网易云APP扫码",
     "loginNote": "打开网易云音乐APP > 发现 > 扫一扫",
     "loginTitleKugou": "使用酷狗音乐 / 酷狗概念版扫码",
@@ -3647,7 +3647,7 @@ export default {
     "loginCaseSpotifyDenied": "请在 Spotify 页面点“同意”",
     "loginCaseSpotifyPort": "端口 5588 已被占用",
     "loginCaseYtmUnfinished": "请登录后再关闭浏览器",
-    "loginCaseQqRestart": "请重启 Joke 后重试",
+    "loginCaseQqRestart": "请重启幻湖后重试",
     "loginCaseQqWrongScanApp": "用 QQ 音乐 App 扫码的话，请改选「QQ 音乐 App 扫码」；也可以用手机 QQ 扫这个二维码",
     "loginCaseQqWrongScanAppMobileOnly": "这里的 QQ 扫码只能用手机 QQ 扫，请用手机 QQ 扫这个二维码",
     "loginCaseQqDeviceLimit": "请打开 QQ 音乐 App，进入「设置」，滑到最下面点「设备管理」，移除不用的设备后再扫码",
@@ -3723,7 +3723,7 @@ export default {
     "majorUpdateLabel": "{{codename}} Update · 重大更新",
     "servicePackLabel": "{{codename}} Update SP{{servicePack}} · 重大更新",
     "ponder": "思索帮助页",
-    "ponderDescription": "了解 Joke 的基本操作与运行逻辑",
+    "ponderDescription": "了解幻湖的基本操作与运行逻辑",
     "version": "版本",
     "officialWebsite": "官网网址",
     "copyDiagnostics": "复制诊断数据",
@@ -3961,6 +3961,8 @@ export default {
     "settingsGroupApp": "应用",
     "settingsGroupAdvanced": "高级",
     "settingsPageAppearance": "外观",
+    "settingsPageLookAndHome": "界面与歌单",
+    "settingsPageSoundAndLyrics": "播放与歌词",
     "settingsPagePlayer": "播放页",
     "settingsPageHome": "主页与歌单",
     "settingsPagePlayback": "播放控制",
@@ -4030,7 +4032,7 @@ export default {
     "customShortcutTaken": "这个键已经被别的快捷键占用了",
     "customShortcutLettersOnly": "只支持 A–Z",
     "globalShortcuts": "全局快捷键",
-    "globalShortcutsDesc": "Joke 在后台时也能按的快捷键：播放控制，以及模组提供的命令。",
+    "globalShortcutsDesc": "幻湖在后台时也能按的快捷键：播放控制，以及模组提供的命令。",
     "globalShortcutsNote": "自己按下组合键：修饰键（Ctrl、Alt、Shift、Win/Command）加一个字母、数字、功能键、空格、方向键，或者退格、删除这类单键。复制、粘贴、切换窗口、选中文字这类常用组合和会打出字符的组合会被拒绝，所以一般要按住两个以上修饰键，带 Win/Command 的要三个。推荐用默认的 Ctrl+Alt+Shift（macOS 上是 Control+Option+Shift）加字母或数字，它最不容易和别的程序冲突。被别的程序占用的组合会在对应行标出。",
     "globalShortcutsPortalDesc": "Wayland 下由桌面环境分配按键。",
     "globalShortcutsPortalNote": "注册后，按桌面环境的说明为每一项绑定按键。下面是每项附带的建议键：",
@@ -4050,19 +4052,19 @@ export default {
     "globalShortcutReserved": "系统、桌面环境或常用程序已经在用这个组合，换一个",
     "globalShortcutDuplicate": "另一个全局快捷键已经用了这个组合",
     "globalShortcutTakenBySystem": "这个组合已被别的程序占用",
-    "globalShortcutCustomCombination": "别的程序在自己窗口里用的快捷键这里查不出来；注册后，这个组合在所有程序里都归 Joke",
+    "globalShortcutCustomCombination": "别的程序在自己窗口里用的快捷键这里查不出来；注册后，这个组合在所有程序里都归幻湖",
     "globalShortcutAltGrCombination": "在德语、波兰语等带 AltGr 的键盘布局里，Ctrl+Alt 加这个键会打出字符（如 @、€），注册后那个字符就打不出来了；别的程序在自己窗口里用的快捷键这里也查不出来",
     "globalShortcutModCommand": "{{command}} · {{mod}}",
     "globalShortcutModInactive": "模组未启用。启用后这个键会自动恢复",
     "globalShortcutModCommandMissing": "模组现在没有提供这条命令",
     "replayGainMode": "ReplayGain 模式 (响度平衡) ",
     "replayGainModeDesc": "检测到增益数据时，按单曲或专辑 ReplayGain 统一播放响度。「智能平衡」会测量每首歌的响度，把偏响的歌调小。",
-    "transitionSettings": "Joke 智能过渡",
+    "transitionSettings": "幻湖智能过渡",
     "transitionEnable": "过渡",
     "transitionMode": "过渡模式",
-    "transitionCrossfade": "Joke Crossfade",
+    "transitionCrossfade": "幻湖 Crossfade",
     "transitionCrossfadeDesc": "固定的淡出淡入。",
-    "transitionAutomix": "Joke Automix",
+    "transitionAutomix": "幻湖 Automix",
     "transitionAutomixDesc": "分析歌曲并自动混音。",
     "transitionFellBack": "已退回淡化",
     "crossfadeMaxSeconds": "过渡最长时长",
@@ -4071,7 +4073,7 @@ export default {
     "transitionEngineFull": "完全体",
     "transitionEngineLite": "兼容模式",
     "transitionEngineLiteDesc": "浏览器里的混音效果约为桌面版的一半。",
-    "transitionEngineNeedsModels": "这次安装缺少分析模型，请重新安装 Joke 以使用完全体。",
+    "transitionEngineNeedsModels": "这次安装缺少分析模型，请重新安装幻湖以使用完全体。",
     "legacyModelsTitle": "清理旧版 automix 模型",
     "legacyModelsDesc": "新版已内置 automix 的分析模型，旧版下载的模型和运行环境不再使用。你之前选择的模型目录里还留着 {{files}} 项，共 {{size}}：{{dir}}。删除只会移除这些旧文件，不会动文件夹里的其他内容。",
     "legacyModelsDelete": "删除",
@@ -4081,7 +4083,7 @@ export default {
     "transitionPerformance": "表现模式",
     "transitionPerformanceDesc": "更激进的过渡表现。",
     "transitionPerformanceNeedsStems": "浏览器端技术限制无法开启。",
-    "transitionPerformanceNeedsModel": "这次安装缺少音轨分离模型，请重新安装 Joke。",
+    "transitionPerformanceNeedsModel": "这次安装缺少音轨分离模型，请重新安装幻湖。",
     "transitionAnimation": "过渡动画",
     "transitionAnimationDesc": "混音时把这次过渡画出来。过渡短于 5 秒不显示。",
     "transitionAnimationRing": "屏幕圆环",
@@ -4182,7 +4184,7 @@ export default {
     "showHomeTabLocal": "显示本地",
     "homeOnlineTabsVisibility": "在线音源的页签",
     "homeOnlineTabsVisibilityDesc": "全部关掉时，首页不显示在线这一组。",
-    "showHomeTabJoke": "显示 Joke",
+    "showHomeTabJoke": "显示幻湖",
     "pinnedCommands": "快捷命令",
     "pinnedCommandsDesc": "显示在命令窗口下方，最多三个。",
     "pinnedCommandSlot": "栏位 {{index}}",
@@ -4253,7 +4255,7 @@ export default {
     "enableAutoUpdateDesc": "发现新版本后自动下载更新。",
     "manualUpdateOnlyDesc": "仍会检查新版本，升级需要下载完整安装包。",
     "updateChannel": "更新通道",
-    "updateChannelJoke": "Joke · 正式版",
+    "updateChannelJoke": "幻湖 · 正式版",
     "updateChannelLimo": "Limo · Nightly",
     "updateChannelCielo": "Cielo · Canary",
     "updateChannelInternal": "内部构建",
@@ -4295,8 +4297,8 @@ export default {
     "memoryAverage": "平均",
     "memoryByProcess": "分进程",
     "memorySeriesUnavailable": "当前系统不提供这个数据",
-    "reduceMotionSection": "降低动态效果",
-    "reduceMotionSectionDesc": "Joke 默认播放完整动画。打开某一项，那一处的动效就会降低。",
+    "reduceMotionSection": "动态效果",
+    "reduceMotionSectionDesc": "幻湖默认播放完整动画。打开某一项，那一处的动效就会降低。",
     "reduceMotionFollowSystem": "跟随系统设置",
     "reduceMotionFollowSystemDesc": "由系统的动画设置决定全部动效",
     "reduceMotionForcedBySystem": "当前正被上面的系统设置压低。",
@@ -4371,7 +4373,7 @@ export default {
     "useNativeMacFullscreenButtonDesc": "全屏按钮进入 macOS 原生全屏，而不是最大化窗口",
     "useNativeMacTrafficLights": "使用 macOS 原生红绿灯",
     "useNativeMacTrafficLightsDesc": "用系统左上角红绿灯替代右上角自绘的最小化、最大化和关闭按钮",
-    "useNativeMacTrafficLightsNotice": "重启 Joke 后生效",
+    "useNativeMacTrafficLightsNotice": "重启幻湖后生效",
     "hidePlayerProgressBar": "隐藏底部控制条",
     "progressBarChorusMarker": "进度条副歌标记",
     "progressBarChorusMarkerDesc": "在进度条上用一道细刻度标出副歌开始的位置。只在歌词来源给出副歌位置时显示，按重复歌词猜出的副歌不标。",
@@ -4420,7 +4422,7 @@ export default {
     "alphaExportGroup": "透明视频导出",
     "alphaExportFfmpeg": "ffmpeg",
     "alphaExportFfmpegHint": "透明导出用本机安装的完整版 ffmpeg",
-    "alphaExportFfmpegNote": "妙控窗的「导出视频」里选透明格式时，Joke 在后台逐帧渲染歌词并交给这个 ffmpeg 编码，得到带 Alpha 通道的视频（没有声音）。自动查找会依次看 PATH、winget、Scoop、Chocolatey、Program Files（Windows），Homebrew（macOS）和 /usr/bin（Linux），只用能读原始画面、带透明编码器的完整版。也可以手动选择 ffmpeg 可执行文件。",
+    "alphaExportFfmpegNote": "妙控窗的「导出视频」里选透明格式时，幻湖在后台逐帧渲染歌词并交给这个 ffmpeg 编码，得到带 Alpha 通道的视频（没有声音）。自动查找会依次看 PATH、winget、Scoop、Chocolatey、Program Files（Windows），Homebrew（macOS）和 /usr/bin（Linux），只用能读原始画面、带透明编码器的完整版。也可以手动选择 ffmpeg 可执行文件。",
     "alphaExportSearching": "正在查找…",
     "alphaExportSourceAuto": "自动找到 · {{version}}",
     "alphaExportSourceManual": "手动选择 · {{version}}",
@@ -4448,7 +4450,7 @@ export default {
     "enablePlayerPageNativeBlurDesc": "仅在桌面版的非透明模式下生效；移动窗口时可能卡顿。",
     "enablePlayerPageNativeBlurUnsupported": "需要 Windows 11 22H2 或更高版本，当前系统不支持",
     "nativeBlurConfirmTitle": "系统毛玻璃效果",
-    "nativeBlurConfirmDesc": "开启后，窗口会变为系统毛玻璃效果的半透明背景，Joke 的各种背景将不再显示。如果系统不支持，则会显示为白色不透明背景。",
+    "nativeBlurConfirmDesc": "开启后，窗口会变为系统毛玻璃效果的半透明背景，幻湖的各种背景将不再显示。如果系统不支持，则会显示为白色不透明背景。",
     "nativeBlurConfirmAction": "我明白，这会让背景调整无效",
     "nativeBlurBackgroundNotice": "当前已开启原生毛玻璃背景，背景设置无效",
     "autoHidePlayerChrome": "自动隐藏控制栏",
@@ -4512,7 +4514,7 @@ export default {
     "closeToTrayDesc": "点关闭按钮时不退出，隐藏到托盘继续播放",
     "hideTaskbarIcon": "隐藏任务栏图标",
     "hideTaskbarIconDesc": "即使主窗口仍然打开，也不在任务栏中显示应用入口。开启后主要通过系统托盘找回窗口。",
-    "hideTaskbarIconNotice": "窗口只能从系统托盘里的 Joke 图标找回",
+    "hideTaskbarIconNotice": "窗口只能从系统托盘里的幻湖图标找回",
     "remoteControlWindowGroup": "窗口",
     "remoteLyricsGroup": "歌词",
     "remoteLyricPairs": "歌词对数",
@@ -4544,9 +4546,9 @@ export default {
     "openPlayerOnLaunchDesc": "应用启动时自动进入播放界面。跟随“播放后进入的视图”：选择 Lattice 时，启动后进入队列拼贴。",
     "wallpaperMode": "壁纸模式",
     "wallpaperModeDesc": "窗口沉到桌面最底层，作为歌词壁纸。键盘不可用",
-    "wallpaperModeMacPermissionHint": "Mac 壁纸模式需要“输入监控”权限：请在 系统设置 → 隐私与安全性 → 输入监控 中勾选 Joke 然后重启应用。",
+    "wallpaperModeMacPermissionHint": "Mac 壁纸模式需要“输入监控”权限：请在 系统设置 → 隐私与安全性 → 输入监控 中勾选幻湖然后重启应用。",
     "wallpaperEnterConfirmTitle": "进入壁纸模式？",
-    "wallpaperEnterConfirmDesc": "窗口会沉到桌面最底层，作为歌词壁纸常驻显示。进入后窗口无法关闭、最小化或移动，键盘也无法操作应用。\n\n要退出，请打开系统托盘（macOS 为菜单栏）中的 Joke 菜单，再次点击“壁纸模式”。",
+    "wallpaperEnterConfirmDesc": "窗口会沉到桌面最底层，作为歌词壁纸常驻显示。进入后窗口无法关闭、最小化或移动，键盘也无法操作应用。\n\n要退出，请打开系统托盘（macOS 为菜单栏）中的幻湖菜单，再次点击“壁纸模式”。",
     "wallpaperEnterConfirmAction": "进入壁纸模式",
     "wallpaperDisplay": "壁纸显示器",
     "wallpaperDisplayDesc": "壁纸模式用哪一块显示器",
@@ -4600,7 +4602,7 @@ export default {
     "stageConnectionError": "未能连接到 ws://localhost:9863/api/ws/lyric，请确认 now-playing 服务已在本机运行",
     "stageNotRunning": "请在本机启动 now-playing 服务，并确保播放器正在播放",
     "discordRichPresence": "Discord 播放状态",
-    "discordRichPresenceDesc": "在 Discord 桌面端展示 Joke 当前播放歌曲。",
+    "discordRichPresenceDesc": "在 Discord 桌面端展示幻湖当前播放歌曲。",
     "discordPresenceDisabled": "未启用",
     "discordPresenceConnected": "已连接",
     "discordPresenceDisconnected": "未连接",
@@ -4612,7 +4614,7 @@ export default {
     "obsBrowserSourceGuideStep1": "在 OBS 的「来源」中添加「浏览器」。",
     "obsBrowserSourceGuideStep2": "把上方的 OBS 地址粘贴到 URL 栏。",
     "obsBrowserSourceGuideStep3": "宽高建议设为 1920×1080（竖屏为 1080×1920）。设得更大（如 3840×2160）时，布局按比例放大，文字更清晰。",
-    "obsBrowserSourceGuideStep4": "浏览器源只渲染画面，不播放声音。需要声音时，请用 OBS 的桌面音频或应用音频捕获来采集 Joke。",
+    "obsBrowserSourceGuideStep4": "浏览器源只渲染画面，不播放声音。需要声音时，请用 OBS 的桌面音频或应用音频捕获来采集幻湖。",
     "obsBrowserSourceGuideStep5": "歌词的主题、字体、动画等视觉设置会同步到 OBS。主窗口开启透明播放器背景或播放页原生毛玻璃时，OBS 中的背景是透明的。",
     "obsBrowserSourceGuideStep6": "「连接数」大于 0 表示 OBS 已连接。重新生成 Token 后，旧地址会失效，需要在 OBS 中更新。",
     "obsBrowserSourceAddress": "OBS 地址",
@@ -5313,15 +5315,15 @@ export default {
     "glowBlurQuantizeDesc": "改变部分歌词动画的发光绘制方式",
     "glowBlurQuantizeDocs": "文档",
     "backgroundThrottling": "后台节流",
-    "backgroundThrottlingHint": "Joke 最小化或隐藏时节流渲染，歌词动画停在当前画面",
-    "backgroundThrottlingDesc": "窗口最小化或隐藏到托盘时交给 Chromium 节流，歌词动画也停下，回来后从当前进度接着播；只是切到别的应用、窗口还看得见时照常动。音乐照常播放。默认关闭，因为用 OBS 窗口采集 Joke 直播时，窗口在后台也要照常画。壁纸模式、导出视频和 OBS 浏览器源连着时自动不生效。",
+    "backgroundThrottlingHint": "幻湖最小化或隐藏时节流渲染，歌词动画停在当前画面",
+    "backgroundThrottlingDesc": "窗口最小化或隐藏到托盘时交给 Chromium 节流，歌词动画也停下，回来后从当前进度接着播；只是切到别的应用、窗口还看得见时照常动。音乐照常播放。默认关闭，因为用 OBS 窗口采集幻湖直播时，窗口在后台也要照常画。壁纸模式、导出视频和 OBS 浏览器源连着时自动不生效。",
     "gpuPreference": "渲染显卡",
     "gpuPreferenceHint": "双显卡电脑上选择用哪张显卡渲染画面，重启后生效",
-    "gpuPreferenceDesc": "自动：由系统决定，笔记本上通常是接屏幕的核显，更省电。高性能：用独立显卡，动画更流畅但更耗电，在后台放歌时也一样。省电：用核显。在 Windows「图形设置」里给 Joke 单独指定过显卡时，以系统设置为准。",
+    "gpuPreferenceDesc": "自动：由系统决定，笔记本上通常是接屏幕的核显，更省电。高性能：用独立显卡，动画更流畅但更耗电，在后台放歌时也一样。省电：用核显。在 Windows「图形设置」里给幻湖单独指定过显卡时，以系统设置为准。",
     "gpuPreferenceAuto": "自动",
     "gpuPreferenceHighPerformance": "高性能",
     "gpuPreferenceLowPower": "省电",
-    "gpuPreferenceRestartNotice": "重启 Joke 后生效",
+    "gpuPreferenceRestartNotice": "重启幻湖后生效",
     "gpuPreferenceCommandLineNotice": "这次启动带了显卡参数，以启动参数为准",
     "gpuPreferenceActive": "当前使用",
     "visualizerFrameRateValue": "限制档位",
@@ -5567,7 +5569,7 @@ export default {
     "obsThemeModeBuiltin": "动态·内置",
     "obsThemeModeAi": "动态·AI",
     "obsThemeModeStaticHint": "把当前主题烧进链接，OBS 里永远固定不变。",
-    "obsThemeModeBuiltinHint": "OBS 按封面从 Joke 内置库逐曲挑最合适的配色。",
+    "obsThemeModeBuiltinHint": "OBS 按封面从幻湖内置库逐曲挑最合适的配色。",
     "obsThemeModeAiHint": "逐曲用 AI 生成主题，AI 不可用时回退内置。",
     "importSuccess": "配置导入成功！",
     "importFailed": "配置导入失败，请检查格式是否正确。",
@@ -5669,8 +5671,8 @@ export default {
     "macManualUpdateNotice": "提示：macOS 版本需要下载完整安装包手动覆盖更新。",
     "linuxManualUpdateNotice": "提示：Linux 不支持自动更新。请下载完整的 deb、rpm 或 tar.gz 包手动升级；仅正式版且通过 AUR 安装的用户可使用包管理器升级 folia-major-bin。",
     "manualUpdateNotice": "提示：当前平台暂不支持自动更新，请下载安装包手动覆盖更新。",
-    "unofficialBuildNotice": "非官方构建：这个版本既不是 Joke 仓库的 CI 构建的，也不是文档里的自部署方式（Docker、Vercel、Cloudflare），可能经过他人修改或缺少后端服务。遇到问题请先联系提供者，官方版本请从 GitHub Releases 下载。",
-    "selfHostedBuildNotice": "自部署版本：由部署者自行构建并托管，音乐平台的后端服务也由部署者配置。遇到问题请先联系部署者；确认是 Joke 本身的问题再到 GitHub 反馈。",
+    "unofficialBuildNotice": "非官方构建：这个版本既不是幻湖仓库的 CI 构建的，也不是文档里的自部署方式（Docker、Vercel、Cloudflare），可能经过他人修改或缺少后端服务。遇到问题请先联系提供者，官方版本请从 GitHub Releases 下载。",
+    "selfHostedBuildNotice": "自部署版本：由部署者自行构建并托管，音乐平台的后端服务也由部署者配置。遇到问题请先联系部署者；确认是幻湖本身的问题再到 GitHub 反馈。",
     "nowPlayingStatusHint": "固定连接 ws://localhost:9863/api/ws/lyric，请先在本机启动 now-playing 服务。",
     "globalLyricTimelineOffset": "全局时间偏移",
     "settingsHeadingLyricTiming": "时间与过滤",
@@ -5771,7 +5773,7 @@ export default {
     "v0_7_1": {
       "intro": "欢迎来到 0.7.1「Pleiades Update」：这是一次覆盖播放、扩展、桌面与视觉体验的大型更新。",
       "pleiadesAutomix": {
-        "title": "Joke Automix 智能过渡",
+        "title": "幻湖 Automix 智能过渡",
         "description": "根据节拍、速度、调性、响度和歌曲段落自动选择切拍、低频交接、尾奏承接或淡化；桌面端可按需下载模型，获得更精准的节拍对齐、音轨分离和表现模式。"
       },
       "modsPlatform": {
@@ -5780,7 +5782,7 @@ export default {
       },
       "windowsWallpaper": {
         "title": "Windows 桌面壁纸模式",
-        "description": "Windows 现可将 Joke 沉入桌面图标下方，作为常驻歌词壁纸，并提供托盘与命令面板切换、鼠标转发和异常自动恢复；该模式下键盘不可用。"
+        "description": "Windows 现可将幻湖沉入桌面图标下方，作为常驻歌词壁纸，并提供托盘与命令面板切换、鼠标转发和异常自动恢复；该模式下键盘不可用。"
       },
       "sleepTimer": {
         "title": "可恢复的睡眠定时",
@@ -5849,7 +5851,7 @@ export default {
       },
       "macWallpaperMode": {
         "title": "macOS 壁纸模式",
-        "description": "Mac 现在也能把 Joke 沉到桌面图标下方作为歌词壁纸，无需重启应用即可切换，并可选择壁纸模式期间自动隐藏 Dock 栏。需要在 系统设置 → 隐私与安全性 → 输入监控 中授权 Joke 才能转发鼠标；该模式下键盘不可用。"
+        "description": "Mac 现在也能把幻湖沉到桌面图标下方作为歌词壁纸，无需重启应用即可切换，并可选择壁纸模式期间自动隐藏 Dock 栏。需要在 系统设置 → 隐私与安全性 → 输入监控 中授权幻湖才能转发鼠标；该模式下键盘不可用。"
       },
       "transcodeFallback": {
         "title": "自动转换无法播放的音频",
@@ -5872,7 +5874,7 @@ export default {
       "intro": "0.7.5 带来可自选的播放入口、更完整的命令面板操作，以及更可靠的桌面端诊断与更新体验。",
       "playbackEntryChoice": {
         "title": "选择播放后进入的视图",
-        "description": "点击播放时可选择进入可视化播放器或 Lattice 队列拼贴。更新说明结束后 Joke 会询问一次，此后仍可在界面设置中修改。由于 Lattice 不支持私人 FM，启动私人 FM 时仍会进入标准播放器。"
+        "description": "点击播放时可选择进入可视化播放器或 Lattice 队列拼贴。更新说明结束后幻湖会询问一次，此后仍可在界面设置中修改。由于 Lattice 不支持私人 FM，启动私人 FM 时仍会进入标准播放器。"
       },
       "commandPaletteGridActions": {
         "title": "命令面板接管网格操作",
@@ -5888,7 +5890,7 @@ export default {
       },
       "desktopReliability": {
         "title": "更清晰的桌面更新与崩溃报告",
-        "description": "macOS 和 Linux 现在也能检查新版本，并引导下载完整安装包或通过 AUR 升级；Windows 继续支持自动更新。Joke 崩溃时会保存诊断日志并可打开所在目录，Windows 卸载程序也可按需清除用户数据。"
+        "description": "macOS 和 Linux 现在也能检查新版本，并引导下载完整安装包或通过 AUR 升级；Windows 继续支持自动更新。幻湖崩溃时会保存诊断日志并可打开所在目录，Windows 卸载程序也可按需清除用户数据。"
       },
       "visualizerRefinements": {
         "title": "更轻、更清晰的视觉器",
@@ -5926,7 +5928,7 @@ export default {
       },
       "motionControls": {
         "title": "可单独调低的动态效果",
-        "description": "Joke 默认播放完整动画，不再因为系统关闭了动画效果就把整套动效变成瞬移。实验室设置新增「降低动态效果」，可以分别调低队列拼贴、混音过渡、歌单展开转场、Monet 背景漂移、界面微动效和设置页平滑滚动；需要时也可以开启「跟随系统设置」。"
+        "description": "幻湖默认播放完整动画，不再因为系统关闭了动画效果就把整套动效变成瞬移。实验室设置新增「降低动态效果」，可以分别调低队列拼贴、混音过渡、歌单展开转场、Monet 背景漂移、界面微动效和设置页平滑滚动；需要时也可以开启「跟随系统设置」。"
       },
       "wallpaperMultiMonitor": {
         "title": "壁纸模式支持多显示器",
@@ -5938,7 +5940,7 @@ export default {
       }
     },
     "v0_8_2": {
-      "intro": "欢迎来到 0.8.2「Severance Update SP2」：这是 0.8.0 的第二个热修复版本。0.8.1 起，旧版本导入的本地文件夹在重启后读不到、歌放不了，重新导入也存不住；现在启动时会列出这些文件夹，逐个选回原来的文件夹就能恢复，歌单、歌词匹配和评论都会保留。以下仍是 Severance Update 带来的内容：音源都变成了可以开关的模组，新增模组市场、能混放各家歌曲的 Joke 歌单、给歌写评论的「时刻」，以及分轨调音台。",
+      "intro": "欢迎来到 0.8.2「Severance Update SP2」：这是 0.8.0 的第二个热修复版本。0.8.1 起，旧版本导入的本地文件夹在重启后读不到、歌放不了，重新导入也存不住；现在启动时会列出这些文件夹，逐个选回原来的文件夹就能恢复，歌单、歌词匹配和评论都会保留。以下仍是 Severance Update 带来的内容：音源都变成了可以开关的模组，新增模组市场、能混放各家歌曲的幻湖歌单、给歌写评论的「时刻」，以及分轨调音台。",
       "sourceMods": {
         "title": "音源都是模组了",
         "description": "十家内置音源都改成了音源模组，在「设置 → 音源」逐家开关、看占用、清除数据。第一次打开时会问你用哪些平台。新增洛雪音源，可以导入自定义源脚本。"
@@ -5948,8 +5950,8 @@ export default {
         "description": "在模组窗口里浏览、安装、更新和卸载模组。模组系统默认开启，第三方的社区模组要先在模组页打开开关。"
       },
       "foliaPlaylists": {
-        "title": "Joke 歌单",
-        "description": "一张歌单里能放不同来源的歌。平台歌单和专辑可以存成 Joke 歌单，之后从原歌单更新，也能导出、导入。原来的本地歌单已经并进来，首页页签分成了两级。"
+        "title": "幻湖歌单",
+        "description": "一张歌单里能放不同来源的歌。平台歌单和专辑可以存成幻湖歌单，之后从原歌单更新，也能导出、导入。原来的本地歌单已经并进来，首页页签分成了两级。"
       },
       "moments": {
         "title": "时刻",
@@ -5965,7 +5967,7 @@ export default {
       }
     },
     "v0_8_1": {
-      "intro": "欢迎来到 0.8.1「Severance Update SP1」：这是 0.8.0 的热修复版本。安装器会修好装在某些目录时一启动就退出的问题；启动被卡巴斯基等安全软件拦下时，弹窗会说明原因和办法；QQ 音乐的私人 FM 续歌时会往后翻页，下架的歌会标出来并帮你找能放的其他版本。以下仍是 Severance Update 带来的内容：音源都变成了可以开关的模组，新增模组市场、能混放各家歌曲的 Joke 歌单、给歌写评论的「时刻」，以及分轨调音台。",
+      "intro": "欢迎来到 0.8.1「Severance Update SP1」：这是 0.8.0 的热修复版本。安装器会修好装在某些目录时一启动就退出的问题；启动被卡巴斯基等安全软件拦下时，弹窗会说明原因和办法；QQ 音乐的私人 FM 续歌时会往后翻页，下架的歌会标出来并帮你找能放的其他版本。以下仍是 Severance Update 带来的内容：音源都变成了可以开关的模组，新增模组市场、能混放各家歌曲的幻湖歌单、给歌写评论的「时刻」，以及分轨调音台。",
       "sourceMods": {
         "title": "音源都是模组了",
         "description": "十家内置音源都改成了音源模组，在「设置 → 音源」逐家开关、看占用、清除数据。第一次打开时会问你用哪些平台。新增洛雪音源，可以导入自定义源脚本。"
@@ -5975,8 +5977,8 @@ export default {
         "description": "在模组窗口里浏览、安装、更新和卸载模组。模组系统默认开启，第三方的社区模组要先在模组页打开开关。"
       },
       "foliaPlaylists": {
-        "title": "Joke 歌单",
-        "description": "一张歌单里能放不同来源的歌。平台歌单和专辑可以存成 Joke 歌单，之后从原歌单更新，也能导出、导入。原来的本地歌单已经并进来，首页页签分成了两级。"
+        "title": "幻湖歌单",
+        "description": "一张歌单里能放不同来源的歌。平台歌单和专辑可以存成幻湖歌单，之后从原歌单更新，也能导出、导入。原来的本地歌单已经并进来，首页页签分成了两级。"
       },
       "moments": {
         "title": "时刻",
@@ -5992,7 +5994,7 @@ export default {
       }
     },
     "v0_8_0": {
-      "intro": "欢迎来到 0.8.0「Severance Update」：这是一次重大更新。音源都变成了可以开关的模组，新增模组市场、能混放各家歌曲的 Joke 歌单、给歌写评论的「时刻」，以及分轨调音台。",
+      "intro": "欢迎来到 0.8.0「Severance Update」：这是一次重大更新。音源都变成了可以开关的模组，新增模组市场、能混放各家歌曲的幻湖歌单、给歌写评论的「时刻」，以及分轨调音台。",
       "sourceMods": {
         "title": "音源都是模组了",
         "description": "十家内置音源都改成了音源模组，在「设置 → 音源」逐家开关、看占用、清除数据。第一次打开时会问你用哪些平台。新增洛雪音源，可以导入自定义源脚本。"
@@ -6002,8 +6004,8 @@ export default {
         "description": "在模组窗口里浏览、安装、更新和卸载模组。模组系统默认开启，第三方的社区模组要先在模组页打开开关。"
       },
       "foliaPlaylists": {
-        "title": "Joke 歌单",
-        "description": "一张歌单里能放不同来源的歌。平台歌单和专辑可以存成 Joke 歌单，之后从原歌单更新，也能导出、导入。原来的本地歌单已经并进来，首页页签分成了两级。"
+        "title": "幻湖歌单",
+        "description": "一张歌单里能放不同来源的歌。平台歌单和专辑可以存成幻湖歌单，之后从原歌单更新，也能导出、导入。原来的本地歌单已经并进来，首页页签分成了两级。"
       },
       "moments": {
         "title": "时刻",
@@ -6068,7 +6070,7 @@ export default {
       "intro": "欢迎来到 0.7.27。Spotify 新增 Soloist 播放方式，拿不到音频密钥的账号也能听歌；Apple Music 的音量和静音现在能用了，资料库多了「全部歌曲」，自带的逐字歌词也会让位给你选的优先歌词源；飞牛音乐在局域网外填 FN ID 就能登录。",
       "soloist": {
         "title": "Spotify：Soloist 播放",
-        "description": "有些 Spotify 账号（多见于 2024 年底以后注册的）拿不到音频密钥，Joke 自己的播放方式放不了。现在登录时可以在「标准播放」和「Soloist 播放」之间二选一：Soloist 是 Spotify 官方的播放程序，需要另外下载，并用 Premium 账号生成一把 API 密钥。选标准播放时，登录后会先试一下这个账号能不能拿到密钥，拿不到就提示改用 Soloist。配置清单一步步带你装好程序、填好密钥、配对设备，也可以从账号页、命令面板的「平台播放设置」或播放失败的提示里打开。Soloist 自己把声音送到系统输出，Joke 的均衡器、Automix 和视频导出不作用于它。另外修复了 Linux 上第一次播放 Spotify 时整个应用卡住的问题。"
+        "description": "有些 Spotify 账号（多见于 2024 年底以后注册的）拿不到音频密钥，幻湖自己的播放方式放不了。现在登录时可以在「标准播放」和「Soloist 播放」之间二选一：Soloist 是 Spotify 官方的播放程序，需要另外下载，并用 Premium 账号生成一把 API 密钥。选标准播放时，登录后会先试一下这个账号能不能拿到密钥，拿不到就提示改用 Soloist。配置清单一步步带你装好程序、填好密钥、配对设备，也可以从账号页、命令面板的「平台播放设置」或播放失败的提示里打开。Soloist 自己把声音送到系统输出，幻湖的均衡器、Automix 和视频导出不作用于它。另外修复了 Linux 上第一次播放 Spotify 时整个应用卡住的问题。"
       },
       "amUpdate": {
         "title": "Apple Music 改进",
@@ -6076,7 +6078,7 @@ export default {
       },
       "fnConnect": {
         "title": "飞牛音乐：外网用 FN ID 登录",
-        "description": "飞牛音乐的服务器地址可以只填 FN ID（例如 mynas），Joke 经 FN Connect 中继连上你的 fnOS 设备，不在同一个局域网也能登录和播放。填了协议、端口或路径的地址仍按原样直连；经中继时一律走 HTTPS。"
+        "description": "飞牛音乐的服务器地址可以只填 FN ID（例如 mynas），幻湖经 FN Connect 中继连上你的 fnOS 设备，不在同一个局域网也能登录和播放。填了协议、端口或路径的地址仍按原样直连；经中继时一律走 HTTPS。"
       },
       "moreDetails": {
         "title": "更多改进",
@@ -6203,7 +6205,7 @@ export default {
       },
       "globalShortcuts": {
         "title": "全局播放快捷键",
-        "description": "桌面版「快捷操作 → 全局快捷键」：Joke 不在前台时也能用 Ctrl+Alt+Shift（macOS 是 Control+Option+Shift）加一个字母或数字控制播放，可绑定播放/暂停、上一首、下一首、音量加减、静音、循环和随机，模组提供的命令也能绑定；被别的程序占用的组合会标出来。原生 Wayland 下改为一键注册到桌面环境，在系统设置里绑定按键。命令面板也新增了播放/暂停和音量加减。"
+        "description": "桌面版「快捷操作 → 全局快捷键」：幻湖不在前台时也能用 Ctrl+Alt+Shift（macOS 是 Control+Option+Shift）加一个字母或数字控制播放，可绑定播放/暂停、上一首、下一首、音量加减、静音、循环和随机，模组提供的命令也能绑定；被别的程序占用的组合会标出来。原生 Wayland 下改为一键注册到桌面环境，在系统设置里绑定按键。命令面板也新增了播放/暂停和音量加减。"
       },
       "aiProviders": {
         "title": "AI 服务商与模型",
@@ -6253,7 +6255,7 @@ export default {
       },
       "videoExport": {
         "title": "视频导出更可靠",
-        "description": "桌面版导出视频改为边录边写入磁盘，4K 等大文件不再在最后一步失败；改为直接录制 Joke 自己的页面，Linux（包括 Wayland）下不再找不到录制源，窗口被遮挡也照样录得到，4K 录制帧率明显提升。导出的 MP4 现在能正确显示时长。"
+        "description": "桌面版导出视频改为边录边写入磁盘，4K 等大文件不再在最后一步失败；改为直接录制幻湖自己的页面，Linux（包括 Wayland）下不再找不到录制源，窗口被遮挡也照样录得到，4K 录制帧率明显提升。导出的 MP4 现在能正确显示时长。"
       },
       "automixIntelMac": {
         "title": "Intel Mac 支持人声分离",
@@ -6261,7 +6263,7 @@ export default {
       },
       "modHomePages": {
         "title": "模组可以在首页添加页面",
-        "description": "Folium 1.5：模组可以在首页添加自己的页面，与原生页签并列切换；能读取和调整音量、静音、循环模式，查看并点播播放队列，还能感知播放失败。模组面板会显示每个模组占用的空间，可以一键清空缓存；模组设置里的下拉框换成与 Joke 一致的样式。社区「先行测试」渠道的模组会以紫色标记，并在启用前提示风险。"
+        "description": "Folium 1.5：模组可以在首页添加自己的页面，与原生页签并列切换；能读取和调整音量、静音、循环模式，查看并点播播放队列，还能感知播放失败。模组面板会显示每个模组占用的空间，可以一键清空缓存；模组设置里的下拉框换成与幻湖一致的样式。社区「先行测试」渠道的模组会以紫色标记，并在启用前提示风险。"
       },
       "stabilityFixes": {
         "title": "更稳定的细节",
@@ -6380,7 +6382,7 @@ export default {
       },
       "qrLogin": {
         "title": "扫码登录更稳，失败时有办法",
-        "description": "网易云扫码中途连接被重置时会换身份重试，失败时显示真实原因。登录失败后，二维码旁先给出重启 Joke、换网络等办法，诊断信息收在下方；QQ 音乐恢复诊断入口，在手机上取消后会等后端冷却结束再允许重试。"
+        "description": "网易云扫码中途连接被重置时会换身份重试，失败时显示真实原因。登录失败后，二维码旁先给出重启幻湖、换网络等办法，诊断信息收在下方；QQ 音乐恢复诊断入口，在手机上取消后会等后端冷却结束再允许重试。"
       },
       "injectedShortcuts": {
         "title": "快捷键支持模拟输入",
@@ -6746,8 +6748,8 @@ export default {
     "exportTitle": "导出歌单",
     "exportDescription": "「{{name}}」· 共 {{count}} 首",
     "formatLabel": "保存格式",
-    "formatJson": "Joke 歌单文件（JSON）",
-    "formatJsonNote": "完整保存：全部 {{count}} 首，含各个来源的歌、加入时间和出处。之后可以在 Joke 里读回来。",
+    "formatJson": "幻湖歌单文件（JSON）",
+    "formatJsonNote": "完整保存：全部 {{count}} 首，含各个来源的歌、加入时间和出处。之后可以在幻湖里读回来。",
     "formatJsonNoteSkips": "写进 {{count}} 首，含各个来源的歌、加入时间和出处；另有 {{skipped}} 首在曲库里找不到文件，写不进去。",
     "formatM3u": "M3U8 播放列表",
     "formatM3uNoteAll": "只装得下本地文件：{{count}} 首本地歌都会写进去。别的播放器也能打开。",
@@ -6761,7 +6763,7 @@ export default {
     "writing": "正在写入歌单…",
     "close": "关闭",
     "untitled": "导入的歌单",
-    "detectedJson": "格式：Joke 歌单文件（JSON）",
+    "detectedJson": "格式：幻湖歌单文件（JSON）",
     "detectedM3u": "格式：M3U / M3U8 播放列表（只含本地文件）",
     "nameLabel": "歌单名",
     "summary": "文件里有 {{total}} 首，将导入 {{count}} 首",
@@ -6786,11 +6788,11 @@ export default {
     "importConfirm": "导入",
     "imported": "已导入歌单「{{name}}」，共 {{count}} 首",
     "errorNotJson": "这个文件的 JSON 内容不完整或已损坏，读不出来。",
-    "errorNotJokePlaylist": "这是一个 JSON 文件，但不是 Joke 歌单文件。",
-    "errorNewerVersion": "这个歌单文件是更新版本的 Joke 导出的，这一版读不了。请先更新 Joke。",
-    "errorDamaged": "这个 Joke 歌单文件的内容不完整或已损坏。",
+    "errorNotJokePlaylist": "这是一个 JSON 文件，但不是幻湖歌单文件。",
+    "errorNewerVersion": "这个歌单文件是更新版本的幻湖导出的，这一版读不了。请先更新幻湖。",
+    "errorDamaged": "这个幻湖歌单文件的内容不完整或已损坏。",
     "errorTooLarge": "文件太大，或者里面的歌超过 {{max}} 首。",
-    "errorUnknownFormat": "认不出这个文件：既不是 Joke 歌单文件（JSON），也不是 M3U / M3U8 播放列表。",
+    "errorUnknownFormat": "认不出这个文件：既不是幻湖歌单文件（JSON），也不是 M3U / M3U8 播放列表。",
     "errorUnreadable": "读不了这个文件。"
   },
   "foliaPlaylistOrder": {
@@ -6812,22 +6814,22 @@ export default {
   },
   "foliaTransfer": {
     "playViaPartlyFailedNote": "有 {{count}} 首没能向 {{source}} 问成（超时或出错），这些保持原样。",
-    "savedViaPartly": "已存成 Joke 歌单「{{name}}」：共 {{count}} 首，{{swapped}} 首改由 {{source}} 播放，{{kept}} 首保持原来的来源（其中 {{failed}} 首没问成）",
+    "savedViaPartly": "已存成幻湖歌单「{{name}}」：共 {{count}} 首，{{swapped}} 首改由 {{source}} 播放，{{kept}} 首保持原来的来源（其中 {{failed}} 首没问成）",
     "noPlaylistCreated": "没有新建歌单。",
     "nothingSavable": "这里的 {{count}} 首都不能放进歌单",
-    "saved_one": "已存成 Joke 歌单「{{name}}」，共 {{count}} 首",
+    "saved_one": "已存成幻湖歌单「{{name}}」，共 {{count}} 首",
     "refreshedNoNewDetached": "「{{name}}」没有新歌；{{detached}} 首已不在原歌单里，仍留在这张歌单中",
     "refreshedAddedDetached": "已更新「{{name}}」：加了 {{count}} 首；{{detached}} 首已不在原歌单里，仍留在这张歌单中",
     "playViaRetryNote": "下次「从原歌单更新」时会再试。",
-    "savedNotAsked": "已存成 Joke 歌单「{{name}}」：共 {{count}} 首，都按原来的来源——没能向 {{source}} 询问（{{reason}}）",
-    "savedVia": "已存成 Joke 歌单「{{name}}」：共 {{count}} 首，{{swapped}} 首改由 {{source}} 播放，{{kept}} 首保持原来的来源",
-    "saveAction": "存成 Joke 歌单",
+    "savedNotAsked": "已存成幻湖歌单「{{name}}」：共 {{count}} 首，都按原来的来源——没能向 {{source}} 询问（{{reason}}）",
+    "savedVia": "已存成幻湖歌单「{{name}}」：共 {{count}} 首，{{swapped}} 首改由 {{source}} 播放，{{kept}} 首保持原来的来源",
+    "saveAction": "存成幻湖歌单",
     "refreshAction": "从原歌单更新",
-    "saveTitle": "存成 Joke 歌单",
+    "saveTitle": "存成幻湖歌单",
     "refreshTitle": "从原歌单更新",
     "saveConfirm": "存成歌单",
     "refreshConfirm": "更新",
-    "fileOriginNotice": "这张歌单的出处是读入的文件写的，Joke 没有核对过。更新会向「{{source}}」读取歌单「{{name}}」（ID：{{id}}），并把里面的新歌加进来。确认一次之后不再询问。",
+    "fileOriginNotice": "这张歌单的出处是读入的文件写的，幻湖没有核对过。更新会向「{{source}}」读取歌单「{{name}}」（ID：{{id}}），并把里面的新歌加进来。确认一次之后不再询问。",
     "fileOriginConfirm": "确认并更新",
     "nameLabel": "歌单名",
     "playViaLabel": "改由……播放",
@@ -6846,7 +6848,7 @@ export default {
     "targetUnsupported": "它不能对应这个来源的歌",
     "targetFailed": "询问超时或出错",
     "playViaNotAsked": "没能向 {{source}} 询问（{{reason}}）。",
-    "saved": "已存成 Joke 歌单「{{name}}」，共 {{count}} 首",
+    "saved": "已存成幻湖歌单「{{name}}」，共 {{count}} 首",
     "savedNothing": "没有可以存的歌",
     "duplicatesNote": "原歌单里重复的 {{count}} 首只存了一条。",
     "originEmpty": "原歌单读回来是空的，「{{name}}」没有改动",
@@ -6909,7 +6911,7 @@ export default {
     "posterChecking": "正在文件夹里找 poster.png…",
     "posterFound": "在文件夹里找到了 {{name}}",
     "posterMissing": "这个文件夹里没有 poster.png",
-    "posterNoAccess": "允许 Joke 读取这个文件夹，才能用里面的 poster.png",
+    "posterNoAccess": "允许幻湖读取这个文件夹，才能用里面的 poster.png",
     "posterUnavailable": "读不到这个文件夹",
     "upload": "上传图片",
     "restore": "恢复默认",
@@ -6921,7 +6923,7 @@ export default {
     "saved": "封面已设置",
     "restored": "已恢复自动封面",
     "failed": "封面没有设置成功：{{error}}",
-    "notImage": "这个文件不是 Joke 能读取的图片"
+    "notImage": "这个文件不是幻湖能读取的图片"
   },
   "navidrome": {
     "title": "Navi",
@@ -6982,9 +6984,9 @@ export default {
       "engineWeb": "Web Audio",
       "engineMpv": "mpv · HiFi 原生直通",
       "engineMpvNotice": "mpv 绕过 Web Audio：这些歌曲播放时，均衡器、音效、ReplayGain、淡入淡出、智能过渡、频谱和歌词视频导出都会停用，音量默认由 DAC 或功放控制。",
-      "unsupported": "这个版本的 Joke 没有 HiFi 引擎。",
+      "unsupported": "这个版本的幻湖没有 HiFi 引擎。",
       "confirmTitle": "mpv 以 100% 音量输出",
-      "confirmDesc": "mpv 以 100% 音量输出，Joke 的音量滑块不再改变响度，响度由你的 DAC 或功放决定。播放前先把那边的音量调低。",
+      "confirmDesc": "mpv 以 100% 音量输出，幻湖的音量滑块不再改变响度，响度由你的 DAC 或功放决定。播放前先把那边的音量调低。",
       "confirmAction": "改用 mpv",
       "runtime": "mpv 播放器",
       "runtimeChecking": "正在查找 mpv...",
@@ -6996,7 +6998,7 @@ export default {
       "linuxInstallHint": "用发行版的包管理器安装 mpv 0.39 或更新的版本，然后重新检测。部分长期支持版自带的 mpv 较旧。",
       "manualPathRejected": "选中的文件无法使用：它不存在、不是 mpv，或版本低于 0.39。",
       "sourceManual": "手动指定",
-      "sourceDownloaded": "由 Joke 下载",
+      "sourceDownloaded": "由幻湖下载",
       "sourceSystem": "系统已安装",
       "download": "下载 mpv {{version}}",
       "update": "更新到 mpv {{version}}",
@@ -7023,7 +7025,7 @@ export default {
       "devicesEmpty": "没有找到输出设备。",
       "devicesNeedMpv": "需要先有 mpv 才能列出设备。",
       "exclusive": "独占模式",
-      "exclusiveDesc": "Joke 独占设备，系统混音器不会重采样或混音。期间其他程序在这个设备上没有声音，系统媒体控制也不可用。",
+      "exclusiveDesc": "幻湖独占设备，系统混音器不会重采样或混音。期间其他程序在这个设备上没有声音，系统媒体控制也不可用。",
       "dsdMode": "DSD 输出方式",
       "dsdModeDesc": "DoP 把 DSD 原样装进 PCM 帧发送。",
       "dsdPcm": "转为 PCM",
@@ -7036,7 +7038,7 @@ export default {
       "navidrome": "Navidrome 歌曲也用 mpv",
       "navidromeDesc": "从服务器取原始文件，不转码。关闭时 Navidrome 歌曲用 Web Audio。",
       "softwareVolume": "软件音量",
-      "softwareVolumeDesc": "让 Joke 的音量滑块控制 mpv 的音量。这样信号链路就不再是原生直通。"
+      "softwareVolumeDesc": "让幻湖的音量滑块控制 mpv 的音量。这样信号链路就不再是原生直通。"
     },
     "player": {
       "badge": "HiFi · {{verdict}}",
@@ -7066,7 +7068,7 @@ export default {
       "noSource": "还没有载入音频",
       "outputLabel": "输出",
       "outputDesc": "音量、均衡器和音效照常生效；不保证逐位直通。",
-      "note": "只反映 Joke 自己的转码，看不到服务器端转码和设备实际格式。"
+      "note": "只反映幻湖自己的转码，看不到服务器端转码和设备实际格式。"
     },
     "signal": {
       "title": "HiFi 信号链路",
@@ -7146,7 +7148,7 @@ export default {
         "filter": "经 PipeWire 里的滤波器改动：{{names}}",
         "filterPlain": "经 PipeWire 里的滤波器改动"
       },
-      "transportLocal": "经 Joke 的本机桥接逐字节读取曲库文件",
+      "transportLocal": "经幻湖的本机桥接逐字节读取曲库文件",
       "transportNavidrome": "Navidrome 上的原始文件，不转码",
       "processBypassed": "不经均衡器、音效和 ReplayGain，也不调音量",
       "outputExclusive": "独占模式",
@@ -7161,25 +7163,25 @@ export default {
         "rateVirtual": "声音进了虚拟设备「{{name}}」（如 EasyEffects 这类音效程序，或没接上声卡的滤波器），PipeWire 的报告到这里为止：不知道最后接到哪块声卡、以什么采样率运行",
         "filtersOk": "mpv 和设备之间没有滤波器（均衡器、remap）",
         "filtersWarn": "途中有滤波器改动声音：{{names}}",
-        "streamVolumeOk": "Joke 这路流在 PipeWire 里是 100% 音量",
-        "streamVolumeWarn": "Joke 这路流在 PipeWire 里是 {{volume}} 音量，每个采样都被缩放",
+        "streamVolumeOk": "幻湖这路流在 PipeWire 里是 100% 音量",
+        "streamVolumeWarn": "幻湖这路流在 PipeWire 里是 {{volume}} 音量，每个采样都被缩放",
         "deviceVolumeOk": "设备上没有软件音量",
         "deviceVolumeWarn": "PipeWire 在软件里施加了一部分设备音量（{{volume}}），每个采样都被缩放",
         "otherStreamsOk": "这个设备上没有别的声音在放",
         "otherStreamsWarn": "这个设备上还在放：{{names}}",
-        "ownStream": "{{name}}（Joke 自己的）",
+        "ownStream": "{{name}}（幻湖自己的）",
         "channelsOk": "设备的声道和 mpv 送出的一致",
         "channelsWarn": "mpv 送出 {{from}}，设备是 {{to}}：PipeWire 重新混了声道",
         "channelsWarnPlain": "设备的声道和 mpv 送出的不同：PipeWire 重新混了声道",
         "hintForced": "PipeWire 的 clock.force-rate 把采样率固定在 {{forced}}，设备不会切到 {{rate}}。要取消固定，在终端运行下面这条命令：",
         "hintNotAllowed": "PipeWire 不允许切到 {{rate}}：要把它加进 default.clock.allowed-rates。把下面这行存成 ~/.config/pipewire/pipewire.conf.d/ 里的一个 .conf 文件，再重启 PipeWire。",
         "hintBusy": "PipeWire 只在设备空闲时切换采样率，现在设备上还有别的流在放：{{names}}。",
-        "hintBusyOwn": "其中有来自 Joke 自己的流：Joke 的 Web 引擎还开着一路声音。",
+        "hintBusyOwn": "其中有来自幻湖自己的流：幻湖的 Web 引擎还开着一路声音。",
         "hintJoin": "{{first}}{{second}}",
         "hintNoSwitch": "PipeWire 没有把设备切到 {{rate}}。它只切到 default.clock.allowed-rates 里列出、设备也支持的采样率，而且只在设备上没有别的声音时切。",
         "snippetLabel": "PipeWire 配置",
         "commandLabel": "终端命令",
-        "footnote": "以上是 PipeWire 报告的状态。Joke 只读得到 PipeWire 报的内容，确认不了 DAC 实际收到的采样率：请看 DAC 的采样率指示，或者用耳朵听。"
+        "footnote": "以上是 PipeWire 报告的状态。幻湖只读得到 PipeWire 报的内容，确认不了 DAC 实际收到的采样率：请看 DAC 的采样率指示，或者用耳朵听。"
       }
     },
     "notice": {
@@ -7194,7 +7196,7 @@ export default {
       "MPV_SPAWN_FAILED": "mpv 无法启动。",
       "MPV_CRASHED": "mpv 意外退出了。",
       "IPC_TIMEOUT": "mpv 没有响应。",
-      "CIRCUIT_OPEN": "mpv 反复出错，HiFi 在重启 Joke 前不再使用，歌曲改用原来的引擎播放。",
+      "CIRCUIT_OPEN": "mpv 反复出错，HiFi 在重启幻湖前不再使用，歌曲改用原来的引擎播放。",
       "DEVICE_BUSY": "输出设备正被其他程序或系统的音频服务占用。请关掉那个程序，或在 播放引擎设置里换一个输出设备。",
       "DEVICE_UNAVAILABLE": "无法打开输出设备。",
       "SOURCE_UNREACHABLE": "无法读取歌曲文件。",
@@ -7211,8 +7213,8 @@ export default {
     "videoExportUnavailable": "HiFi 引擎播放时无法导出视频：声音直接送往输出设备，无法录制。"
   },
   "unifiedPanel": {
-    "nowPlayingStageDescription": "Now Playing 正由外部播放器控制，Joke 只负责展示歌词和视觉效果。",
-    "stageLocalInputDescription": "Stage 现在是本地单项输入模式。外部可以推送一份完整歌词对象或一段媒体，播放与展示仍由 Joke 自己控制。"
+    "nowPlayingStageDescription": "Now Playing 正由外部播放器控制，幻湖只负责展示歌词和视觉效果。",
+    "stageLocalInputDescription": "Stage 现在是本地单项输入模式。外部可以推送一份完整歌词对象或一段媒体，播放与展示仍由幻湖自己控制。"
   },
   "libraryBravaisArtist": {
     "allSongsCountUnit_one": "首",
@@ -7253,8 +7255,8 @@ export default {
     "allSongsCollectionName": "{{artistName}} 的全部歌曲"
   },
   "obs": {
-    "connecting": "正在连接 Joke",
-    "waitingForPlayback": "等待 Joke 播放"
+    "connecting": "正在连接幻湖",
+    "waitingForPlayback": "等待幻湖播放"
   },
   "queue": {
     "remove": "从队列中删除",
@@ -7380,7 +7382,7 @@ export default {
     }
   },
   "userGuide": {
-    "title": "欢迎使用 Joke",
+    "title": "欢迎使用幻湖",
     "subtitle": "这里有一些提示，希望能帮到你。",
     "commandPalette": {
       "title": "命令面板",
@@ -7404,13 +7406,13 @@ export default {
       "title": "配色主题",
       "desc": "可以手动定制亮色 / 暗色配色，也可以根据当前歌曲生成 AI 主题。",
       "customDesc": "从视觉设置或命令面板打开主题乐园，编辑并保存自定义亮色与暗色配色。",
-      "aiDesc": "配置 AI 主题设置后，Joke 可以根据歌曲生成配色，并可自动应用已缓存的歌曲主题。"
+      "aiDesc": "配置 AI 主题设置后，幻湖可以根据歌曲生成配色，并可自动应用已缓存的歌曲主题。"
     },
     "clickThrough": {
       "title": "点击穿透恢复",
       "desc": "开启点击穿透后，如果窗口控件被隐藏或不方便触达，可以通过系统托盘图标切换点击穿透。",
       "trayTitle": "使用托盘图标",
-      "trayDesc": "右键点击 Joke 的系统托盘图标，在菜单中选择点击穿透选项，即可开启或关闭。",
+      "trayDesc": "右键点击幻湖的系统托盘图标，在菜单中选择点击穿透选项，即可开启或关闭。",
       "lockTitle": "使用锁定按钮",
       "lockDesc": "也可以把鼠标移到顶部标题栏热点，唤出锁定按钮后点击关闭点击穿透。"
     },
@@ -7516,7 +7518,7 @@ export default {
   "aiHelp": {
     "openButton": "遇到问题？",
     "title": "遇到问题？",
-    "docsTitle": "先查看 Joke 文档",
+    "docsTitle": "先查看幻湖文档",
     "openDocs": "打开文档",
     "discordTitle": "去 Discord 社区问问",
     "openDiscord": "加入",
@@ -7525,7 +7527,7 @@ export default {
     "copyPrompt": "复制提示词",
     "copyPromptTitle": "1. 复制 AI 提示词",
     "importJsonTitle": "2. 粘贴并导入 JSON",
-    "prompt": "我正在使用 Joke 音乐播放器，遇到了一个问题，需要你协助排查。\n\n请结合我接下来描述的现象，帮我判断可能原因并给出处理步骤。如果信息不足，请先询问我需要补充什么，不要直接做不确定的假设。"
+    "prompt": "我正在使用幻湖音乐播放器，遇到了一个问题，需要你协助排查。\n\n请结合我接下来描述的现象，帮我判断可能原因并给出处理步骤。如果信息不足，请先询问我需要补充什么，不要直接做不确定的假设。"
   },
   "ponder": {
     "openPage": "思索当前页面",
@@ -7540,7 +7542,7 @@ export default {
     },
     "summaries": {
       "bravais_seam": "墙中间那道缝：三档开合、首页的页签与工具格、过滤和搜索的区别。",
-      "queue_shuffle": "Joke 没有随机播放模式，而是打乱队列；以及打乱队列的四个入口。",
+      "queue_shuffle": "幻湖没有随机播放模式，而是打乱队列；以及打乱队列的四个入口。",
       "audio_equalizer": "十段均衡和效果链；拖动推子会改写自定义槽。",
       "vis_playground": "预览上的三块隐藏点击区。",
       "lyric_style": "每种样式的专属设置、莫奈部件的隐藏、背景搭配和通用副字幕。",
@@ -7859,8 +7861,8 @@ export default {
       "transition": {
         "panel": "设置 · 过渡",
         "enable": "过渡总开关",
-        "crossfade": "Joke Crossfade",
-        "automix": "Joke Automix",
+        "crossfade": "幻湖 Crossfade",
+        "automix": "幻湖 Automix",
         "badge": "运行状态",
         "detail": "当前模式的参数",
         "notice": "缺条件时的提示"
@@ -8061,7 +8063,7 @@ export default {
         "palette": "命令面板"
       },
       "grid": {
-        "help": "Joke 与帮助入口",
+        "help": "幻湖与帮助入口",
         "tabs": "内容来源页签",
         "search": "歌曲搜索",
         "map": "全部集合地图",
@@ -8174,7 +8176,7 @@ export default {
       "panelAccountTab": "面板 · 音质页",
       "latticePage": "Lattice 页面",
       "bravaisWall": "Bravais 墙",
-      "helpPage": "认识 Joke",
+      "helpPage": "认识幻湖",
       "ponderBasics": "思索怎么用",
       "foliaTransport": "播放控制与媒体键",
       "foliaShortcuts": "常用快捷键",
@@ -8359,7 +8361,7 @@ export default {
         "collectionAbout": "大标题下面是这一层的说明：歌单简介、专辑介绍。歌手页这一块是头像、名字和简介，排得像书勒口上的作者简介。正文长了会截断，点一下展开。",
         "collectionActions": "播放全部、加入队列，行尾的星标是收藏（能收藏的集合才有）。歌手页上这两颗只管热门歌曲。",
         "collectionList": "「列表」把信息条加宽成歌曲列表，面包屑多出一级「列表」。悬停一行，墙上同一首的磁贴跟着亮起；单击转到它，双击播放。返回先关列表。",
-        "homeTabs": "首页的信息条是一道窄缝：最上面是「书库」和折叠，下面竖排着一级页签——Joke、当前的在线音源、本地、Navidrome。在线音源那一个显示的是当前音源的名字，换音源在账户那里换。",
+        "homeTabs": "首页的信息条是一道窄缝：最上面是「书库」和折叠，下面竖排着一级页签——幻湖、当前的在线音源、本地、Navidrome。在线音源那一个显示的是当前音源的名字，换音源在账户那里换。",
         "homeFlip": "换页签时整条信息条翻一次，墙也整面换成那一页的内容。键盘上 F6 / Shift + F6 轮换页签。",
         "homeSections": "选中一组之后，下面多一列二级切换：在线音源的歌单、推荐、探索、专辑，本地和 Navidrome 的文件夹、专辑、艺术家、歌单……只有选中的那项竖着写出名字，其余只留图标，悬停看全名。",
         "homeShortcuts": "下面那几列竖排小字是直达入口：我喜欢的音乐、私人 FM、全部歌曲……点它和点墙上那张卡一样，私人 FM 直接开播。地方不够时，它们挪进「⋯」。",
@@ -8375,7 +8377,7 @@ export default {
         "toolsAppearance": "最下面是墙面外观：透光在三档之间轮换，还有海报叠色和开灯 / 关灯。向左滑这颗按钮，直接打开命令面板。"
       },
       "queueShuffle": {
-        "noMode": "Joke 不提供传统的随机播放模式，循环按钮也不会切到随机。想随机听，就打乱当前队列。",
+        "noMode": "幻湖不提供传统的随机播放模式，循环按钮也不会切到随机。想随机听，就打乱当前队列。",
         "once": "打乱是一次操作：当前队列原地洗一次牌，之后按新顺序播放。想换个顺序，再打乱一次。",
         "command": "最快的是命令：命令窗口关着、焦点不在输入框时按冒号进入执行模式，再按 r。也可以在命令窗口里搜「打乱队列」。",
         "slot": "常用的话，在设置 · 播放页的「进度条按钮」里把「随机队列」拖到右侧按钮或按钮浮岛上，控制条上就多一颗打乱按钮。",
@@ -8498,7 +8500,7 @@ export default {
         "gridNavigation": "滚动、滑动或用方向键在卡片间移动，然后选中当前卡片进入其中。",
         "gridSearch": "网格处于当前页面时直接输入文字即可筛选本页内容；按 Esc 关闭筛选。",
         "gridHelp": "左侧齿轮打开帮助页；有新版本时，更新提示也会出现在这里。Help 内仍可打开版本更新说明和本页 Ponder。",
-        "gridTabs": "中间这一排是一级页签：Joke、当前的在线音源、本地库、Navidrome 与 Stage；在线音源的歌单、推荐、探索、专辑在下面那个小胶囊里。在线音源那一个显示当前音源的名字，换音源在账户那里换。Lattice 图标只在已有播放队列时出现。",
+        "gridTabs": "中间这一排是一级页签：幻湖、当前的在线音源、本地库、Navidrome 与 Stage；在线音源的歌单、推荐、探索、专辑在下面那个小胶囊里。在线音源那一个显示当前音源的名字，换音源在账户那里换。Lattice 图标只在已有播放队列时出现。",
         "gridSearchBox": "右侧是跨当前来源的歌曲搜索。输入后按 Enter 会进入搜索工作台；它不会筛选下方的集合海报。",
         "gridTabResult": "切换页签后，下方 3D 轨道会换成该来源的集合，并记住各来源最后聚焦的位置。",
         "gridSourceActions": "这一组只在当前来源需要时出现，例如本地库的导入、刷新和播放列表导入，或服务器库的重新加载。",
@@ -8525,13 +8527,13 @@ export default {
         "playerToggleWhere": "侧边手柄贴在屏幕右缘，底边和控制条对齐。它是一颗圆按钮，按一下展开右侧控制面板。",
         "playerPanelWhere": "面板从手柄上方展开，贴着右侧。打开时是这首歌的封面页，最底下一排是封面、控制、播放列表、音质等标签页。",
         "playerPaletteSlide": "手柄背后还藏着一条向左的滑轨。按住手柄往左拖，越过判定线再松手，打开的是命令窗口，不是面板。",
-        "playerPaletteOpened": "命令窗口从底部的控制条原地长出来：输入框在底，最匹配的结果紧挨着它；看不到控制条时，它从屏幕上方落下。Joke 把「找功能」这件事全部收在这里。",
+        "playerPaletteOpened": "命令窗口从底部的控制条原地长出来：输入框在底，最匹配的结果紧挨着它；看不到控制条时，它从屏幕上方落下。幻湖把「找功能」这件事全部收在这里。",
         "playerPaletteOtherWays": "{{mod}} + K 可随时打开命令窗口。播放页焦点不在输入框时，按 S 也可以；点控制条的空白处也行（播放入口设成 Lattice 时，这一下去 Lattice）；触屏先点右缘唤出手柄。",
         "playerCommandFilter": "窗口开着就直接打字，它按名字、别名和关键词一起筛。↑↓ 选，Enter 执行 —— 不必先想清楚这条命令归在哪一类。",
         "playerCommandArgument": "需要参数的命令不会立刻跑。打完命令名按空格，它收成输入行里的一枚标签，光标留在后面等你补参数，补完再 Enter。",
         "playerExecuteCloseFirst": "执行模式要在命令窗口关闭时进入。先按 Esc 关掉窗口：窗口开着时按冒号，只会把冒号打进输入框。",
         "playerExecuteMode": "回到播放页，焦点不在输入框时按冒号，命令窗口会直接以执行模式打开。进入后按 r/v/o/h 执行命令。",
-        "playerShuffleNoSwitch": "Joke 没有常驻的随机播放开关；它是一次操作，按下后会打乱当前队列。",
+        "playerShuffleNoSwitch": "幻湖没有常驻的随机播放开关；它是一次操作，按下后会打乱当前队列。",
         "playerShuffleHow": "播放页按冒号进入执行模式，再按 r 打乱队列；再次执行可换顺序。",
         "playerShuffleSlot": "如果你常用它，把「随机队列」放进控制条右边那两个位置之一，以后按一下就行。",
         "lattice": "Lattice 把整条播放队列铺成一面海报墙。你可以在墙上移动查看队列，并选中海报来操作那首歌。从探索页打开时，铺开的是探索页的专辑、歌单、歌手和歌曲。",
@@ -8545,11 +8547,11 @@ export default {
         "latticeLights": "灯光关闭后海报退暗，只保留必要层次；这是显示设置，不会暂停播放或修改队列。",
         "latticePosterKeys": "收起时 Enter/Space 展开；展开后 Enter 播放/暂停，Space 显示控制，Esc 收起。",
         "latticePageKeys": ": + C 当前歌曲；{{mod}} + P 队列；{{mod}} + B 返回；{{mod}} + K 命令；方向键移动。",
-        "help": "Joke 分开处理浏览、播放、命令和设置。{{mod}}+G 说明当前页面，有特殊操作的组件也有独立教程。",
+        "help": "幻湖分开处理浏览、播放、命令和设置。{{mod}}+G 说明当前页面，有特殊操作的组件也有独立教程。",
         "helpCommands": "{{mod}} + K 可以搜索全部命令和设置。对于藏得较深的选项，直接搜名称通常比记住它在哪一级更快。",
         "helpOperatingModel": "网格选歌，Player 或 Lattice 播放；底部控制条负责播放，帮助和设置覆盖当前页面。",
         "settings": "左侧按界面、音乐、应用和高级分组列出类别；右侧显示当前类别里的具体设置。",
-        "settingsDirectNavigation": "不必逐层翻找：在命令面板搜索设置名称，Joke 会直接打开对应分组并滚到准确位置。"
+        "settingsDirectNavigation": "不必逐层翻找：在命令面板搜索设置名称，幻湖会直接打开对应分组并滚到准确位置。"
       },
       "playerBar": {
         "basicsAutoExpand": "暂停且不在首页时，控制条会自动展开。恢复播放或回到首页后，它会收起。",
@@ -8564,7 +8566,7 @@ export default {
         "heightDrag": "进了拖动调整之后，按住胶囊任意位置上下拖。松手即生效，而且会被记住。",
         "slotsIntro": "进度条右边这两个按钮不是固定的，两个位置各自独立。",
         "shuffleIntro": "这个随机和别处的不一样 —— 它不是一个开着就一直生效的模式。",
-        "shuffleOnce": "按一下，Joke 把当前队列原地洗一次牌，洗完这个顺序就定下来了。想换个顺序就再按一次。",
+        "shuffleOnce": "按一下，幻湖把当前队列原地洗一次牌，洗完这个顺序就定下来了。想换个顺序就再按一次。",
         "volumeIntro": "底部控制条上没有常驻的音量滑块。",
         "volumeOpens": "按这里打开的是命令面板里的音量面板，不是就地弹一个小滑块。",
         "slotsHold": "在按钮上按住，外圈画满就松开；或者直接右键。",
@@ -8637,7 +8639,7 @@ export default {
         "sourceLyrics": "歌词这一行右端是这首歌现有的几种歌词，点一段就换；只有一种时只写着它的名字。",
         "sourceOffset": "时间轴偏移按 250ms 调整，也可以直接输入。它只对当前播放生效；设置里的全局偏移会与它相加。",
         "sourceLyricsFile": "「导入 / 导出歌词」这颗把两件事合在一个窗口里，点开再选。它左边的「在线匹配」打开匹配歌词的窗口。",
-        "sourceExportFormats": "窗口上面是导入，接受 lrc、vtt、ttml、qrc、yrc、krc、txt 和 Joke 导出的 .fia；Navidrome 的歌曲不能导入，窗口里只有导出。中间两块把这一首导成文件：.fia 保留逐字时间轴、翻译、背景和声和你保存的分词，能原样导回来；.lrc 是增强型 LRC，别的播放器也能读，但这些 Joke 专有的信息会丢掉。",
+        "sourceExportFormats": "窗口上面是导入，接受 lrc、vtt、ttml、qrc、yrc、krc、txt 和幻湖导出的 .fia；Navidrome 的歌曲不能导入，窗口里只有导出。中间两块把这一首导成文件：.fia 保留逐字时间轴、翻译、背景和声和你保存的分词，能原样导回来；.lrc 是增强型 LRC，别的播放器也能读，但这些幻湖专有的信息会丢掉。",
         "sourceExportBatch": "最底下一行是批量导出：它会打开命令面板里的导出页，一次导出本机缓存的所有歌词。设置 · 存储与备份「缓存详情」里「歌词」那一行也有同一个入口。",
         "coverTab": "封面页就是这首歌：大封面，下面是歌名、歌手和专辑，再下面一行动作。这一页没有别的内容。",
         "coverTabDetail": "点击歌手或专辑可进入对应集合。点击歌名复制歌曲信息，按住 {{mod}} 点击可打开来源页面。",
@@ -8650,12 +8652,12 @@ export default {
       },
       "transition": {
         "enable": "这一组管的是两首歌之间怎么接上。最上面是总开关 —— 它和控制页里「智能过渡」那一格是同一个值，两处改的是同一件事。",
-        "modes": "「过渡模式」有两段：Joke Crossfade 淡化切换歌曲，Joke Automix 分析音频后选择接点。",
+        "modes": "「过渡模式」有两段：幻湖 Crossfade 淡化切换歌曲，幻湖 Automix 分析音频后选择接点。",
         "badge": "两段左边那一小块字是运行状态：「完全体」或「兼容模式」表示自动混音正在运行；「已退回淡化」表示条件不足，系统改用淡化。",
         "notice": "自动混音需要歌曲缓存；提示右端的「开启歌曲缓存」可以就地打开它。"
       },
       "libraryWatch": {
-        "enable": "打开后，Joke 会监视已导入的本地文件夹并自动增量扫描。",
+        "enable": "打开后，幻湖会监视已导入的本地文件夹并自动增量扫描。",
         "roots": "开关底下才展开这张列表，一行一个被监视的根文件夹，下面那行小字是它的真实路径。",
         "warning": "眼睛表示监视正常；黄色三角表示路径或权限有问题，文件夹已停止自动扫描。",
         "recheck": "看到三角就按右边这颗「重新检查文件夹」，它会重新挂一遍所有导入过的文件夹。旁边那行小字是上一次自动扫描的时间。"
@@ -8677,7 +8679,7 @@ export default {
       "lyricExport": {
         "whatItIs": "这一页把本机已有的歌词打成一个 zip，不联网下载新的歌词。",
         "effective": "在线缓存是播放过的在线歌曲，导出的是播放时实际显示的版本，你导入或手动匹配的优先。本地曲库只导出在线匹配到的歌词：文件按音频文件名命名，按原目录结构放在 zip 的 local 文件夹里，解压到曲库所在的上一级目录，就会落在每首歌旁边。纯音乐和没有歌词的歌曲会跳过，并写进 manifest.json。",
-        "formats": ".fia 无损，可以直接导回 Joke；LRC 通用，但会丢掉背景和声和分词。两种都勾上，zip 里就是两个文件夹。",
+        "formats": ".fia 无损，可以直接导回幻湖；LRC 通用，但会丢掉背景和声和分词。两种都勾上，zip 里就是两个文件夹。",
         "names": "在线歌词缓存本身不带歌名。播放过的歌会顺手记下歌名，这是第一来源；没有的再从本机缓存过的歌单和队列里找，最后才联网问音乐平台，查到的结果会记下来，下次不用再问。关掉联网，查不到歌名的歌曲就以 ID 命名。",
         "running": "开始后这里显示进度，按钮变成取消。关掉命令面板也等于取消：导出不会在后台继续跑。"
       },
@@ -8711,7 +8713,7 @@ export default {
         "onlinePlaylist": "在线的自有歌单走的是另一条路：它是就地编辑，改一下算一下，没有「退出时提交」这个步骤。同一颗按钮，两种来源两种行为。"
       },
       "localFolderActions": {
-        "conditional": "操作栏随本地集合类型变化：文件夹可重扫和整理歌曲信息，Joke 歌单可导出，本地专辑或艺术家可编辑实体。",
+        "conditional": "操作栏随本地集合类型变化：文件夹可重扫和整理歌曲信息，幻湖歌单可导出，本地专辑或艺术家可编辑实体。",
         "playAll": "最上面两颗任何集合都有：全部播放和加入队列。页面上开着筛选时，它们作用于筛出来的那些，按钮文字会写出条数。",
         "reimport": "重新导入会增量扫描文件夹：新增、更新和移除分别处理，不会重建已有记录。",
         "organize": "「整理歌曲信息」打开的是这个文件夹的批量改 tag 面板 —— 一次处理整个文件夹，不是一首一首改。",
@@ -8720,8 +8722,8 @@ export default {
       },
       "localGridControls": {
         "sources": "这一排在本地曲库内部切换文件夹、专辑和艺术家。它换的是 Grid3D 轨道里的集合类型，不是切换在线音乐来源。",
-        "foldersAndPlaylists": "「文件夹」保留导入时的目录结构。歌单不在这里：它们在首页的 Joke 页签，本地歌和各个来源的歌可以放进同一张。",
-        "imports": "「导入文件夹」从目录加入音乐。导入 M3U/M3U8 歌单的入口在首页的 Joke 页签。",
+        "foldersAndPlaylists": "「文件夹」保留导入时的目录结构。歌单不在这里：它们在首页的幻湖页签，本地歌和各个来源的歌可以放进同一张。",
+        "imports": "「导入文件夹」从目录加入音乐。导入 M3U/M3U8 歌单的入口在首页的幻湖页签。",
         "refresh": "「刷新」重新扫描已经导入的根目录，找出新增、变化和丢失的文件；它不会再复制一份曲库。"
       },
       "onlineCollectionActions": {
@@ -8733,7 +8735,7 @@ export default {
         "page": "这是本地曲库的 GridMap。它把当前分类里的文件夹、专辑或艺术家铺成一张蜂窝地图，而不是只看 Grid3D 的单条轨道。",
         "cards": "拖动或滚轮可在地图上移动。点一张卡会回到 Grid3D 并聚焦它；激活卡片则直接进入该集合。",
         "openPanel": "点击中央标题可以打开批量选择：文件夹显示目录树，专辑和艺术家显示扁平列表。",
-        "batchActions": "面板会把选中的集合换算成曲目。可以播放、加入队列、建立 Joke 歌单；在文件夹地图里还可移除选中的曲库记录。",
+        "batchActions": "面板会把选中的集合换算成曲目。可以播放、加入队列、建立幻湖歌单；在文件夹地图里还可移除选中的曲库记录。",
         "filter": "{{mod}} + F 或直接输入可筛选地图。批量选择与目录树会跟随筛选后的卡片，所以操作只作用于当前可见的选择。",
         "back": "返回会关闭 GridMap，回到进入前的本地 Grid3D 分类和焦点位置。"
       },
@@ -8902,19 +8904,19 @@ export default {
   "soloist": {
     "method": {
       "standard": "标准播放",
-      "standardNote": "在浏览器里登录 Spotify，歌曲由 Joke 自己播放。均衡器、Automix 和跟着音乐跳动的效果都能用。",
+      "standardNote": "在浏览器里登录 Spotify，歌曲由幻湖自己播放。均衡器、Automix 和跟着音乐跳动的效果都能用。",
       "soloist": "Soloist 播放",
       "soloistNote": "在浏览器里登录 Spotify，歌曲交给 Spotify 官方的 Soloist 程序播放，适合拿不到音频密钥的账号。需要另外下载 Soloist，并用 Premium 账号生成一把 API 密钥。"
     },
     "setup": {
       "title": "Spotify Soloist 播放设置",
-      "note": "Soloist 是 Spotify 官方的播放程序，装在这台电脑上，自己把声音送到系统输出；Joke 控制它，并跟着它的进度显示歌词。Joke 的均衡器、Automix 和跟着音乐跳动的效果不处理它的声音。",
+      "note": "Soloist 是 Spotify 官方的播放程序，装在这台电脑上，自己把声音送到系统输出；幻湖控制它，并跟着它的进度显示歌词。幻湖的均衡器、Automix 和跟着音乐跳动的效果不处理它的声音。",
       "titleStandard": "Spotify 播放方式",
-      "noteStandard": "现在由 Joke 自己播放 Spotify 的歌曲。如果这个账号拿不到音频密钥、播放时提示账号无法播放，可以改用 Spotify 官方的 Soloist。"
+      "noteStandard": "现在由幻湖自己播放 Spotify 的歌曲。如果这个账号拿不到音频密钥、播放时提示账号无法播放，可以改用 Spotify 官方的 Soloist。"
     },
     "noKey": {
       "title": "这个账号拿不到 Spotify 的音频密钥",
-      "note": "Spotify 不给这个账号发放音频密钥，Joke 自己的播放方式放不了它的歌（2024 年底以后注册的账号常见）。可以改用 Spotify 官方的 Soloist 播放：下载 Soloist 程序，用 Premium 账号生成一把 API 密钥，再在 Spotify 应用里选一次设备。歌单、歌词和搜索不受影响。"
+      "note": "Spotify 不给这个账号发放音频密钥，幻湖自己的播放方式放不了它的歌（2024 年底以后注册的账号常见）。可以改用 Spotify 官方的 Soloist 播放：下载 Soloist 程序，用 Premium 账号生成一把 API 密钥，再在 Spotify 应用里选一次设备。歌单、歌词和搜索不受影响。"
     },
     "step": {
       "program": "Soloist 程序",
@@ -8924,12 +8926,12 @@ export default {
       "modeSoloist": "播放方式：Soloist"
     },
     "mode": {
-      "standardNote": "Spotify 的歌曲由 Joke 自己播放。",
+      "standardNote": "Spotify 的歌曲由幻湖自己播放。",
       "soloistNote": "Spotify 的歌曲由 Soloist 播放。",
-      "noKeyNote": "Joke 自己的播放方式放不了这个账号的歌。"
+      "noKeyNote": "幻湖自己的播放方式放不了这个账号的歌。"
     },
     "program": {
-      "todo": "从 Spotify 官方页面下载适合这台电脑的 Soloist，解压后选择里面的 soloist 程序（Windows 上是 soloist.exe）。Joke 不附带这个程序。",
+      "todo": "从 Spotify 官方页面下载适合这台电脑的 Soloist，解压后选择里面的 soloist 程序（Windows 上是 soloist.exe）。幻湖不附带这个程序。",
       "valid": "版本 {{version}}，{{expires}} 到期，还剩 {{days}} 天。",
       "expiring": "版本 {{version}}，还剩 {{days}} 天就到期（{{expires}}）。每个构建只能用 90 天，请下载新版，解压后重新选择。",
       "unknown": "版本 {{version}}。读不出这个构建的日期，不知道什么时候到期。每个构建只能用 90 天，到期后 Soloist 会拒绝启动。",
@@ -8949,7 +8951,7 @@ export default {
     "pair": {
       "done": "已配对，可以播放。",
       "waiting": "先完成上面两步。",
-      "todo": "在同一局域网里的 Spotify 应用（手机或电脑）上打开设备列表，选择「Joke」。只需要做一次，之后会自动登录。",
+      "todo": "在同一局域网里的 Spotify 应用（手机或电脑）上打开设备列表，选择「幻湖」。只需要做一次，之后会自动登录。",
       "starting": "Soloist 还没启动。",
       "startFailed": "Soloist 没能启动。确认程序和密钥都对，然后点「重新连接」。"
     },
@@ -8988,16 +8990,18 @@ export default {
     "basic": "基本信息",
     "legal": "许可证与声明",
     "appName": "应用名称",
-    "appNameValue": "Joke",
+    "appNameValue": "幻湖",
     "version": "版本",
     "buildType": "构建类型",
     "buildTypeValue": "个人自建版 · 基于 Folia 二次开发",
+    "community": "交流群",
+    "communityDesc": "QQ 群号，点右侧可复制；群里可以提问和反馈问题。",
     "packageName": "包名",
     "license": "开源许可证",
     "licenseValue": "AGPL-3.0",
     "licenseNote": "本应用基于开源项目 Folia（AGPL-3.0）二次开发，代码同样以 AGPL-3.0 发布。分发本应用时须同时提供修改后的完整源码，并保留原作者的版权声明。",
     "sourceCode": "源代码",
-    "sourceCodeValue": "github.com/Jokehjh/Joke-Android",
+    "sourceCodeValue": "github.com/Jokehjh/Huanhu-Android",
     "licenseFull": "许可证全文",
     "licenseFullValue": "LICENSE（随安装包附带）",
     "update": "版本更新",
@@ -9015,6 +9019,25 @@ export default {
     "updateFailed": "检查失败，地址或网络有问题",
     "updateAvailable": "发现新版本 {{version}}",
     "updateNotConfigured": "还没有填更新地址",
-    "contentCopyrightHint": "歌曲、歌词、封面等内容的版权归各权利人所有；本应用不提供任何内容，只作为播放与展示工具。许可证全文见 "
+    "updateUnsupported": "这个版本没有更新通道",
+    "updateDownloading": "正在下载 {{percent}}%",
+    "updateVerifying": "下载完成，正在校验安装包…",
+    "updateReady": "已下载，可以安装了",
+    "updateInstalling": "正在打开系统安装器…",
+    "updatePermission": "请允许安装未知应用，授权后会自动继续",
+    "updateOpenSettings": "打开安装权限",
+    "updateRetry": "重试",
+    "updateError": {
+      "network": "连不上更新服务器",
+      "malformed": "服务器上没有可用的版本信息",
+      "download": "下载失败，检查网络后重试",
+      "install": "安装没有完成，可能没给「安装未知应用」权限"
+    },
+    "contentCopyrightHint": "歌曲、歌词、封面等内容的版权归各权利人所有；本应用不提供任何内容，只作为播放与展示工具。许可证全文见 ",
+  },
+  "welcome": {
+    "title": "欢迎使用幻湖",
+    "tagline": "歌词一句一句亮起，点开就能跟着唱。",
+    "start": "开始体验"
   }
 } as const;

@@ -27,8 +27,22 @@ export const readSystemThemeIsDaylight = (): boolean | null => {
     return window.matchMedia('(prefers-color-scheme: light)').matches;
 };
 
+// 安卓上的 Native 皮肤默认走浅色（DESIGN.md：暖白画布 + 冷雾 + 淡琥珀光是这套样子的本体）。
+// 只在用户从没选过主题时这么默认；选过就尊重保存的值。
+const readNativeDefaultDaylight = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    try {
+        const platform = (window as unknown as { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.();
+        if (platform !== 'android') return false;
+        return localStorage.getItem(FOLLOW_SYSTEM_THEME_STORAGE_KEY) === null
+            && localStorage.getItem('default_theme_daylight') === null;
+    } catch {
+        return false;
+    }
+};
+
 const initialFollowSystemTheme = getStoredBoolean(FOLLOW_SYSTEM_THEME_STORAGE_KEY, false);
-const initialStoredDaylight = getStoredBoolean('default_theme_daylight', false);
+const initialStoredDaylight = getStoredBoolean('default_theme_daylight', readNativeDefaultDaylight());
 const initialDaylight = initialFollowSystemTheme
     ? (readSystemThemeIsDaylight() ?? initialStoredDaylight)
     : initialStoredDaylight;

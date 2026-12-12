@@ -44,9 +44,9 @@ export default {
     "notice_override-unconfirmed": "The mods folder holds v{{version}} of \"{{mod}}\" (officially signed, newer than the built-in one); once confirmed it replaces the built-in copy.",
     "notice_override-not-verified": "v{{version}} of \"{{mod}}\" in the mods folder did not pass the official signature check; the built-in copy stays.",
     "notice_override-not-newer": "v{{version}} of \"{{mod}}\" in the mods folder is not newer than the built-in copy; the built-in copy stays.",
-    "notice_override-host-range": "v{{version}} of \"{{mod}}\" in the mods folder needs another Joke version; the built-in copy stays.",
+    "notice_override-host-range": "v{{version}} of \"{{mod}}\" in the mods folder needs another Huanhu version; the built-in copy stays.",
     "notice_override-superseded": "v{{version}} of \"{{mod}}\" was not loaded: \"{{other}}\" already replaces the built-in copy.",
-    "notice_bundled-source-missing": "The installation says it carries {{source}}, but its built-in copy is missing; the installation may be damaged, please reinstall Joke. \"{{mod}}\" was not loaded because of it.",
+    "notice_bundled-source-missing": "The installation says it carries {{source}}, but its built-in copy is missing; the installation may be damaged, please reinstall Huanhu. \"{{mod}}\" was not loaded because of it.",
     "notice_shadowed": "The built-in \"{{mod}}\" is replaced by \"{{other}}\" now.",
     "notice_override-running": "\"{{mod}}\" runs v{{version}} from the mods folder in place of the built-in copy.",
     "installLabel": "Install a source mod",
@@ -253,8 +253,8 @@ export default {
     "importNothing": "Nothing new to add: everything in it is already here",
     "importFailed": "Import failed; nothing was changed",
     "fileErrorNotJson": "This is not a JSON file",
-    "fileErrorUnknownFormat": "Unknown file: it is neither a Joke moments file nor a Music Notes export",
-    "fileErrorNewerVersion": "This file was written by a newer Joke. Update Joke first",
+    "fileErrorUnknownFormat": "Unknown file: it is neither a Huanhu moments file nor a Music Notes export",
+    "fileErrorNewerVersion": "This file was written by a newer Huanhu. Update Huanhu first",
     "fileErrorDamaged": "The file is damaged and cannot be read",
     "fileErrorTooLarge": "The file is too large",
     "fileErrorUnreadable": "The file could not be read",
@@ -264,7 +264,7 @@ export default {
     "modHintDismiss": "Don’t show again",
     "exportTooLarge": "There are too many moments for one file to be read back, so nothing was exported",
     "importModUnreadable": "The Music Notes mod’s data could not be read",
-    "fileErrorModNewerVersion": "This file comes from a newer version of the Music Notes mod, which this Joke cannot read yet",
+    "fileErrorModNewerVersion": "This file comes from a newer version of the Music Notes mod, which this Huanhu cannot read yet",
     "saveFailed": "The comment wasn't saved (local storage is unavailable or full)"
   },
   "scratchpad": {
@@ -763,8 +763,8 @@ export default {
     "closeToQuit": "Closing the window will quit the app",
     "wallpaperModeOn": "Wallpaper mode enabled",
     "wallpaperModeOff": "Wallpaper mode disabled",
-    "macWallpaperInputMonitoringNeeded": "Wallpaper mode needs Input Monitoring: allow Joke in System Settings → Privacy & Security → Input Monitoring, then toggle wallpaper mode again",
-    "macWallpaperAccessibilitySuggested": "With Stage Manager on, a click on the wallpaper also counts as a desktop click and moves your windows aside. Allow Joke in System Settings → Privacy & Security → Accessibility, then restart Joke, to stop that; desktop icons stay clickable",
+    "macWallpaperInputMonitoringNeeded": "Wallpaper mode needs Input Monitoring: allow Huanhu in System Settings → Privacy & Security → Input Monitoring, then toggle wallpaper mode again",
+    "macWallpaperAccessibilitySuggested": "With Stage Manager on, a click on the wallpaper also counts as a desktop click and moves your windows aside. Allow Huanhu in System Settings → Privacy & Security → Accessibility, then restart Huanhu, to stop that; desktop icons stay clickable",
     "macWallpaperAutohideDockOn": "Auto-hide Dock enabled",
     "macWallpaperAutohideDockOff": "Auto-hide Dock disabled",
     "voiceInputPauseOn": "Pause on voice input enabled",
@@ -780,7 +780,7 @@ export default {
     "autoPlayOnLaunchOn": "Playback will resume by itself on launch",
     "autoPlayOnLaunchOff": "Launch will restore the last session paused",
     "openHomeOnLaunch": "Launch to home page by default",
-    "gpuPreferenceChanged": "Render GPU changed; restart Joke to apply it",
+    "gpuPreferenceChanged": "Render GPU changed; restart Huanhu to apply it",
     "backgroundThrottlingOn": "Background throttling on",
     "backgroundThrottlingOff": "Background throttling off",
     "uiZoomChanged": "Interface zoom: {{percent}}%",
@@ -831,7 +831,7 @@ export default {
     "mainWindowTitlebarAlwaysShown": "Main window control buttons will remain visible",
     "mainWindowTitlebarAutoHidden": "Main window control buttons will reveal on hover",
     "playerHeaderBlurOn": "Player header now has a blurred background",
-    "restartToApplyWindowChrome": "Window button style applies after restarting Joke",
+    "restartToApplyWindowChrome": "Window button style applies after restarting Huanhu",
     "playerHeaderBlurOff": "Player header blurred background turned off",
     "cursorAutoHideOn": "The cursor will hide together with the player controls",
     "cursorAutoHideOff": "The cursor will stay visible when the player controls hide",
@@ -919,9 +919,9 @@ export default {
     "providerLibraryUnavailable": "{{provider}} does not provide a playlist library.",
     "songUnavailable": "Song has been taken down",
     "externalPlayerMovedOn": "The player moved to another track; playback is paused",
-    "externalVideoExportUnavailable": "This song plays in the platform's own player and its sound does not pass through Joke, so no video can be exported.",
+    "externalVideoExportUnavailable": "This song plays in the platform's own player and its sound does not pass through Huanhu, so no video can be exported.",
     "externalBypassTitle": "This song plays in the platform's own player",
-    "externalBypassBody": "Its sound does not pass through Joke, so the equalizer and effects here do not change what you hear. The settings are kept and apply to other songs as usual.",
+    "externalBypassBody": "Its sound does not pass through Huanhu, so the equalizer and effects here do not change what you hear. The settings are kept and apply to other songs as usual.",
     "externalReplayGainBypassed": "Plays in the platform's own player; no ReplayGain is applied",
     "songUnavailableAlternativeTitle": "Alternate version available",
     "songUnavailableAlternativeDescription": "\"{{song}}\" is unavailable. {{typeDesc}}. Play an alternate version instead?",
@@ -1328,11 +1328,11 @@ export default {
         "description": "Turn FOLIA smart transitions on or off"
       },
       "transition-mode-crossfade": {
-        "title": "Transition mode: Joke Crossfade",
+        "title": "Transition mode: Huanhu Crossfade",
         "description": "Use the simple one-out one-in crossfade"
       },
       "transition-mode-automix": {
-        "title": "Transition mode: Joke Automix",
+        "title": "Transition mode: Huanhu Automix",
         "description": "Analyse both tracks and mix them automatically"
       },
       "transition-performance-toggle": {
@@ -1389,7 +1389,7 @@ export default {
       },
       "export-current-lyrics-fia": {
         "title": "Export current lyrics as .fia",
-        "description": "Save this song’s lyrics in Joke’s lossless format, saved word segmentation included"
+        "description": "Save this song’s lyrics in Huanhu’s lossless format, saved word segmentation included"
       },
       "export-current-lyrics-lrc": {
         "title": "Export current lyrics as LRC",
@@ -1449,7 +1449,7 @@ export default {
       },
       "desktop-toggle-background-throttling": {
         "title": "Background throttling",
-        "description": "Toggle throttling rendering and holding the lyric animation while Joke is minimised or hidden"
+        "description": "Toggle throttling rendering and holding the lyric animation while Huanhu is minimised or hidden"
       },
       "desktop-toggle-community-mods": {
         "title": "Community mods",
@@ -1644,8 +1644,8 @@ export default {
         "description": "Toggle browser fullscreen"
       },
       "home-folia": {
-        "title": "Open Joke playlists",
-        "description": "Open the Joke home tab"
+        "title": "Open Huanhu playlists",
+        "description": "Open the Huanhu home tab"
       },
       "home-playlist": {
         "title": "Open playlists",
@@ -1709,19 +1709,19 @@ export default {
       },
       "grid-reorder-playlist": {
         "title": "Reorder playlist songs",
-        "description": "Edit the order of songs in this Joke playlist"
+        "description": "Edit the order of songs in this Huanhu playlist"
       },
       "grid-export-playlist": {
         "title": "Export this playlist",
-        "description": "Save this Joke playlist as a JSON or M3U8 file"
+        "description": "Save this Huanhu playlist as a JSON or M3U8 file"
       },
       "grid-save-to-folia": {
-        "title": "Save as a Joke playlist",
-        "description": "Save this platform playlist or album as a Joke playlist, optionally played through another source"
+        "title": "Save as a Huanhu playlist",
+        "description": "Save this platform playlist or album as a Huanhu playlist, optionally played through another source"
       },
       "grid-refresh-from-origin": {
         "title": "Update from the original playlist",
-        "description": "Read the original playlist again and add its new songs to this Joke playlist"
+        "description": "Read the original playlist again and add its new songs to this Huanhu playlist"
       },
       "grid-edit-entity": {
         "title": "Edit this album or artist",
@@ -1761,7 +1761,7 @@ export default {
       },
       "directory-create-playlist": {
         "title": "New playlist from selection",
-        "description": "Create a Joke playlist with the songs of the selected cards"
+        "description": "Create a Huanhu playlist with the songs of the selected cards"
       },
       "directory-remove-selection": {
         "title": "Remove selected from library",
@@ -1977,7 +1977,7 @@ export default {
       },
       "hifi-software-volume-toggle": {
         "title": "HiFi software volume",
-        "description": "Turn on or off letting Joke's volume slider set mpv's volume; not bit-perfect while on"
+        "description": "Turn on or off letting Huanhu's volume slider set mpv's volume; not bit-perfect while on"
       },
       "hifi-redetect-mpv": {
         "title": "Detect mpv again",
@@ -1985,7 +1985,7 @@ export default {
       },
       "hifi-download-mpv": {
         "title": "Download or update mpv",
-        "description": "Download the recommended mpv for HiFi, or update the one Joke downloaded; the progress shows in the playback engine settings"
+        "description": "Download the recommended mpv for HiFi, or update the one Huanhu downloaded; the progress shows in the playback engine settings"
       },
       "hifi-signal-path": {
         "title": "HiFi signal path",
@@ -2724,10 +2724,10 @@ export default {
     "scopeOnlineDesc": "Lyrics cached for online songs you have played",
     "scopeLocal": "Local library",
     "scopeLocalDesc": "Lyrics matched online for local songs, named after each audio file in its original folder, ready to drop beside it",
-    "formatFia": ".fia (Joke, lossless)",
-    "formatFiaDesc": "Keeps word timing, translations, background vocals and your saved segmentation; imports straight back into Joke",
+    "formatFia": ".fia (Huanhu, lossless)",
+    "formatFiaDesc": "Keeps word timing, translations, background vocals and your saved segmentation; imports straight back into Huanhu",
     "formatLrc": "Enhanced LRC",
-    "formatLrcDesc": "Readable by other players; Joke-only data such as background vocals and segmentation is dropped",
+    "formatLrcDesc": "Readable by other players; Huanhu-only data such as background vocals and segmentation is dropped",
     "includeTranslationDesc": "Written as the next line with the same timestamp as the original",
     "includeRomanizationDesc": "Written after the translation",
     "resolveOnline": "Look up missing titles online",
@@ -2757,7 +2757,7 @@ export default {
     "descriptionExportOnly": "Save the lyrics on screen for this song as a file.",
     "importHeading": "Import",
     "importChoose": "Choose a lyric file",
-    "importFormats": "lrc, vtt, ttml, qrc, yrc, krc, txt, or a .fia exported from Joke",
+    "importFormats": "lrc, vtt, ttml, qrc, yrc, krc, txt, or a .fia exported from Huanhu",
     "exportHeading": "Export this song",
     "batchTitle": "Export every lyric on this device",
     "batchDesc": "Opens the batch export in the command palette"
@@ -2816,7 +2816,7 @@ export default {
         "builtin": "Built in",
         "source": "Sources",
         "beta": "Beta",
-        "awesome": "Awesome-Joke",
+        "awesome": "Awesome-Huanhu",
         "expired": "Expired version range"
       },
       "sort": {
@@ -2827,7 +2827,7 @@ export default {
         "updates": "Updates",
         "expired": "Expired version range",
         "installed": "Installed",
-        "awesome": "Awesome-Joke · Elsewhere"
+        "awesome": "Awesome-Huanhu · Elsewhere"
       },
       "categoryOther": "Other",
       "noResults": "No mods match",
@@ -2850,7 +2850,7 @@ export default {
       "tryLoad": "Try loading anyway",
       "tryLoadAll": "Try loading all",
       "revokeForced": "Stop forced loading",
-      "needsJoke": "Needs a newer Joke",
+      "needsJoke": "Needs a newer Huanhu",
       "enableCommunity": "Turn on community mods to install",
       "communityShort": "Community",
       "openRepository": "Open repository",
@@ -2871,16 +2871,16 @@ export default {
       "reportToAuthor": "Report to the author",
       "marketPage": "Market page",
       "homepage": "Homepage",
-      "feedbackHint": "Report problems with a mod to its author, not to Joke's repository.",
+      "feedbackHint": "Report problems with a mod to its author, not to Huanhu's repository.",
       "noFeedback": "This mod lists nowhere to report problems.",
       "markExternal": "External",
       "markForced": "Forced",
       "markExpired": "Range expired",
       "betaNote": "Beta mods have only passed a security review; they may be incomplete or not work at all.",
-      "expiredNote": "This mod says it supports Joke {{range}} only. This version is outside that range, so it was not loaded. You can try loading it anyway; report any problems to its author.",
-      "expiredInstallNote": "This mod says it supports Joke {{range}} only, which has run out. You can still install it and then try loading it.",
-      "needsJokeNote": "This mod needs Joke {{range}}. Update Joke first.",
-      "rangeOverriddenDetail": "It says it supports Joke {{range}} only; you let it load anyway. You can stop that under More actions.",
+      "expiredNote": "This mod says it supports Huanhu {{range}} only. This version is outside that range, so it was not loaded. You can try loading it anyway; report any problems to its author.",
+      "expiredInstallNote": "This mod says it supports Huanhu {{range}} only, which has run out. You can still install it and then try loading it.",
+      "needsJokeNote": "This mod needs Huanhu {{range}}. Update Huanhu first.",
+      "rangeOverriddenDetail": "It says it supports Huanhu {{range}} only; you let it load anyway. You can stop that under More actions.",
       "tabReadme": "Details",
       "tabSettings": "Settings",
       "tabPermissions": "Permissions",
@@ -2893,10 +2893,10 @@ export default {
       "hasMain": "Has a background (Node.js) part, which runs with the app's full permissions.",
       "embedHeading": "Sites it may embed",
       "experimentalHeading": "Experimental interfaces it opts into",
-      "experimentalHint": "Experimental interfaces may change, so such mods break more easily when Joke updates.",
+      "experimentalHint": "Experimental interfaces may change, so such mods break more easily when Huanhu updates.",
       "compatHeading": "Compatibility",
-      "foliaRange": "Joke versions it supports: {{range}}",
-      "foliaAny": "Names no Joke version.",
+      "foliaRange": "Huanhu versions it supports: {{range}}",
+      "foliaAny": "Names no Huanhu version.",
       "foliumVersion": "Uses the Folium {{version}} interface",
       "installedVersion": "Installed",
       "marketVersion": "In the market",
@@ -2938,13 +2938,13 @@ export default {
     },
     "trustRevoked": "This mod's files changed since you last confirmed it, so it was disabled automatically. Check the source, then enable it again.",
     "devSourceHint": "Development source mod: once confirmed, editing its files keeps the approval (development builds only).",
-    "platformReadHint": "Can read data on {{platforms}} with the account you signed in to Joke with, such as your listening records (experimental platform.raw).",
+    "platformReadHint": "Can read data on {{platforms}} with the account you signed in to Huanhu with, such as your listening records (experimental platform.raw).",
     "platformWriteHint": "Can also change what your {{platforms}} account holds, such as likes, playlists and follows.",
     "queueReplaced": "“{{name}}” replaced the play queue",
     "queueReplaceUndo": "Undo",
     "queueReplaceUndone": "The play queue from before the replacement is back",
     "queueReplaceUndoGone": "The queue has changed since it was replaced, so there is nothing to undo",
-    "queueReplaceHint": "Can replace the whole play queue at once and end Personal FM; Joke then says which mod did it, and you can undo it until the queue changes again.",
+    "queueReplaceHint": "Can replace the whole play queue at once and end Personal FM; Huanhu then says which mod did it, and you can undo it until the queue changes again.",
     "equalizerControlHint": "Changes your sound settings: can switch your sound preset, or put its own equalizer curve in place.",
     "renderQualityHint": "Changes the lyric canvas render quality: can change the lyric canvas resolution and anti-aliasing in Performance & motion.",
     "visualizerModeHint": "Switches your lyric animation style, as you do in the player panel.",
@@ -3020,8 +3020,8 @@ export default {
     "faultNoticeOpen": "View",
     "faultNoticeMute": "Don't show failures or slow starts",
     "faultNoticeSwitch": "Tell me when this mod fails or is slow to start",
-    "skippedThisRun": "Not started this time. It starts as usual the next time Joke opens.",
-    "startSkippedBanner": "No mod is running this time. They start as usual the next time Joke opens.",
+    "skippedThisRun": "Not started this time. It starts as usual the next time Huanhu opens.",
+    "startSkippedBanner": "No mod is running this time. They start as usual the next time Huanhu opens.",
     "cost": {
       "title": "Time it takes",
       "start": "Started in {{seconds}} s",
@@ -3037,7 +3037,7 @@ export default {
       "noFailures": "No failures",
       "main": "Background part: {{total}} ms in total, longest call {{longest}} ms",
       "slow": "Slow",
-      "slowHint": "This mod starts slowly or takes a lot of time while running. Joke does not switch it off for that."
+      "slowHint": "This mod starts slowly or takes a lot of time while running. Huanhu does not switch it off for that."
     },
     "commandUnavailable": "This mod command is no longer available.",
     "cancelExport": "Cancel",
@@ -3074,8 +3074,8 @@ export default {
       "install-too-many-files": "The mod package has too many files (2000 max)",
       "install-main-missing": "The package is missing the main file declared in mod.json",
       "install-client-missing": "The package is missing the client file declared in mod.json",
-      "host-version-mismatch": "This mod uses internal APIs and does not support this Joke version",
-      "host-range-expired": "This mod says it supports Joke {{range}} only, and this version is outside that range. You can try loading it from its detail",
+      "host-version-mismatch": "This mod uses internal APIs and does not support this Huanhu version",
+      "host-range-expired": "This mod says it supports Huanhu {{range}} only, and this version is outside that range. You can try loading it from its detail",
       "no-expired-range": "No mod with an expired version range to let through",
       "range-override-failed": "Could not let it through: {{value}}",
       "uninstall-not-user-mod": "Only mods in the user mods folder can be uninstalled here",
@@ -3376,7 +3376,7 @@ export default {
     "mutationUnsupported": "{{provider}} does not support this for this song",
     "withReason": "{{action}}: {{reason}}",
     "noteCheckNetwork": "Check your network",
-    "noteRestartApp": "Restart Joke",
+    "noteRestartApp": "Restart Huanhu",
     "noteRetryLater": "Try again later",
     "noteSignIn": "Sign in again",
     "noteUnknown": "Unknown error",
@@ -3398,8 +3398,8 @@ export default {
     "foliaTagsEmpty": "No tags yet. Tag songs on the scratchpad’s Moments page and they show up here.",
     "foliaTagDescription": "Tag",
     "foliaReorderPlaylists": "Reorder playlists",
-    "foliaPlaylist": "Joke playlist",
-    "welcome": "Welcome to Joke",
+    "foliaPlaylist": "Huanhu playlist",
+    "welcome": "Welcome to Huanhu",
     "lattice": "Queue collage",
     "latticeLabel": "Queue collage",
     "latticeExplore": "Explore collage",
@@ -3453,13 +3453,13 @@ export default {
     "restartingBackend": "Restarting…",
     "retryQr": "Refresh QR code",
     "qrTipsTitle": "Try these first",
-    "qrTipRestart": "Restart Joke, then scan again.",
-    "qrTipSwitchNetwork": "Switch to another network (for example a phone hotspot), then restart Joke.",
+    "qrTipRestart": "Restart Huanhu, then scan again.",
+    "qrTipSwitchNetwork": "Switch to another network (for example a phone hotspot), then restart Huanhu.",
     "qrDeviceLimit": "This QQ Music account has reached its limit of signed-in devices. Remove an old device first.",
     "qrDeviceLimitTipsTitle": "Remove a signed-in device first",
     "qrDeviceLimitTipRemove": "Open the official QQ Music app, go to Settings → Device Management (at the bottom of Settings), and remove devices you no longer use.",
     "qrDeviceLimitTipQuota": "QQ Music limits how many devices can stay signed in: 1 for free accounts, 3 for Green Diamond, 5 for Super VIP.",
-    "qrDeviceLimitTipRescan": "Then come back to Joke and scan again.",
+    "qrDeviceLimitTipRescan": "Then come back to Huanhu and scan again.",
     "qrDiagnosticsToggle": "Still not working? Send us the diagnostics",
     "qrDiagnosticsToggleElsewhere": "Still not working? See diagnostics",
     "qrDiagnosticsPrompt": "Copy the diagnostics and send them to us so we can find the cause.",
@@ -3467,20 +3467,20 @@ export default {
     "qrDiagnosticsDisclosure": "The diagnostics include app and system versions, network adapters and IP addresses, proxy settings, the login request log with raw error text, and the network check results. They contain no passwords, cookies or tokens.",
     "qrDiagnosticsCopy": "Copy diagnostics",
     "qrDiagnosticsReport": "Report on GitHub",
-    "qrDiagnosticsPasteHint": "Paste the diagnostics Joke copied here, and briefly describe what happened (network, whether a proxy was on, etc.).",
-    "qrReportWebDeployment": "This is a problem with this web deployment: the site has no music platform API configured, or cannot reach it. Please give the diagnostics to whoever deployed this site; if that is you, check VITE_*_API_BASE against the deployment docs and rebuild. If you just want to use Joke, download the official desktop app.",
-    "qrReportUnofficialBuild": "You are not using an official Joke build or one of the documented self-hosting setups (it may be repackaged or modified by someone else). Please report problems to whoever provided it. Official builds are on GitHub Releases.",
+    "qrDiagnosticsPasteHint": "Paste the diagnostics Huanhu copied here, and briefly describe what happened (network, whether a proxy was on, etc.).",
+    "qrReportWebDeployment": "This is a problem with this web deployment: the site has no music platform API configured, or cannot reach it. Please give the diagnostics to whoever deployed this site; if that is you, check VITE_*_API_BASE against the deployment docs and rebuild. If you just want to use Huanhu, download the official desktop app.",
+    "qrReportUnofficialBuild": "You are not using an official Huanhu build or one of the documented self-hosting setups (it may be repackaged or modified by someone else). Please report problems to whoever provided it. Official builds are on GitHub Releases.",
     "qrSelfCheckTitle": "Automatic check",
     "qrSelfCheckRunning": "Checking the network and the local service…",
     "qrSelfCheckFailed": "The automatic check could not finish: {{message}}",
-    "qrSelfCheckBackendDown": "The local {{provider}} service is not running properly ({{detail}}). Restart Joke and try again.",
+    "qrSelfCheckBackendDown": "The local {{provider}} service is not running properly ({{detail}}). Restart Huanhu and try again.",
     "qrSelfCheckRemoteUnreachable": "Cannot reach the API server ({{detail}}). Check the deployment address and your network.",
-    "qrSelfCheckCredentialStore": "The system keyring is unavailable ({{detail}}), so the QQ Music session cannot be stored encrypted. Install and unlock GNOME Keyring or KWallet, then restart Joke.",
-    "qrSelfCheckDnsFailed": "Cannot resolve the {{provider}} server names ({{detail}}). Check your network or DNS settings, or switch networks and restart Joke.",
-    "qrSelfCheckTlsReset": "The connection to the {{provider}} servers was cut during the encryption handshake ({{detail}}). This is usually caused by a proxy, accelerator, firewall or the network itself: switch networks or turn off the proxy, then restart Joke and try again.",
-    "qrSelfCheckUnreachable": "Cannot reach the {{provider}} servers ({{detail}}). Check your network connection, or switch networks and restart Joke.",
+    "qrSelfCheckCredentialStore": "The system keyring is unavailable ({{detail}}), so the QQ Music session cannot be stored encrypted. Install and unlock GNOME Keyring or KWallet, then restart Huanhu.",
+    "qrSelfCheckDnsFailed": "Cannot resolve the {{provider}} server names ({{detail}}). Check your network or DNS settings, or switch networks and restart Huanhu.",
+    "qrSelfCheckTlsReset": "The connection to the {{provider}} servers was cut during the encryption handshake ({{detail}}). This is usually caused by a proxy, accelerator, firewall or the network itself: switch networks or turn off the proxy, then restart Huanhu and try again.",
+    "qrSelfCheckUnreachable": "Cannot reach the {{provider}} servers ({{detail}}). Check your network connection, or switch networks and restart Huanhu.",
     "qrSelfCheckIpv6Failed": "Connecting to the {{provider}} servers over IPv6 fails while IPv4 works ({{detail}}). Turn off IPv6 or Teredo in your system settings and try again.",
-    "qrSelfCheckHttpsFailed": "The {{provider}} servers can be reached, but the request failed ({{detail}}). Switch networks, restart Joke and try again.",
+    "qrSelfCheckHttpsFailed": "The {{provider}} servers can be reached, but the request failed ({{detail}}). Switch networks, restart Huanhu and try again.",
     "qrSelfCheckClockSkew": "Your system clock is about {{detail}} minutes off the server time. Correct the system time and try again.",
     "qrSelfCheckNetworkOk": "The network check found no problems.",
     "qrSelfCheckProxyFakeIp": "A TUN-mode proxy (fake-ip) is handling the connections. If it still fails, let the {{provider}} domains connect directly and try again.",
@@ -3539,7 +3539,7 @@ export default {
     "gridFolderRemoveSelectedTitle": "Remove selected tracks?",
     "gridFolderRemoveSelectedDescription": "Remove {{count}} tracks. Roots are removed; fully selected subfolders are ignored during scans. Disk files stay unchanged.",
     "gridFolderRemoveRootTitle": "Remove imported root?",
-    "gridFolderRemoveRootDescription": "Remove {{path}} and all its tracks from Joke? Files on disk will not be deleted.",
+    "gridFolderRemoveRootDescription": "Remove {{path}} and all its tracks from Huanhu? Files on disk will not be deleted.",
     "login": "Login",
     "welcomeBack": "Welcome Back",
     "guestTitle": "Try searching a few songs first",
@@ -3613,13 +3613,13 @@ export default {
     "dislikeRecommendationFailed": "This recommendation could not be replaced. Please try again later.",
     "removeTrackFailed": "Could not remove the song",
     "stage": "Stage",
-    "foliaTab": "Joke",
+    "foliaTab": "Huanhu",
     "onlineGroup": "Online",
     "onlineTabsLabel": "Pages of {{source}}",
     "noSourcesTitle": "No online source is enabled",
     "noSourcesBody": "Enable one under Settings → Sources and its playlists, picks and albums show up here.",
     "noSourcesAction": "Open source settings",
-    "foliaTitle": "Joke playlists",
+    "foliaTitle": "Huanhu playlists",
     "loginTitle": "Scan with Netease App",
     "loginNote": "Open Netease Music App > Discover > Scan QR",
     "loginTitleKugou": "Scan with KuGou Music or KuGou Lite",
@@ -3647,7 +3647,7 @@ export default {
     "loginCaseSpotifyDenied": "Choose Agree on the Spotify page",
     "loginCaseSpotifyPort": "Port 5588 is already in use",
     "loginCaseYtmUnfinished": "Sign in before closing the browser",
-    "loginCaseQqRestart": "Restart Joke, then try again",
+    "loginCaseQqRestart": "Restart Huanhu, then try again",
     "loginCaseQqWrongScanApp": "To scan with the QQ Music app, choose “QQ Music app scan” instead, or scan this code with mobile QQ",
     "loginCaseQqWrongScanAppMobileOnly": "QQ scan here works with mobile QQ only: scan this code with mobile QQ",
     "loginCaseQqDeviceLimit": "Open the QQ Music app, go to Settings, scroll to the bottom, tap Device Management and remove devices you no longer use, then scan again",
@@ -3723,7 +3723,7 @@ export default {
     "majorUpdateLabel": "{{codename}} Update · Major update",
     "servicePackLabel": "{{codename}} Update SP{{servicePack}} · Major update",
     "ponder": "Ponder Help",
-    "ponderDescription": "Learn Joke's basic controls and operating model",
+    "ponderDescription": "Learn Huanhu's basic controls and operating model",
     "version": "Version",
     "officialWebsite": "Official website",
     "copyDiagnostics": "Copy diagnostics",
@@ -3961,6 +3961,8 @@ export default {
     "settingsGroupApp": "App",
     "settingsGroupAdvanced": "Advanced",
     "settingsPageAppearance": "Appearance",
+    "settingsPageLookAndHome": "Looks & home",
+    "settingsPageSoundAndLyrics": "Sound & lyrics",
     "settingsPagePlayer": "Player page",
     "settingsPageHome": "Home & playlists",
     "settingsPagePlayback": "Playback",
@@ -4030,7 +4032,7 @@ export default {
     "customShortcutTaken": "That key is already taken by another shortcut",
     "customShortcutLettersOnly": "Letters A–Z only",
     "globalShortcuts": "Global shortcuts",
-    "globalShortcutsDesc": "Keys that work while Joke is in the background: playback controls, and commands that mods provide.",
+    "globalShortcutsDesc": "Keys that work while Huanhu is in the background: playback controls, and commands that mods provide.",
     "globalShortcutsNote": "Press the combination yourself: modifiers (Ctrl, Alt, Shift, Win/Cmd) plus a letter, a digit, a function key, Space, an arrow key, or a key like Backspace or Delete. Common combinations such as copy, paste, window switching or text selection, and those that type a character, are refused, so you will usually hold two or more modifiers, three with Win/Cmd. The default Ctrl+Alt+Shift (Control+Option+Shift on macOS) with a letter or digit is the least likely to clash with other programs. A combination another program already uses is marked on its row.",
     "globalShortcutsPortalDesc": "On Wayland, your desktop assigns the keys.",
     "globalShortcutsPortalNote": "After registering, bind a key to each entry as your desktop's documentation describes. The key each entry suggests:",
@@ -4050,19 +4052,19 @@ export default {
     "globalShortcutReserved": "The system, the desktop or common programs already use this combination; pick another",
     "globalShortcutDuplicate": "Another global shortcut already uses that combination",
     "globalShortcutTakenBySystem": "Another program already uses this combination",
-    "globalShortcutCustomCombination": "Other programs' in-app shortcuts can't be checked from here. Once registered, this combination goes to Joke in every program",
+    "globalShortcutCustomCombination": "Other programs' in-app shortcuts can't be checked from here. Once registered, this combination goes to Huanhu in every program",
     "globalShortcutAltGrCombination": "On layouts with AltGr (German, Polish and others), Ctrl+Alt with this key types a character such as @ or €, which can no longer be typed once this is registered. Other programs' in-app shortcuts can't be checked from here either",
     "globalShortcutModCommand": "{{command}} · {{mod}}",
     "globalShortcutModInactive": "The mod is not enabled. The key comes back once it is",
     "globalShortcutModCommandMissing": "The mod does not offer this command right now",
     "replayGainMode": "ReplayGain mode( Loudness Balancing )",
     "replayGainModeDesc": "Normalize playback loudness using track or album ReplayGain metadata when available. Smart balance measures every song and turns the loud ones down.",
-    "transitionSettings": "Joke transitions",
+    "transitionSettings": "Huanhu transitions",
     "transitionEnable": "Blend",
     "transitionMode": "Transition mode",
-    "transitionCrossfade": "Joke Crossfade",
+    "transitionCrossfade": "Huanhu Crossfade",
     "transitionCrossfadeDesc": "One fade out into one fade in.",
-    "transitionAutomix": "Joke Automix",
+    "transitionAutomix": "Huanhu Automix",
     "transitionAutomixDesc": "Analyses both tracks and mixes them automatically.",
     "transitionFellBack": "Using crossfade",
     "crossfadeMaxSeconds": "Maximum transition length",
@@ -4071,9 +4073,9 @@ export default {
     "transitionEngineFull": "Full",
     "transitionEngineLite": "Compatible",
     "transitionEngineLiteDesc": "In the browser the mix is about half as good as in the desktop app.",
-    "transitionEngineNeedsModels": "The analysis models are missing from this install. Reinstall Joke to run the full engine.",
+    "transitionEngineNeedsModels": "The analysis models are missing from this install. Reinstall Huanhu to run the full engine.",
     "legacyModelsTitle": "Clean up the old automix models",
-    "legacyModelsDesc": "Automix's analysis models now ship with Joke, so the models and runtime earlier versions downloaded are no longer used. The models folder you chose still holds {{files}} of them, {{size}} in all: {{dir}}. Deleting removes only those old files, nothing else in the folder.",
+    "legacyModelsDesc": "Automix's analysis models now ship with Huanhu, so the models and runtime earlier versions downloaded are no longer used. The models folder you chose still holds {{files}} of them, {{size}} in all: {{dir}}. Deleting removes only those old files, nothing else in the folder.",
     "legacyModelsDelete": "Delete",
     "legacyModelsOpen": "Open folder",
     "legacyModelsKeep": "Keep them, don't ask again",
@@ -4081,7 +4083,7 @@ export default {
     "transitionPerformance": "Performance mode",
     "transitionPerformanceDesc": "A more aggressive transition.",
     "transitionPerformanceNeedsStems": "Not available in the browser build.",
-    "transitionPerformanceNeedsModel": "The stem separation model is missing from this install. Reinstall Joke to use it.",
+    "transitionPerformanceNeedsModel": "The stem separation model is missing from this install. Reinstall Huanhu to use it.",
     "transitionAnimation": "Transition animation",
     "transitionAnimationDesc": "Draws the mix while it runs. Not shown for transitions under 5 seconds.",
     "transitionAnimationRing": "Screen ring",
@@ -4182,7 +4184,7 @@ export default {
     "showHomeTabLocal": "Show Local",
     "homeOnlineTabsVisibility": "Pages of the Online Source",
     "homeOnlineTabsVisibilityDesc": "With all of them off, the home page has no online group.",
-    "showHomeTabJoke": "Show Joke",
+    "showHomeTabJoke": "Show Huanhu",
     "pinnedCommands": "Pinned commands",
     "pinnedCommandsDesc": "Shown below the command palette, up to three.",
     "pinnedCommandSlot": "Slot {{index}}",
@@ -4253,7 +4255,7 @@ export default {
     "enableAutoUpdateDesc": "Automatically download updates after a new version is found.",
     "manualUpdateOnlyDesc": "New versions are still found, but upgrading needs a full installer.",
     "updateChannel": "Update Channel",
-    "updateChannelJoke": "Joke · Stable",
+    "updateChannelJoke": "Huanhu · Stable",
     "updateChannelLimo": "Limo · Nightly",
     "updateChannelCielo": "Cielo · Canary",
     "updateChannelInternal": "Internal",
@@ -4295,8 +4297,8 @@ export default {
     "memoryAverage": "Average",
     "memoryByProcess": "By process",
     "memorySeriesUnavailable": "Not reported on this platform",
-    "reduceMotionSection": "Reduce motion",
-    "reduceMotionSectionDesc": "Joke plays full animation by default. Turn an item on to reduce motion there.",
+    "reduceMotionSection": "Motion",
+    "reduceMotionSectionDesc": "Huanhu plays full animation by default. Turn an item on to reduce motion there.",
     "reduceMotionFollowSystem": "Follow system setting",
     "reduceMotionFollowSystemDesc": "The system's animation setting decides all motion",
     "reduceMotionForcedBySystem": "Currently reduced by the system setting above.",
@@ -4371,7 +4373,7 @@ export default {
     "useNativeMacFullscreenButtonDesc": "The fullscreen button enters native macOS fullscreen instead of maximizing",
     "useNativeMacTrafficLights": "Use native macOS traffic lights",
     "useNativeMacTrafficLightsDesc": "Replace the drawn minimize, maximize and close buttons with the system traffic lights",
-    "useNativeMacTrafficLightsNotice": "Takes effect after restarting Joke",
+    "useNativeMacTrafficLightsNotice": "Takes effect after restarting Huanhu",
     "hidePlayerProgressBar": "Hide player bottom control bar",
     "progressBarChorusMarker": "Chorus Marker on Progress Bar",
     "progressBarChorusMarkerDesc": "Marks where the chorus starts with a thin tick on the progress bar. Shown only when the lyric source gives the chorus position; choruses guessed from repeated lines are not marked.",
@@ -4420,7 +4422,7 @@ export default {
     "alphaExportGroup": "Transparent video export",
     "alphaExportFfmpeg": "ffmpeg",
     "alphaExportFfmpegHint": "Transparent export uses a full ffmpeg installed on this computer",
-    "alphaExportFfmpegNote": "When a transparent format is picked under \"Export video\" in the Remote Control window, Joke renders the lyrics frame by frame in the background and has this ffmpeg encode them into a video with an alpha channel (without sound). The automatic search looks on PATH, in winget, Scoop, Chocolatey and Program Files (Windows), Homebrew (macOS) and /usr/bin (Linux), and only uses a full build that reads raw frames and has an encoder with alpha. You can also choose the ffmpeg executable yourself.",
+    "alphaExportFfmpegNote": "When a transparent format is picked under \"Export video\" in the Remote Control window, Huanhu renders the lyrics frame by frame in the background and has this ffmpeg encode them into a video with an alpha channel (without sound). The automatic search looks on PATH, in winget, Scoop, Chocolatey and Program Files (Windows), Homebrew (macOS) and /usr/bin (Linux), and only uses a full build that reads raw frames and has an encoder with alpha. You can also choose the ffmpeg executable yourself.",
     "alphaExportSearching": "Searching…",
     "alphaExportSourceAuto": "Found · {{version}}",
     "alphaExportSourceManual": "Chosen · {{version}}",
@@ -4448,7 +4450,7 @@ export default {
     "enablePlayerPageNativeBlurDesc": "Applies only in the desktop app in non-transparent mode; moving the window may lag.",
     "enablePlayerPageNativeBlurUnsupported": "Needs Windows 11 22H2 or later; not available on this system",
     "nativeBlurConfirmTitle": "System glass effect",
-    "nativeBlurConfirmDesc": "This changes the window to a translucent background using the system glass effect. Joke backgrounds will not be shown.",
+    "nativeBlurConfirmDesc": "This changes the window to a translucent background using the system glass effect. Huanhu backgrounds will not be shown.",
     "nativeBlurConfirmAction": "I understand",
     "nativeBlurBackgroundNotice": "Native glassmorphism blur is enabled; lyrics animation background settings are currently overridden.",
     "autoHidePlayerChrome": "Auto-hide player controls",
@@ -4512,7 +4514,7 @@ export default {
     "closeToTrayDesc": "The close button hides the window to the tray instead of quitting",
     "hideTaskbarIcon": "Hide taskbar icon",
     "hideTaskbarIconDesc": "Hide the app from the taskbar even while the main window is still open. The tray icon remains the primary way to get back to it.",
-    "hideTaskbarIconNotice": "The window can only be brought back from the Joke icon in the system tray",
+    "hideTaskbarIconNotice": "The window can only be brought back from the Huanhu icon in the system tray",
     "remoteControlWindowGroup": "Window",
     "remoteLyricsGroup": "Lyrics",
     "remoteLyricPairs": "Lyric Pairs",
@@ -4544,9 +4546,9 @@ export default {
     "openPlayerOnLaunchDesc": "Opens the playback view when the app starts. Follows \"View opened by Play\": with Lattice selected, launch opens the queue collage.",
     "wallpaperMode": "Wallpaper mode",
     "wallpaperModeDesc": "Sinks the window under the desktop as a lyrics wallpaper. No keyboard input",
-    "wallpaperModeMacPermissionHint": "Mac wallpaper mode needs Input Monitoring: enable Joke in System Settings → Privacy & Security → Input Monitoring, then restart the app.",
+    "wallpaperModeMacPermissionHint": "Mac wallpaper mode needs Input Monitoring: enable Huanhu in System Settings → Privacy & Security → Input Monitoring, then restart the app.",
     "wallpaperEnterConfirmTitle": "Enter wallpaper mode?",
-    "wallpaperEnterConfirmDesc": "The window will sink to the bottom of the desktop and stay there as a lyrics wallpaper. It can no longer be closed, minimized or moved, and the keyboard cannot reach the app.\n\nTo leave, open the Joke menu in the system tray (the menu bar on macOS) and click \"Wallpaper Mode\" again.",
+    "wallpaperEnterConfirmDesc": "The window will sink to the bottom of the desktop and stay there as a lyrics wallpaper. It can no longer be closed, minimized or moved, and the keyboard cannot reach the app.\n\nTo leave, open the Huanhu menu in the system tray (the menu bar on macOS) and click \"Wallpaper Mode\" again.",
     "wallpaperEnterConfirmAction": "Enter wallpaper mode",
     "wallpaperDisplay": "Wallpaper display",
     "wallpaperDisplayDesc": "The display wallpaper mode uses",
@@ -4600,7 +4602,7 @@ export default {
     "stageConnectionError": "Could not connect to ws://localhost:9863/api/ws/lyric. Please make sure the now-playing service is running.",
     "stageNotRunning": "Please start the now-playing service on this machine and ensure the player is playing.",
     "discordRichPresence": "Discord Rich Presence",
-    "discordRichPresenceDesc": "Show the current Joke track in Discord desktop.",
+    "discordRichPresenceDesc": "Show the current Huanhu track in Discord desktop.",
     "discordPresenceDisabled": "Disabled",
     "discordPresenceConnected": "Connected",
     "discordPresenceDisconnected": "Disconnected",
@@ -4612,7 +4614,7 @@ export default {
     "obsBrowserSourceGuideStep1": "In OBS, add a Browser source under Sources.",
     "obsBrowserSourceGuideStep2": "Paste the OBS URL above into the URL field.",
     "obsBrowserSourceGuideStep3": "Set the size to 1920x1080 (1080x1920 for portrait). A larger size such as 3840x2160 scales the layout up proportionally for sharper text.",
-    "obsBrowserSourceGuideStep4": "The browser source only renders the picture and plays no sound. To capture audio, use OBS desktop audio or application audio capture on Joke.",
+    "obsBrowserSourceGuideStep4": "The browser source only renders the picture and plays no sound. To capture audio, use OBS desktop audio or application audio capture on Huanhu.",
     "obsBrowserSourceGuideStep5": "Visual settings such as theme, fonts and animation are synced to OBS. The OBS background is transparent when the main window uses a transparent player background or the native blur player background.",
     "obsBrowserSourceGuideStep6": "A client count above 0 means OBS is connected. Regenerating the token invalidates the old URL, so update it in OBS.",
     "obsBrowserSourceAddress": "OBS URL",
@@ -5313,15 +5315,15 @@ export default {
     "glowBlurQuantizeDesc": "Changes how some lyric animations draw their glow.",
     "glowBlurQuantizeDocs": "Docs",
     "backgroundThrottling": "Background throttling",
-    "backgroundThrottlingHint": "Throttle rendering and hold the lyric animation while Joke is minimised or hidden",
-    "backgroundThrottlingDesc": "While the window is minimised or hidden in the tray, Chromium may throttle it and the lyric animation stops, picking up from the current position when you come back. A window that is only out of focus but still on screen keeps moving. Music keeps playing. Off by default because streamers who capture the Joke window in OBS need it drawn in the background. It does nothing in wallpaper mode, during a video export, or while an OBS browser source is connected.",
+    "backgroundThrottlingHint": "Throttle rendering and hold the lyric animation while Huanhu is minimised or hidden",
+    "backgroundThrottlingDesc": "While the window is minimised or hidden in the tray, Chromium may throttle it and the lyric animation stops, picking up from the current position when you come back. A window that is only out of focus but still on screen keeps moving. Music keeps playing. Off by default because streamers who capture the Huanhu window in OBS need it drawn in the background. It does nothing in wallpaper mode, during a video export, or while an OBS browser source is connected.",
     "gpuPreference": "Render GPU",
     "gpuPreferenceHint": "Choose which graphics card draws the app on a PC with two GPUs; applies after a restart",
-    "gpuPreferenceDesc": "Auto: Windows decides, which on a laptop is usually the integrated GPU driving the screen and uses less power. High performance: the discrete GPU, smoother animation but more power, also while music plays in the background. Power saving: the integrated GPU. A GPU chosen for Joke in Windows Graphics settings takes precedence.",
+    "gpuPreferenceDesc": "Auto: Windows decides, which on a laptop is usually the integrated GPU driving the screen and uses less power. High performance: the discrete GPU, smoother animation but more power, also while music plays in the background. Power saving: the integrated GPU. A GPU chosen for Huanhu in Windows Graphics settings takes precedence.",
     "gpuPreferenceAuto": "Auto",
     "gpuPreferenceHighPerformance": "High performance",
     "gpuPreferenceLowPower": "Power saving",
-    "gpuPreferenceRestartNotice": "Takes effect after Joke restarts",
+    "gpuPreferenceRestartNotice": "Takes effect after Huanhu restarts",
     "gpuPreferenceCommandLineNotice": "This launch passed a GPU switch on the command line, which takes precedence",
     "gpuPreferenceActive": "In use",
     "visualizerFrameRateValue": "Limit",
@@ -5668,8 +5670,8 @@ export default {
     "macManualUpdateNotice": "Note: macOS requires downloading the full installer manually to update.",
     "linuxManualUpdateNotice": "Linux does not support automatic updates. Download the complete deb, rpm, or tar.gz package to upgrade manually; only stable AUR installations should upgrade folia-major-bin through the package manager.",
     "manualUpdateNotice": "Note: Automatic update is not supported on this platform. Please download the package manually.",
-    "unofficialBuildNotice": "Unofficial build: this version was neither built by the Joke repository's CI nor deployed through a documented self-hosting setup (Docker, Vercel, Cloudflare), and may be modified or missing its backend services. Please contact whoever provided it first; official builds are on GitHub Releases.",
-    "selfHostedBuildNotice": "Self-hosted: built and hosted by whoever deployed it, including the music platform backends. Please contact the deployer first, and report on GitHub once it is clearly a Joke problem.",
+    "unofficialBuildNotice": "Unofficial build: this version was neither built by the Huanhu repository's CI nor deployed through a documented self-hosting setup (Docker, Vercel, Cloudflare), and may be modified or missing its backend services. Please contact whoever provided it first; official builds are on GitHub Releases.",
+    "selfHostedBuildNotice": "Self-hosted: built and hosted by whoever deployed it, including the music platform backends. Please contact the deployer first, and report on GitHub once it is clearly a Huanhu problem.",
     "nowPlayingStatusHint": "Connects to ws://localhost:9863/api/ws/lyric. Start the now-playing service first.",
     "globalLyricTimelineOffset": "Global Timing Offset",
     "settingsHeadingLyricTiming": "Timing & filtering",
@@ -5771,8 +5773,8 @@ export default {
     "v0_7_1": {
       "intro": "Welcome to 0.7.1, the Pleiades Update—a major release spanning playback, extensions, desktop integration, and visuals.",
       "pleiadesAutomix": {
-        "title": "Joke Automix Smart Transitions",
-        "description": "Joke analyzes beats, tempo, key, loudness, and song sections to choose beat cuts, bass swaps, tail rides, or blends. Desktop users can download optional models for precise beat grids, stem handoffs, and Performance mode."
+        "title": "Huanhu Automix Smart Transitions",
+        "description": "Huanhu analyzes beats, tempo, key, loudness, and song sections to choose beat cuts, bass swaps, tail rides, or blends. Desktop users can download optional models for precise beat grids, stem handoffs, and Performance mode."
       },
       "modsPlatform": {
         "title": "Forge-style Mods (Experimental)",
@@ -5780,7 +5782,7 @@ export default {
       },
       "windowsWallpaper": {
         "title": "Windows Desktop Wallpaper Mode",
-        "description": "Joke can now sit beneath desktop icons on Windows as a persistent lyrics wallpaper, with tray and command-palette controls, mouse forwarding, and automatic failure recovery. Keyboard input is unavailable in this mode."
+        "description": "Huanhu can now sit beneath desktop icons on Windows as a persistent lyrics wallpaper, with tray and command-palette controls, mouse forwarding, and automatic failure recovery. Keyboard input is unavailable in this mode."
       },
       "sleepTimer": {
         "title": "Restart-safe Sleep Timer",
@@ -5849,7 +5851,7 @@ export default {
       },
       "macWallpaperMode": {
         "title": "Wallpaper Mode on macOS",
-        "description": "Mac can now sink Joke below the desktop icons as a lyric wallpaper, switching in place without relaunching, with an option to auto-hide the Dock while it is on. Mouse forwarding needs Joke enabled under System Settings → Privacy & Security → Input Monitoring; the keyboard stays unavailable in this mode."
+        "description": "Mac can now sink Huanhu below the desktop icons as a lyric wallpaper, switching in place without relaunching, with an option to auto-hide the Dock while it is on. Mouse forwarding needs Huanhu enabled under System Settings → Privacy & Security → Input Monitoring; the keyboard stays unavailable in this mode."
       },
       "transcodeFallback": {
         "title": "Undecodable Audio Plays Anyway",
@@ -5857,7 +5859,7 @@ export default {
       },
       "localFolderAutoScan": {
         "title": "Imported Folders Rescan Themselves",
-        "description": "Turn it on and Joke watches your imported local folders, running an incremental scan whenever files are added, changed, or removed — no more manual re-import. It is off by default, and storage settings show the watch state per folder; some environments can only watch the top level of a folder."
+        "description": "Turn it on and Huanhu watches your imported local folders, running an incremental scan whenever files are added, changed, or removed — no more manual re-import. It is off by default, and storage settings show the watch state per folder; some environments can only watch the top level of a folder."
       },
       "lyricFilterPersistence": {
         "title": "Lyric Filter Patterns Stick Around",
@@ -5872,7 +5874,7 @@ export default {
       "intro": "Version 0.7.5 gives you more control over where playback opens, brings grid and settings actions into the command palette, and improves desktop reliability.",
       "playbackEntryChoice": {
         "title": "Choose Where Playback Opens",
-        "description": "Choose whether pressing Play opens the visualizer player or the Lattice queue collage. Joke asks once after the release notes, and the choice remains available in Interface settings. Personal FM still opens the standard player because Lattice cannot host it."
+        "description": "Choose whether pressing Play opens the visualizer player or the Lattice queue collage. Huanhu asks once after the release notes, and the choice remains available in Interface settings. Personal FM still opens the standard player because Lattice cannot host it."
       },
       "commandPaletteGridActions": {
         "title": "Grid Actions in the Command Palette",
@@ -5888,7 +5890,7 @@ export default {
       },
       "desktopReliability": {
         "title": "Clearer Desktop Updates and Crash Reports",
-        "description": "macOS and Linux builds can now check for new versions and lead you to a full installer or AUR, while Windows keeps automatic updating. When Joke crashes it saves a diagnostic log and can open its folder; the Windows uninstaller can also remove user data on request."
+        "description": "macOS and Linux builds can now check for new versions and lead you to a full installer or AUR, while Windows keeps automatic updating. When Huanhu crashes it saves a diagnostic log and can open its folder; the Windows uninstaller can also remove user data on request."
       },
       "visualizerRefinements": {
         "title": "Lighter, Clearer Visualizers",
@@ -5926,7 +5928,7 @@ export default {
       },
       "motionControls": {
         "title": "Per-Surface Motion Controls",
-        "description": "Joke now plays its full animations by default instead of collapsing them into instant jumps when the system animation setting is off. A new Reduce motion section in Lab settings lets you tone down the queue lattice, automix transitions, the collection opening transition, Monet background drift, interface micro-motion, and smooth scrolling in Settings individually. Turn on Follow system setting if you prefer the previous behavior."
+        "description": "Huanhu now plays its full animations by default instead of collapsing them into instant jumps when the system animation setting is off. A new Reduce motion section in Lab settings lets you tone down the queue lattice, automix transitions, the collection opening transition, Monet background drift, interface micro-motion, and smooth scrolling in Settings individually. Turn on Follow system setting if you prefer the previous behavior."
       },
       "wallpaperMultiMonitor": {
         "title": "Wallpaper Mode on Any Monitor",
@@ -5938,18 +5940,18 @@ export default {
       }
     },
     "v0_8_2": {
-      "intro": "Welcome to 0.8.2, Severance Update SP2—the second hotfix for 0.8.0. Since 0.8.1, local folders imported by earlier versions could not be read after a restart, so their songs would not play and importing them again did not stick; now Joke lists those folders at startup, and picking each original folder again restores it, keeping your playlists, matched lyrics and notes. What the Severance Update brought is still below: Every music source is now a mod you can switch on and off, and there is a mod market, Joke playlists that mix songs from any source, Moments for writing notes on songs, and a stem mixer.",
+      "intro": "Welcome to 0.8.2, Severance Update SP2—the second hotfix for 0.8.0. Since 0.8.1, local folders imported by earlier versions could not be read after a restart, so their songs would not play and importing them again did not stick; now Huanhu lists those folders at startup, and picking each original folder again restores it, keeping your playlists, matched lyrics and notes. What the Severance Update brought is still below: Every music source is now a mod you can switch on and off, and there is a mod market, Huanhu playlists that mix songs from any source, Moments for writing notes on songs, and a stem mixer.",
       "sourceMods": {
         "title": "Music sources are mods now",
-        "description": "All ten built-in sources are now source mods: turn each on or off, see its storage and clear its data in Settings → Sources. On first launch Joke asks which platforms you use. The new LX Music source lets you import a custom source script."
+        "description": "All ten built-in sources are now source mods: turn each on or off, see its storage and clear its data in Settings → Sources. On first launch Huanhu asks which platforms you use. The new LX Music source lets you import a custom source script."
       },
       "modMarket": {
         "title": "Mod market",
         "description": "Browse, install, update and uninstall mods in the Mods window. The mod system is on by default; third-party community mods need their switch turned on in the Mods page first."
       },
       "foliaPlaylists": {
-        "title": "Joke playlists",
-        "description": "One playlist can hold songs from different sources. Save a platform playlist or album as a Joke playlist, update it from the original later, and export or import it. Your old local playlists have moved in, and home tabs now come in two levels."
+        "title": "Huanhu playlists",
+        "description": "One playlist can hold songs from different sources. Save a platform playlist or album as a Huanhu playlist, update it from the original later, and export or import it. Your old local playlists have moved in, and home tabs now come in two levels."
       },
       "moments": {
         "title": "Moments",
@@ -5965,18 +5967,18 @@ export default {
       }
     },
     "v0_8_1": {
-      "intro": "Welcome to 0.8.1, Severance Update SP1—a hotfix for 0.8.0. The installer now repairs installs in certain folders that quit right at startup; when security software such as Kaspersky blocks the start, the dialog says why and what to do; QQ Music's Personal FM moves on to the next page as it continues, and songs that were taken down are marked and offered in another version that plays. What the Severance Update brought is still below: Every music source is now a mod you can switch on and off, and there is a mod market, Joke playlists that mix songs from any source, Moments for writing notes on songs, and a stem mixer.",
+      "intro": "Welcome to 0.8.1, Severance Update SP1—a hotfix for 0.8.0. The installer now repairs installs in certain folders that quit right at startup; when security software such as Kaspersky blocks the start, the dialog says why and what to do; QQ Music's Personal FM moves on to the next page as it continues, and songs that were taken down are marked and offered in another version that plays. What the Severance Update brought is still below: Every music source is now a mod you can switch on and off, and there is a mod market, Huanhu playlists that mix songs from any source, Moments for writing notes on songs, and a stem mixer.",
       "sourceMods": {
         "title": "Music sources are mods now",
-        "description": "All ten built-in sources are now source mods: turn each on or off, see its storage and clear its data in Settings → Sources. On first launch Joke asks which platforms you use. The new LX Music source lets you import a custom source script."
+        "description": "All ten built-in sources are now source mods: turn each on or off, see its storage and clear its data in Settings → Sources. On first launch Huanhu asks which platforms you use. The new LX Music source lets you import a custom source script."
       },
       "modMarket": {
         "title": "Mod market",
         "description": "Browse, install, update and uninstall mods in the Mods window. The mod system is on by default; third-party community mods need their switch turned on in the Mods page first."
       },
       "foliaPlaylists": {
-        "title": "Joke playlists",
-        "description": "One playlist can hold songs from different sources. Save a platform playlist or album as a Joke playlist, update it from the original later, and export or import it. Your old local playlists have moved in, and home tabs now come in two levels."
+        "title": "Huanhu playlists",
+        "description": "One playlist can hold songs from different sources. Save a platform playlist or album as a Huanhu playlist, update it from the original later, and export or import it. Your old local playlists have moved in, and home tabs now come in two levels."
       },
       "moments": {
         "title": "Moments",
@@ -5992,18 +5994,18 @@ export default {
       }
     },
     "v0_8_0": {
-      "intro": "Welcome to 0.8.0, the Severance Update—a major update. Every music source is now a mod you can switch on and off, and there is a mod market, Joke playlists that mix songs from any source, Moments for writing notes on songs, and a stem mixer.",
+      "intro": "Welcome to 0.8.0, the Severance Update—a major update. Every music source is now a mod you can switch on and off, and there is a mod market, Huanhu playlists that mix songs from any source, Moments for writing notes on songs, and a stem mixer.",
       "sourceMods": {
         "title": "Music sources are mods now",
-        "description": "All ten built-in sources are now source mods: turn each on or off, see its storage and clear its data in Settings → Sources. On first launch Joke asks which platforms you use. The new LX Music source lets you import a custom source script."
+        "description": "All ten built-in sources are now source mods: turn each on or off, see its storage and clear its data in Settings → Sources. On first launch Huanhu asks which platforms you use. The new LX Music source lets you import a custom source script."
       },
       "modMarket": {
         "title": "Mod market",
         "description": "Browse, install, update and uninstall mods in the Mods window. The mod system is on by default; third-party community mods need their switch turned on in the Mods page first."
       },
       "foliaPlaylists": {
-        "title": "Joke playlists",
-        "description": "One playlist can hold songs from different sources. Save a platform playlist or album as a Joke playlist, update it from the original later, and export or import it. Your old local playlists have moved in, and home tabs now come in two levels."
+        "title": "Huanhu playlists",
+        "description": "One playlist can hold songs from different sources. Save a platform playlist or album as a Huanhu playlist, update it from the original later, and export or import it. Your old local playlists have moved in, and home tabs now come in two levels."
       },
       "moments": {
         "title": "Moments",
@@ -6068,15 +6070,15 @@ export default {
       "intro": "Welcome to 0.7.27. Spotify gains Soloist playback, so accounts that cannot get audio keys can still play; Apple Music’s volume and mute now work, the library gets All songs, and its built-in word-timed lyrics give way to your preferred lyric source; and fnOS Music can sign in from outside your LAN with an FN ID.",
       "soloist": {
         "title": "Spotify: Soloist playback",
-        "description": "Some Spotify accounts (often ones created after late 2024) never receive audio keys, so Joke’s own playback cannot play them. When signing in you can now choose between Standard and Soloist: Soloist is Spotify’s official playback program, downloaded separately, and needs an API key generated with a Premium account. With Standard, Joke checks after sign-in whether the account can get keys and suggests Soloist if it cannot. A setup checklist walks you through installing the program, entering the key and pairing; open it from the account page, Platform playback setup in the command palette, or a playback failure notice. Soloist sends its sound straight to the system output, so Joke’s equalizer, Automix and video export do not apply to it. Also fixed: on Linux the whole app could freeze the first time Spotify played."
+        "description": "Some Spotify accounts (often ones created after late 2024) never receive audio keys, so Huanhu’s own playback cannot play them. When signing in you can now choose between Standard and Soloist: Soloist is Spotify’s official playback program, downloaded separately, and needs an API key generated with a Premium account. With Standard, Huanhu checks after sign-in whether the account can get keys and suggests Soloist if it cannot. A setup checklist walks you through installing the program, entering the key and pairing; open it from the account page, Platform playback setup in the command palette, or a playback failure notice. Soloist sends its sound straight to the system output, so Huanhu’s equalizer, Automix and video export do not apply to it. Also fixed: on Linux the whole app could freeze the first time Spotify played."
       },
       "amUpdate": {
         "title": "Apple Music improvements",
-        "description": "The volume slider and mute now control Apple Music’s sound. Your library’s playlists gain All songs, for browsing every song you have saved. Startup shows your last account right away instead of a blank wait, and on desktop the playing song no longer stops when the window is rebuilt (for example when toggling window transparency)—the new window carries on. When a song has built-in word-timed lyrics, Joke switches to the source chosen in Lyric match priority (QQ Music by default) if it also has word-timed lyrics, so you no longer swap in translated lyrics by hand for every song. A new lyric setting, Keep platform word-timed lyrics, can be turned off to let Apple Music songs pick the best lyrics from all sources like any other song."
+        "description": "The volume slider and mute now control Apple Music’s sound. Your library’s playlists gain All songs, for browsing every song you have saved. Startup shows your last account right away instead of a blank wait, and on desktop the playing song no longer stops when the window is rebuilt (for example when toggling window transparency)—the new window carries on. When a song has built-in word-timed lyrics, Huanhu switches to the source chosen in Lyric match priority (QQ Music by default) if it also has word-timed lyrics, so you no longer swap in translated lyrics by hand for every song. A new lyric setting, Keep platform word-timed lyrics, can be turned off to let Apple Music songs pick the best lyrics from all sources like any other song."
       },
       "fnConnect": {
         "title": "fnOS Music: sign in with an FN ID",
-        "description": "The fnOS Music server address can now be just an FN ID (such as mynas): Joke reaches your fnOS device through the FN Connect relay, so you can sign in and play outside your local network. Addresses with a scheme, port or path still connect directly, and relayed connections always use HTTPS."
+        "description": "The fnOS Music server address can now be just an FN ID (such as mynas): Huanhu reaches your fnOS device through the FN Connect relay, so you can sign in and play outside your local network. Addresses with a scheme, port or path still connect directly, and relayed connections always use HTTPS."
       },
       "moreDetails": {
         "title": "More improvements",
@@ -6180,7 +6182,7 @@ export default {
       },
       "vietnamese": {
         "title": "Vietnamese Interface",
-        "description": "The interface is now available in Vietnamese (Tiếng Việt), translated by a community contributor; switch to it in the language setting or the command palette. Follow system now picks the current system language on every launch, so a change of system language applies the next time you start Joke, and the macOS app no longer shows English on a Chinese system."
+        "description": "The interface is now available in Vietnamese (Tiếng Việt), translated by a community contributor; switch to it in the language setting or the command palette. Follow system now picks the current system language on every launch, so a change of system language applies the next time you start Huanhu, and the macOS app no longer shows English on a Chinese system."
       },
       "moreDetails": {
         "title": "More Improvements",
@@ -6203,7 +6205,7 @@ export default {
       },
       "globalShortcuts": {
         "title": "Global Playback Shortcuts",
-        "description": "Desktop gains Shortcuts → Global shortcuts: control playback even when Joke isn't in front, with Ctrl+Alt+Shift (Control+Option+Shift on macOS) plus a letter or digit. Bind play/pause, previous, next, volume up and down, mute, repeat and shuffle, as well as commands provided by mods; combinations taken by another app are marked. Under native Wayland, one button registers them with your desktop environment, where you assign the keys. The command palette also gains play/pause and volume up/down."
+        "description": "Desktop gains Shortcuts → Global shortcuts: control playback even when Huanhu isn't in front, with Ctrl+Alt+Shift (Control+Option+Shift on macOS) plus a letter or digit. Bind play/pause, previous, next, volume up and down, mute, repeat and shuffle, as well as commands provided by mods; combinations taken by another app are marked. Under native Wayland, one button registers them with your desktop environment, where you assign the keys. The command palette also gains play/pause and volume up/down."
       },
       "aiProviders": {
         "title": "AI Providers and Models",
@@ -6218,7 +6220,7 @@ export default {
       "intro": "Welcome to 0.7.21, the Sabbat-of-the-witch Update—a major release. The desktop app adds Spotify and YouTube Music, and every platform now signs in through one login window; the home screen gains an Explore tab; Sonnet, Diorama and Pendolo get Smart beat mode, moving with the beats and drums; QQ Music can sign in with the QQ Music app, and the interface is now available in Traditional Chinese.",
       "newPlatforms": {
         "title": "Spotify and YouTube Music",
-        "description": "Two new platforms on desktop. Sign in to Spotify through your system browser to search, browse, like, save and edit playlists; playback needs Spotify Premium, goes up to 320k, and isn't available on Intel Macs yet. YouTube Music searches and plays without signing in; to sign in, Joke opens Chrome, Edge, Chromium or Brave on your computer for your Google account, and Premium members can pick a higher quality. Both platforms bring line-synced lyrics only, and neither is available on the web version yet."
+        "description": "Two new platforms on desktop. Sign in to Spotify through your system browser to search, browse, like, save and edit playlists; playback needs Spotify Premium, goes up to 320k, and isn't available on Intel Macs yet. YouTube Music searches and plays without signing in; to sign in, Huanhu opens Chrome, Edge, Chromium or Brave on your computer for your Google account, and Premium members can pick a higher quality. Both platforms bring line-synced lyrics only, and neither is available on the web version yet."
       },
       "loginWindow": {
         "title": "One Login Window",
@@ -6234,7 +6236,7 @@ export default {
       },
       "qqMusic": {
         "title": "QQ Music: App Sign-in and More",
-        "description": "QQ Music can now sign in by scanning with the QQ Music app (on desktop, Docker and Node, the same code also works with mobile QQ and WeChat); on the web version with a Serverless backend, sign-in renews itself for up to 30 days. Signed-in search is steadier, and when the platform refuses a search you see an error instead of \"no results\". New: the music cloud drive (only songs that can play), membership level, playlist play counts and creating empty playlists; when no full-length source is available, Joke plays the preview and says so. These need qq-music-api 3.3.3 on the backend."
+        "description": "QQ Music can now sign in by scanning with the QQ Music app (on desktop, Docker and Node, the same code also works with mobile QQ and WeChat); on the web version with a Serverless backend, sign-in renews itself for up to 30 days. Signed-in search is steadier, and when the platform refuses a search you see an error instead of \"no results\". New: the music cloud drive (only songs that can play), membership level, playlist play counts and creating empty playlists; when no full-length source is available, Huanhu plays the preview and says so. These need qq-music-api 3.3.3 on the backend."
       },
       "moreDetails": {
         "title": "More Improvements",
@@ -6245,7 +6247,7 @@ export default {
       "intro": "0.7.20 fills in QQ Music with recommendations, likes, favorites and playlist editing; adds \"Skip songs that can't be played\"; makes desktop video export reliable for large files and on Linux; brings stem separation to Intel Macs; and lets mods add their own pages to the home screen.",
       "qqMusic": {
         "title": "QQ Music Catches Up",
-        "description": "Signed in to QQ Music, you now get daily recommendations, Personal FM and recommended playlists (recommended playlists work without signing in too). You can like songs, save playlists and albums, and add or remove songs in playlists you created; removing a song from \"Liked\" unlikes it. When a failed song may be blocked by membership or region, Joke says so as a likely cause. QQ doesn't support \"dislike\" yet, so the Personal FM trash button is greyed out."
+        "description": "Signed in to QQ Music, you now get daily recommendations, Personal FM and recommended playlists (recommended playlists work without signing in too). You can like songs, save playlists and albums, and add or remove songs in playlists you created; removing a song from \"Liked\" unlikes it. When a failed song may be blocked by membership or region, Huanhu says so as a likely cause. QQ doesn't support \"dislike\" yet, so the Personal FM trash button is greyed out."
       },
       "autoSkip": {
         "title": "Skip Songs That Can't Be Played",
@@ -6253,7 +6255,7 @@ export default {
       },
       "videoExport": {
         "title": "More Reliable Video Export",
-        "description": "Desktop video export now writes to disk while recording, so large files such as 4K no longer fail at the last step. It also records Joke's own page directly: Linux (including Wayland) no longer fails to find a capture source, covered windows still record correctly, and 4K recording runs at a much higher frame rate. Exported MP4 files now show the right duration."
+        "description": "Desktop video export now writes to disk while recording, so large files such as 4K no longer fail at the last step. It also records Huanhu's own page directly: Linux (including Wayland) no longer fails to find a capture source, covered windows still record correctly, and 4K recording runs at a much higher frame rate. Exported MP4 files now show the right duration."
       },
       "automixIntelMac": {
         "title": "Stem Separation on Intel Macs",
@@ -6261,7 +6263,7 @@ export default {
       },
       "modHomePages": {
         "title": "Mods Can Add Home Pages",
-        "description": "Folium 1.5: mods can add their own pages to the home screen, next to the built-in tabs. They can read and change volume, mute and loop mode, view and play from the queue, and react to playback failures. The mod panel shows how much space each mod uses and can clear its cache; dropdowns in mod settings now match the rest of Joke. Mods from the community Beta channel are marked in purple and warn you before you enable them."
+        "description": "Folium 1.5: mods can add their own pages to the home screen, next to the built-in tabs. They can read and change volume, mute and loop mode, view and play from the queue, and react to playback failures. The mod panel shows how much space each mod uses and can clear its cache; dropdowns in mod settings now match the rest of Huanhu. Mods from the community Beta channel are marked in purple and warn you before you enable them."
       },
       "stabilityFixes": {
         "title": "Polish and Fixes",
@@ -6269,7 +6271,7 @@ export default {
       }
     },
     "v0_7_19": {
-      "intro": "0.7.19 turns the artist and album pages in Bravais into Tempera-style posters. When an online song fails to play, Joke now tells you the real reason instead of always saying it was removed; word-by-word visualizers such as Tempera split Chinese and Japanese lyrics more naturally; and the web version starts up offline again.",
+      "intro": "0.7.19 turns the artist and album pages in Bravais into Tempera-style posters. When an online song fails to play, Huanhu now tells you the real reason instead of always saying it was removed; word-by-word visualizers such as Tempera split Chinese and Japanese lyrics more naturally; and the web version starts up offline again.",
       "artistPoster": {
         "title": "Artist Pages Become Posters",
         "description": "The full info strip on a Bravais artist page is now drawn as a Tempera-style poster pinned to the left of the wall. Its layout is fixed per artist, its colours come from the artist's three most popular albums, and the name scales to fit instead of overflowing. The album wall to the right tilts to meet it, and you can still drag and scroll while it is tilted."
@@ -6280,7 +6282,7 @@ export default {
       },
       "playbackFailure": {
         "title": "Playback Failures Explain Themselves",
-        "description": "An online song that fails to play no longer always shows \"song removed\". Joke now tells apart removed songs, network drops or timeouts, service errors or rate limits, songs that need sign-in, a membership or a purchase, and regional restrictions. Only truly removed songs count down to the next track and look for another version; when the network drops, playback stops and keeps your queue so you can retry or skip; sign-in, membership and purchase cases are shown without retrying again and again. Works with NetEase, QQ Music, KuGou and Bodian."
+        "description": "An online song that fails to play no longer always shows \"song removed\". Huanhu now tells apart removed songs, network drops or timeouts, service errors or rate limits, songs that need sign-in, a membership or a purchase, and regional restrictions. Only truly removed songs count down to the next track and look for another version; when the network drops, playback stops and keeps your queue so you can retry or skip; sign-in, membership and purchase cases are shown without retrying again and again. Works with NetEase, QQ Music, KuGou and Bodian."
       },
       "lyricSegmenter": {
         "title": "More Natural Chinese and Japanese Word Splits",
@@ -6323,14 +6325,14 @@ export default {
       }
     },
     "v0_7_17": {
-      "intro": "Welcome to 0.7.17, the Spica Update—a major release. The library gets a brand-new interface, Bravais: a poster wall you can drag around. After updating, Joke asks once whether you want Bravais or the classic grid; the view opened by Play gains a \"Stay here\" option, and local songs can now be marked as instrumental.",
+      "intro": "Welcome to 0.7.17, the Spica Update—a major release. The library gets a brand-new interface, Bravais: a poster wall you can drag around. After updating, Huanhu asks once whether you want Bravais or the classic grid; the view opened by Play gains a \"Stay here\" option, and local songs can now be marked as instrumental.",
       "bravais": {
         "title": "Bravais, a New Library Interface",
         "description": "The library becomes a poster wall: opening a playlist, album or artist flips the posters over to the new content, while the page details and actions live in a strip that opens in the wall. Drag to browse, move with the arrow keys, or just type to filter the current page. The classic grid is still available under Options → Interface → Library interface."
       },
       "chooseLibrary": {
         "title": "Pick Your Interface, Stay Where You Are",
-        "description": "After updating, Joke asks once whether you want Bravais or the classic grid (new installs are also asked which view Play should open). The new \"Stay here\" option keeps you where you pressed Play, and the playing card turns into pause / resume."
+        "description": "After updating, Huanhu asks once whether you want Bravais or the classic grid (new installs are also asked which view Play should open). The new \"Stay here\" option keeps you where you pressed Play, and the playing card turns into pause / resume."
       },
       "wallLook": {
         "title": "A Tunable Wall",
@@ -6338,7 +6340,7 @@ export default {
       },
       "pureMusic": {
         "title": "Mark Local Songs as Instrumental",
-        "description": "In a lyric match window (Match Online in the Local tab of the player panel, or Manual Online Match in the library), choose \"Mark as instrumental\" and Joke stops matching lyrics for that song automatically; choose it again to undo. The command palette can toggle it too."
+        "description": "In a lyric match window (Match Online in the Local tab of the player panel, or Manual Online Match in the library), choose \"Mark as instrumental\" and Huanhu stops matching lyrics for that song automatically; choose it again to undo. The command palette can toggle it too."
       },
       "navidromePreset": {
         "title": "Preset Navidrome Account for Docker",
@@ -6372,7 +6374,7 @@ export default {
       "intro": "0.7.15 improves Chinese text handling in local lyrics and MP3 tags, makes QR login steadier with clearer help when it fails, supports shortcuts from simulated input, and fixes ever-growing back history between artist and album pages and transcoding on Apple Silicon.",
       "localLyrics": {
         "title": "Better Local Lyric Files",
-        "description": "KRC lyrics are now decrypted, GBK encoding is detected, and line endings are normalized, so lyrics from older tools no longer parse as empty. Blank lines no longer push original lines into the translation track. When a bilingual LRC puts translations on the wrong timestamps, Joke tells you during playback and explains the fix on the Local tab of the playback panel."
+        "description": "KRC lyrics are now decrypted, GBK encoding is detected, and line endings are normalized, so lyrics from older tools no longer parse as empty. Blank lines no longer push original lines into the translation track. When a bilingual LRC puts translations on the wrong timestamps, Huanhu tells you during playback and explains the fix on the Local tab of the playback panel."
       },
       "mp3Tags": {
         "title": "No More Garbled Chinese MP3 Tags",
@@ -6380,7 +6382,7 @@ export default {
       },
       "qrLogin": {
         "title": "Steadier QR Login with Better Help",
-        "description": "NetEase QR login retries with a fresh identity when the connection is reset mid-login and shows the real reason when it fails. After a failure, simple fixes such as restarting Joke or switching networks appear next to the QR code, with diagnostics tucked below. QQ Music diagnostics are back, and after you cancel on your phone, retry waits until the backend cooldown ends."
+        "description": "NetEase QR login retries with a fresh identity when the connection is reset mid-login and shows the real reason when it fails. After a failure, simple fixes such as restarting Huanhu or switching networks appear next to the QR code, with diagnostics tucked below. QQ Music diagnostics are back, and after you cancel on your phone, retry waits until the backend cooldown ends."
       },
       "injectedShortcuts": {
         "title": "Shortcuts Work with Simulated Input",
@@ -6636,7 +6638,7 @@ export default {
     "exportPlaylist": "Export playlist…",
     "playlistImportSuccess": "Imported “{{name}}” with {{count}} track(s).",
     "playlistImportPartial": "Imported {{count}} track(s) into “{{name}}”; {{skipped}} path(s) were missing or ambiguous.",
-    "playlistImportNoMatches": "No playlist paths matched the local songs currently imported into Joke.",
+    "playlistImportNoMatches": "No playlist paths matched the local songs currently imported into Huanhu.",
     "playlistImportFailed": "Failed to import the playlist.",
     "playlistExportSuccess": "Exported “{{name}}”.",
     "folderUnreadable": "The folder “{{folder}}” cannot be read right now.",
@@ -6747,8 +6749,8 @@ export default {
     "exportTitle": "Export playlist",
     "exportDescription": "\"{{name}}\" · {{count}} in total",
     "formatLabel": "Save as",
-    "formatJson": "Joke playlist file (JSON)",
-    "formatJsonNote": "Complete: all {{count}}, with songs of every source, when each was added and where the playlist came from. Joke can read it back.",
+    "formatJson": "Huanhu playlist file (JSON)",
+    "formatJsonNote": "Complete: all {{count}}, with songs of every source, when each was added and where the playlist came from. Huanhu can read it back.",
     "formatJsonNoteSkips": "Writes {{count}}, with songs of every source, when each was added and where the playlist came from. {{skipped}} more have no file in the library and cannot be written.",
     "formatM3u": "M3U8 playlist",
     "formatM3uNoteAll": "Holds local files only: all {{count}} local songs are written. Other players can open it.",
@@ -6762,7 +6764,7 @@ export default {
     "writing": "Writing the playlist…",
     "close": "Close",
     "untitled": "Imported playlist",
-    "detectedJson": "Format: Joke playlist file (JSON)",
+    "detectedJson": "Format: Huanhu playlist file (JSON)",
     "detectedM3u": "Format: M3U / M3U8 playlist (local files only)",
     "nameLabel": "Playlist name",
     "summary": "The file has {{total}}; {{count}} will be imported",
@@ -6787,11 +6789,11 @@ export default {
     "importConfirm": "Import",
     "imported": "Imported playlist \"{{name}}\": {{count}} in total",
     "errorNotJson": "The JSON in this file is incomplete or damaged and cannot be read.",
-    "errorNotJokePlaylist": "This is a JSON file, but not a Joke playlist file.",
-    "errorNewerVersion": "This playlist file was exported by a newer version of Joke, and this version cannot read it. Update Joke first.",
-    "errorDamaged": "This Joke playlist file is incomplete or damaged.",
+    "errorNotJokePlaylist": "This is a JSON file, but not a Huanhu playlist file.",
+    "errorNewerVersion": "This playlist file was exported by a newer version of Huanhu, and this version cannot read it. Update Huanhu first.",
+    "errorDamaged": "This Huanhu playlist file is incomplete or damaged.",
     "errorTooLarge": "The file is too large, or holds more than {{max}} songs.",
-    "errorUnknownFormat": "This file is neither a Joke playlist file (JSON) nor an M3U / M3U8 playlist.",
+    "errorUnknownFormat": "This file is neither a Huanhu playlist file (JSON) nor an M3U / M3U8 playlist.",
     "errorUnreadable": "This file cannot be read."
   },
   "foliaPlaylistOrder": {
@@ -6813,22 +6815,22 @@ export default {
   },
   "foliaTransfer": {
     "playViaPartlyFailedNote": "{{source}} could not be asked about {{count}} (it timed out or failed); they were left as they are.",
-    "savedViaPartly": "Saved as Joke playlist “{{name}}”: {{count}} songs, {{swapped}} now played by {{source}}, {{kept}} kept on their original source ({{failed}} of them could not be asked about)",
+    "savedViaPartly": "Saved as Huanhu playlist “{{name}}”: {{count}} songs, {{swapped}} now played by {{source}}, {{kept}} kept on their original source ({{failed}} of them could not be asked about)",
     "noPlaylistCreated": "No playlist was created.",
     "nothingSavable": "None of the {{count}} songs here can go into a playlist",
-    "saved_one": "Saved as Joke playlist “{{name}}” ({{count}} song)",
+    "saved_one": "Saved as Huanhu playlist “{{name}}” ({{count}} song)",
     "refreshedNoNewDetached": "“{{name}}” has nothing new; {{detached}} no longer in the original were kept",
     "refreshedAddedDetached": "Updated “{{name}}”: {{count}} added; {{detached}} no longer in the original were kept",
     "playViaRetryNote": "The next update from the original will try again.",
-    "savedNotAsked": "Saved as Joke playlist “{{name}}”: {{count}} songs, all on their original source — {{source}} could not be asked ({{reason}})",
-    "savedVia": "Saved as Joke playlist “{{name}}”: {{count}} songs, {{swapped}} now played by {{source}}, {{kept}} kept on their original source",
-    "saveAction": "Save as Joke playlist",
+    "savedNotAsked": "Saved as Huanhu playlist “{{name}}”: {{count}} songs, all on their original source — {{source}} could not be asked ({{reason}})",
+    "savedVia": "Saved as Huanhu playlist “{{name}}”: {{count}} songs, {{swapped}} now played by {{source}}, {{kept}} kept on their original source",
+    "saveAction": "Save as Huanhu playlist",
     "refreshAction": "Update from the original",
-    "saveTitle": "Save as a Joke playlist",
+    "saveTitle": "Save as a Huanhu playlist",
     "refreshTitle": "Update from the original",
     "saveConfirm": "Save",
     "refreshConfirm": "Update",
-    "fileOriginNotice": "Where this playlist came from was written in the file it was imported from; Joke has not checked it. Updating reads the playlist “{{name}}” (ID: {{id}}) from {{source}} and adds its new songs. You are asked only this once.",
+    "fileOriginNotice": "Where this playlist came from was written in the file it was imported from; Huanhu has not checked it. Updating reads the playlist “{{name}}” (ID: {{id}}) from {{source}} and adds its new songs. You are asked only this once.",
     "fileOriginConfirm": "Confirm and update",
     "nameLabel": "Playlist name",
     "playViaLabel": "Play through",
@@ -6847,7 +6849,7 @@ export default {
     "targetUnsupported": "it cannot match songs of this source",
     "targetFailed": "it timed out or failed",
     "playViaNotAsked": "{{source}} could not be asked ({{reason}}).",
-    "saved": "Saved as Joke playlist “{{name}}” ({{count}} songs)",
+    "saved": "Saved as Huanhu playlist “{{name}}” ({{count}} songs)",
     "savedNothing": "There were no songs to save",
     "duplicatesNote": "{{count}} repeated in the original were saved once.",
     "originEmpty": "The original came back empty; “{{name}}” was left as it is",
@@ -6911,7 +6913,7 @@ export default {
     "posterChecking": "Looking for poster.png in the folder…",
     "posterFound": "Found {{name}} in the folder",
     "posterMissing": "No poster.png in this folder",
-    "posterNoAccess": "Allow Joke to read this folder to use its poster.png",
+    "posterNoAccess": "Allow Huanhu to read this folder to use its poster.png",
     "posterUnavailable": "This folder cannot be read",
     "upload": "Upload image",
     "restore": "Restore default",
@@ -6923,7 +6925,7 @@ export default {
     "saved": "Cover set",
     "restored": "Restored the automatic cover",
     "failed": "The cover was not set: {{error}}",
-    "notImage": "That file is not an image Joke can read"
+    "notImage": "That file is not an image Huanhu can read"
   },
   "navidrome": {
     "title": "Navi",
@@ -6984,9 +6986,9 @@ export default {
       "engineWeb": "Web Audio",
       "engineMpv": "mpv · HiFi bit-perfect",
       "engineMpvNotice": "mpv bypasses Web Audio: while these songs play, the equalizer, effects, ReplayGain, fades, smart transitions, the spectrum and lyric video export are off, and by default your DAC or amplifier sets the volume.",
-      "unsupported": "This build of Joke has no HiFi engine.",
+      "unsupported": "This build of Huanhu has no HiFi engine.",
       "confirmTitle": "mpv plays at full volume",
-      "confirmDesc": "mpv sends the signal at 100% volume. The volume slider in Joke no longer changes how loud it is: your DAC or amplifier does. Turn the volume down there before you play.",
+      "confirmDesc": "mpv sends the signal at 100% volume. The volume slider in Huanhu no longer changes how loud it is: your DAC or amplifier does. Turn the volume down there before you play.",
       "confirmAction": "Use mpv",
       "runtime": "mpv player",
       "runtimeChecking": "Looking for mpv...",
@@ -6998,7 +7000,7 @@ export default {
       "linuxInstallHint": "Install mpv 0.39 or newer with your package manager, then detect again. Some long-term releases ship an older mpv.",
       "manualPathRejected": "The chosen file could not be used: it is missing, is not mpv, or is older than 0.39.",
       "sourceManual": "chosen file",
-      "sourceDownloaded": "downloaded by Joke",
+      "sourceDownloaded": "downloaded by Huanhu",
       "sourceSystem": "installed on this system",
       "download": "Download mpv {{version}}",
       "update": "Update to mpv {{version}}",
@@ -7018,14 +7020,14 @@ export default {
       "device": "Output device",
       "deviceAuto": "System default",
       "deviceDirect": "Direct",
-      "deviceDirectNote": "Devices marked Direct are opened by mpv itself, skipping PipeWire and PulseAudio; while Joke plays to one, no other app can use that card.",
+      "deviceDirectNote": "Devices marked Direct are opened by mpv itself, skipping PipeWire and PulseAudio; while Huanhu plays to one, no other app can use that card.",
       "deviceLinuxHint": "For bit-perfect output, choose a device marked Direct.",
       "devicesRefresh": "Refresh the device list",
       "devicesLoading": "Reading devices from mpv...",
       "devicesEmpty": "No output device was found.",
       "devicesNeedMpv": "The device list needs mpv.",
       "exclusive": "Exclusive mode",
-      "exclusiveDesc": "Joke takes the device for itself, so the system mixer cannot resample or mix the sound. Meanwhile, other apps cannot play sound on that device, and the system media controls are unavailable.",
+      "exclusiveDesc": "Huanhu takes the device for itself, so the system mixer cannot resample or mix the sound. Meanwhile, other apps cannot play sound on that device, and the system media controls are unavailable.",
       "dsdMode": "DSD output",
       "dsdModeDesc": "DoP sends DSD unchanged, packed in PCM frames.",
       "dsdPcm": "Convert to PCM",
@@ -7038,7 +7040,7 @@ export default {
       "navidrome": "Navidrome songs use mpv too",
       "navidromeDesc": "Fetches the original file from the server, without transcoding. When off, Navidrome songs use Web Audio.",
       "softwareVolume": "Software volume",
-      "softwareVolumeDesc": "Let the volume slider in Joke set mpv's volume. The signal path is then no longer bit-perfect."
+      "softwareVolumeDesc": "Let the volume slider in Huanhu set mpv's volume. The signal path is then no longer bit-perfect."
     },
     "player": {
       "badge": "HiFi · {{verdict}}",
@@ -7068,7 +7070,7 @@ export default {
       "noSource": "No audio loaded",
       "outputLabel": "Output",
       "outputDesc": "Volume, equalizer and effects apply as usual; not bit-perfect.",
-      "note": "Covers only Joke's own transcoding; server-side transcoding and the device's actual format are not visible here."
+      "note": "Covers only Huanhu's own transcoding; server-side transcoding and the device's actual format are not visible here."
     },
     "signal": {
       "title": "HiFi signal path",
@@ -7148,7 +7150,7 @@ export default {
         "filter": "Changed by filters in PipeWire: {{names}}",
         "filterPlain": "Changed by filters in PipeWire"
       },
-      "transportLocal": "Read byte for byte from your library through Joke's local bridge",
+      "transportLocal": "Read byte for byte from your library through Huanhu's local bridge",
       "transportNavidrome": "The original file from Navidrome, not transcoded",
       "processBypassed": "No equalizer, effects, ReplayGain or volume change",
       "outputExclusive": "Exclusive mode",
@@ -7163,25 +7165,25 @@ export default {
         "rateVirtual": "The sound goes into the virtual device {{name}} (an effects app such as EasyEffects, or a filter not linked to a sound card). PipeWire's report ends here: the sound card it finally reaches and its sample rate are unknown",
         "filtersOk": "No filters (equalizer, remap) between mpv and the device",
         "filtersWarn": "Filters change the sound on the way: {{names}}",
-        "streamVolumeOk": "Joke's stream is at 100% in PipeWire",
-        "streamVolumeWarn": "Joke's stream is at {{volume}} in PipeWire, which scales every sample",
+        "streamVolumeOk": "Huanhu's stream is at 100% in PipeWire",
+        "streamVolumeWarn": "Huanhu's stream is at {{volume}} in PipeWire, which scales every sample",
         "deviceVolumeOk": "No software volume on the device",
         "deviceVolumeWarn": "PipeWire applies part of the device volume in software ({{volume}}), which scales every sample",
         "otherStreamsOk": "Nothing else is playing on this device",
         "otherStreamsWarn": "Also playing on this device: {{names}}",
-        "ownStream": "{{name}} (from Joke itself)",
+        "ownStream": "{{name}} (from Huanhu itself)",
         "channelsOk": "The device takes the channels mpv sends",
         "channelsWarn": "mpv sends {{from}}, the device takes {{to}}: PipeWire remixes the channels",
         "channelsWarnPlain": "The device takes other channels than mpv sends: PipeWire remixes them",
         "hintForced": "PipeWire's clock.force-rate holds the sample rate at {{forced}}, so the device does not switch to {{rate}}. To undo it, run this command in a terminal:",
         "hintNotAllowed": "PipeWire is not allowed to switch to {{rate}}: add it to default.clock.allowed-rates. Save the line below as a .conf file in ~/.config/pipewire/pipewire.conf.d/, then restart PipeWire.",
         "hintBusy": "PipeWire only switches rates while the device is idle; other streams are playing on it: {{names}}.",
-        "hintBusyOwn": "A stream from Joke itself is among them: Joke's web engine still has a sound open.",
+        "hintBusyOwn": "A stream from Huanhu itself is among them: Huanhu's web engine still has a sound open.",
         "hintJoin": "{{first}} {{second}}",
         "hintNoSwitch": "PipeWire did not switch the device to {{rate}}. It switches only to a rate that default.clock.allowed-rates lists and the device supports, and only while nothing else plays on the device.",
         "snippetLabel": "PipeWire configuration",
         "commandLabel": "Terminal command",
-        "footnote": "This is what PipeWire reports. Joke can only read what PipeWire reports and cannot confirm what your DAC receives: check your DAC's sample-rate indicator, or listen."
+        "footnote": "This is what PipeWire reports. Huanhu can only read what PipeWire reports and cannot confirm what your DAC receives: check your DAC's sample-rate indicator, or listen."
       }
     },
     "notice": {
@@ -7196,7 +7198,7 @@ export default {
       "MPV_SPAWN_FAILED": "mpv could not be started.",
       "MPV_CRASHED": "mpv stopped unexpectedly.",
       "IPC_TIMEOUT": "mpv stopped responding.",
-      "CIRCUIT_OPEN": "mpv kept failing, so HiFi is off until Joke restarts. Songs play on the normal engine.",
+      "CIRCUIT_OPEN": "mpv kept failing, so HiFi is off until Huanhu restarts. Songs play on the normal engine.",
       "DEVICE_BUSY": "Another app or the system sound server is using the output device. Close that app, or pick another device in the playback engine settings.",
       "DEVICE_UNAVAILABLE": "The output device could not be opened.",
       "SOURCE_UNREACHABLE": "The song file could not be read.",
@@ -7213,8 +7215,8 @@ export default {
     "videoExportUnavailable": "Video export is unavailable on the HiFi engine: its sound goes straight to the output device and cannot be recorded."
   },
   "unifiedPanel": {
-    "nowPlayingStageDescription": "Now Playing is being controlled by an external player. Joke is only responsible for displaying lyrics and visual effects.",
-    "stageLocalInputDescription": "Stage is in local single-input mode. External devices can push lyrics or media, but playback and display are controlled by Joke itself."
+    "nowPlayingStageDescription": "Now Playing is being controlled by an external player. Huanhu is only responsible for displaying lyrics and visual effects.",
+    "stageLocalInputDescription": "Stage is in local single-input mode. External devices can push lyrics or media, but playback and display are controlled by Huanhu itself."
   },
   "libraryBravaisArtist": {
     "allSongsCountUnit_one": "song",
@@ -7255,8 +7257,8 @@ export default {
     "allSongsCollectionName": "All songs by {{artistName}}"
   },
   "obs": {
-    "connecting": "Connecting to Joke",
-    "waitingForPlayback": "Waiting for Joke playback"
+    "connecting": "Connecting to Huanhu",
+    "waitingForPlayback": "Waiting for Huanhu playback"
   },
   "queue": {
     "remove": "Remove from queue",
@@ -7382,7 +7384,7 @@ export default {
     }
   },
   "userGuide": {
-    "title": "Welcome to Joke",
+    "title": "Welcome to Huanhu",
     "subtitle": "Here are some tips to help you navigate.",
     "commandPalette": {
       "title": "Command Palette",
@@ -7404,15 +7406,15 @@ export default {
     },
     "theme": {
       "title": "Color themes",
-      "desc": "Customize Joke with your own light and dark color themes, or generate an AI theme from the current song.",
+      "desc": "Customize Huanhu with your own light and dark color themes, or generate an AI theme from the current song.",
       "customDesc": "Open Theme Park from visual settings or the command palette to edit and save custom light and dark colors.",
-      "aiDesc": "When AI theme settings are configured, Joke can create song-aware colors and optionally auto-apply cached song themes."
+      "aiDesc": "When AI theme settings are configured, Huanhu can create song-aware colors and optionally auto-apply cached song themes."
     },
     "clickThrough": {
       "title": "Click-through recovery",
       "desc": "When click-through is enabled, you can use the system tray icon to switch it if the window controls are hidden or hard to reach.",
       "trayTitle": "Use the tray icon",
-      "trayDesc": "Right-click the Joke system tray icon, then choose the click-through option to turn it on or off.",
+      "trayDesc": "Right-click the Huanhu system tray icon, then choose the click-through option to turn it on or off.",
       "lockTitle": "Use the lock button",
       "lockDesc": "You can also move to the top titlebar hotspot to reveal the lock button, then click it to turn click-through off."
     },
@@ -7431,7 +7433,7 @@ export default {
     "commandsDesc": "You can trigger commands by typing English, Chinese characters, or Pinyin.",
     "ready": {
       "title": "Ready to Go",
-      "subtitle": "Enjoy your music journey with Joke."
+      "subtitle": "Enjoy your music journey with Huanhu."
     }
   },
   "remote": {
@@ -7518,7 +7520,7 @@ export default {
   "aiHelp": {
     "openButton": "Need help?",
     "title": "Need help?",
-    "docsTitle": "Read the Joke documentation",
+    "docsTitle": "Read the Huanhu documentation",
     "openDocs": "Open docs",
     "discordTitle": "Ask in the Discord community",
     "openDiscord": "Join",
@@ -7527,7 +7529,7 @@ export default {
     "copyPrompt": "Copy prompt",
     "copyPromptTitle": "1. Copy AI Prompt",
     "importJsonTitle": "2. Paste JSON Result",
-    "prompt": "I am using the folia-major music player on GitHub and need help with a problem.\n\nJoke Guide: {{guideUrl}}\nJoke repository: {{repoUrl}}\n\nPlease use these references as context, then help me understand and solve the problem I describe next. If any information is missing, ask what I should provide before making uncertain assumptions."
+    "prompt": "I am using the folia-major music player on GitHub and need help with a problem.\n\nHuanhu Guide: {{guideUrl}}\nHuanhu repository: {{repoUrl}}\n\nPlease use these references as context, then help me understand and solve the problem I describe next. If any information is missing, ask what I should provide before making uncertain assumptions."
   },
   "ponder": {
     "openPage": "Ponder this page",
@@ -7542,7 +7544,7 @@ export default {
     },
     "summaries": {
       "bravais_seam": "The gap down the middle of the wall: its three widths, the home tabs and tools, and filtering vs. searching.",
-      "queue_shuffle": "Joke has no shuffle mode; it shuffles the queue instead. Here are the four ways to do it.",
+      "queue_shuffle": "Huanhu has no shuffle mode; it shuffles the queue instead. Here are the four ways to do it.",
       "audio_equalizer": "Ten bands and an effect chain — and one drag rewrites a custom slot.",
       "vis_playground": "Three invisible click regions sit on the preview.",
       "lyric_style": "Each style's own settings, hiding Monet's extras, pairing backgrounds, and the shared subtitle.",
@@ -7861,8 +7863,8 @@ export default {
       "transition": {
         "panel": "Settings · Transitions",
         "enable": "Transition switch",
-        "crossfade": "Joke Crossfade",
-        "automix": "Joke Automix",
+        "crossfade": "Huanhu Crossfade",
+        "automix": "Huanhu Automix",
         "badge": "Running state",
         "detail": "Settings for this mode",
         "notice": "Unmet-requirement notice"
@@ -8063,7 +8065,7 @@ export default {
         "palette": "Command palette"
       },
       "grid": {
-        "help": "Joke and Help entry",
+        "help": "Huanhu and Help entry",
         "tabs": "Content source tabs",
         "search": "Song search",
         "map": "All-collections map",
@@ -8176,7 +8178,7 @@ export default {
       "panelAccountTab": "Panel · Quality tab",
       "latticePage": "Lattice page",
       "bravaisWall": "Bravais wall",
-      "helpPage": "Getting to know Joke",
+      "helpPage": "Getting to know Huanhu",
       "ponderBasics": "How Ponder works",
       "foliaTransport": "Playback and media keys",
       "foliaShortcuts": "The shortcuts you will use",
@@ -8361,7 +8363,7 @@ export default {
         "collectionAbout": "Under the big title is this level’s description: the playlist blurb or album notes. On artist pages it holds the photo, name and bio, set like the author note on a book flap. Long text is clipped; click it to expand.",
         "collectionActions": "Play all, add to queue, and the star at the end of the row to favourite it (only where the collection can be favourited). On artist pages these two act on the top songs.",
         "collectionList": "“List” widens the strip into a song list, and the breadcrumbs gain a “List” level. Hover a row and every copy of that song on the wall lights up; click to go to it, double-click to play. Back closes the list first.",
-        "homeTabs": "On the home page the info strip is a narrow gap: “Library” and the fold button at the top, then the first-level tabs written vertically: Joke, the current online source, Local, Navidrome. The online one carries the current source's name; switch sources from the account.",
+        "homeTabs": "On the home page the info strip is a narrow gap: “Library” and the fold button at the top, then the first-level tabs written vertically: Huanhu, the current online source, Local, Navidrome. The online one carries the current source's name; switch sources from the account.",
         "homeFlip": "Switching tabs flips the whole strip once, and the whole wall changes to that tab. On the keyboard, F6 / Shift + F6 cycle through the tabs.",
         "homeSections": "Each group gets a column of second-level tabs below: playlists, radio, explore and albums for the online source; folders, albums, artists, playlists… for Local and Navidrome. Only the selected one spells out its name; the rest are icons, hover for the full name.",
         "homeShortcuts": "The small vertical words below are shortcuts: Liked Songs, Personal FM, All Songs… Clicking one is the same as clicking its card on the wall; Personal FM starts playing straight away. When space runs out they move into “⋯”.",
@@ -8377,7 +8379,7 @@ export default {
         "toolsAppearance": "At the bottom is the wall appearance: transparency cycles through three levels, plus poster tint and lights on / off. Swipe the button left to open the command palette directly."
       },
       "queueShuffle": {
-        "noMode": "Joke has no traditional shuffle mode, and the loop button never switches to one. To listen in random order, shuffle the current queue.",
+        "noMode": "Huanhu has no traditional shuffle mode, and the loop button never switches to one. To listen in random order, shuffle the current queue.",
         "once": "Shuffling is a single action: the current queue is reordered in place and plays in the new order. Shuffle again for a different order.",
         "command": "The quickest way is a command: with the command window closed and no text field focused, press the colon key to open execute mode, then press r. You can also search “Shuffle queue” in the command window.",
         "slot": "If you use it often, drag “Shuffle queue” onto a button or onto the button island under “Progress bar buttons” in Settings · Player page, and the control bar gets a shuffle button.",
@@ -8443,7 +8445,7 @@ export default {
       "customShortcut": {
         "alt": "The left half of this row is two key caps, and only the second one is yours. Alt is drawn already pressed because it cannot be changed: this shortcut is always Alt plus one letter, so there is no way to record Ctrl+Shift+X or any other chord here.",
         "capture": "Click the second cap and it starts listening; the next key you press becomes the letter. Modifiers held on the way there are ignored, and Esc backs out without recording anything.",
-        "taken": "A letter that already opens something is refused on the spot, with the reason in red under the caps. S and {{mod}}+K belong to the command window itself, and every hotkey in the registry reserves its own — so the list of taken letters grows on its own as Joke gains shortcuts.",
+        "taken": "A letter that already opens something is refused on the spot, with the reason in red under the caps. S and {{mod}}+K belong to the command window itself, and every hotkey in the registry reserves its own — so the list of taken letters grows on its own as Huanhu gains shortcuts.",
         "clear": "Once a letter is recorded, a small ✕ appears beside the caps. It clears the binding, and the shortcut then runs nothing until you record another one.",
         "filtered": "The select on the right does not list every command. A shortcut fires from anywhere, so only commands that work anywhere may be bound to one — anything that needs a particular page or panel is left out. That is why a command you can find in the command window may simply not be here, and nothing on screen explains the gap.",
         "goesQuiet": "The same check runs when the key is pressed, not only when you pick. If a command later grows a requirement, or the registry claims your letter, the binding goes quiet rather than doing something else — so a shortcut that stopped working is worth re-picking here."
@@ -8456,14 +8458,14 @@ export default {
         "empty": "So the two are worth using for different things: the list handles whatever you happen to need, the three buttons handle what you want in the same place every time."
       },
       "replayGain": {
-        "off": "ReplayGain is a loudness tag written into the file itself. With this off, Joke ignores it and plays every song at whatever level it was mastered at — which is why one album can be far louder than the next.",
+        "off": "ReplayGain is a loudness tag written into the file itself. With this off, Huanhu ignores it and plays every song at whatever level it was mastered at — which is why one album can be far louder than the next.",
         "trackAlbum": "“Track” levels every song against every other song, so a shuffled queue stays even. “Album” applies one figure to the whole album, keeping the quiet track quiet and the loud one loud the way the record was mixed. Neither re-encodes anything — it is playback volume only.",
         "sameValue": "The control panel’s source tab carries the same buttons, and they are not a second setting: both read and write one value, so changing it in either place changes it everywhere. Neither place says so.",
         "summary": "The source tab also shows the track and album gain the song carries; without tags it says “No ReplayGain detected”."
       },
       "importExport": {
-        "scope": "This section carries the way Joke looks: the colour theme, the lyric animation and every renderer’s tuning, subtitles and fonts, the background, and the track card. That is the whole list.",
-        "notBackup": "So despite the name, it is not a backup of Joke. Playlists, the local library, playback settings, shortcuts and accounts are all outside it — restoring from one of these and expecting your music back is the mistake the name invites.",
+        "scope": "This section carries the way Huanhu looks: the colour theme, the lyric animation and every renderer’s tuning, subtitles and fonts, the background, and the track card. That is the whole list.",
+        "notBackup": "So despite the name, it is not a backup of Huanhu. Playlists, the local library, playback settings, shortcuts and accounts are all outside it — restoring from one of these and expecting your music back is the mistake the name invites.",
         "themeChoice": "Before exporting, pick which theme rides along: the AI one, the one you built yourself, or none at all. “No Theme” still carries the visual settings and leaves your colours out, which is what you want when sharing a lyric animation setup rather than a palette.",
         "clipboard": "The buttons copy rather than save a file: one gives a short code, the other the same thing as readable JSON. Paste it anywhere — a message, a note — and that is the whole config.",
         "paste": "Importing goes the other way through the same box: paste someone’s code here and the import button on the right lights up.",
@@ -8486,13 +8488,13 @@ export default {
         "hold": "Keep holding and the wipe fills the capsule from left to right; when it reaches the end you are inside that component’s tutorial — a full screen like this one. Let go too early and it cancels with nothing happening.",
         "wholePage": "You do not have to find a component: hold {{mod}} + G anywhere and you get the whole page — what is on it, where each thing sits, what you can do with it.",
         "touchBulb": "A touch screen has no hover, so that whole route is unavailable. In its place is this lightbulb in the top-right corner, and it only appears on touch devices — not finding it with a mouse is expected. It shows itself for a few seconds when you land or change pages and then folds away so it is not in the way; tap the top-right corner to call it back.",
-        "mediaKeys": "Playback goes through the system media session — SMTC on Windows, MPRIS on Linux. That means the play / previous / next keys on your keyboard work directly, so you never have to switch back to Joke while you are working in another window. The system media popup shows the current track too.",
+        "mediaKeys": "Playback goes through the system media session — SMTC on Windows, MPRIS on Linux. That means the play / previous / next keys on your keyboard work directly, so you never have to switch back to Huanhu while you are working in another window. The system media popup shows the current track too.",
         "inAppTransport": "Inside the app: Space plays and pauses, {{mod}} + ← / → move between tracks. On the player page the bare arrow keys seek five seconds. Everything else lives in the command window, or a colon away in execute mode.",
-        "shortcutK": "{{mod}} + K opens the command window. Joke keeps the whole of “finding a feature” in here — commands and settings are both searchable by name, so you never have to remember which level something is filed under.",
+        "shortcutK": "{{mod}} + K opens the command window. Huanhu keeps the whole of “finding a feature” in here — commands and settings are both searchable by name, so you never have to remember which level something is filed under.",
         "shortcutP": "{{mod}} + P opens the play queue. It is a command window too: the input line is the queue’s search box, and things like @artist: narrow it down before a bulk action.",
         "shortcutB": "{{mod}} + B goes to Lattice, which lays the whole play queue out as a poster wall. Press it inside Lattice and it goes back.",
         "shortcutG": "{{mod}} + G is what you just did: it opens the tutorial for the current page. Whenever you are lost, press it first.",
-        "hintSettings": "Know your way around Joke already? You can turn the Ponder hints off in settings, or keep them only where you have not looked yet — the switch is under Settings · General, “Ponder tutorial hints”, with three positions: always show, only where you have not looked yet, and off. The button below takes you straight there.",
+        "hintSettings": "Know your way around Huanhu already? You can turn the Ponder hints off in settings, or keep them only where you have not looked yet — the switch is under Settings · General, “Ponder tutorial hints”, with three positions: always show, only where you have not looked yet, and off. The button below takes you straight there.",
         "docs": "These four chapters are only the opening. Commands, shortcuts, online sources, the local library, visualizers and themes all have fuller write-ups on the docs site — the button below opens it."
       },
       "pages": {
@@ -8500,7 +8502,7 @@ export default {
         "gridNavigation": "Move across cards with scrolling, swiping, or arrow keys, then select the focused card to open it.",
         "gridSearch": "Start typing while a grid is active to filter what is on this page. Escape closes the filter.",
         "gridHelp": "The gear opens Help. When an update is available, its badge appears here too. Help still contains release notes and the Help-page Ponder entry.",
-        "gridTabs": "The center row holds the first-level tabs: Joke, the current online source, local music, Navidrome, and Stage; the online source's playlists, radio, explore and albums sit in the small capsule below. The online tab carries the current source's name; switch sources from the account. Lattice appears only when a play queue exists.",
+        "gridTabs": "The center row holds the first-level tabs: Huanhu, the current online source, local music, Navidrome, and Stage; the online source's playlists, radio, explore and albums sit in the small capsule below. The online tab carries the current source's name; switch sources from the account. Lattice appears only when a play queue exists.",
         "gridSearchBox": "The field on the right searches songs in the current source. Enter opens the search workspace; it does not filter the collection posters below.",
         "gridTabResult": "Changing tabs replaces the 3D rail with that source's collections and remembers the last focused position for each source.",
         "gridSourceActions": "These controls appear only when the source needs them: local import and refresh actions, playlist-file import, or a server-library reload.",
@@ -8533,7 +8535,7 @@ export default {
         "playerCommandArgument": "A command that needs an argument does not run immediately. Type its name, press space, and it folds into a pill in the input line with the cursor waiting behind it. Fill in the argument, then Enter.",
         "playerExecuteCloseFirst": "Execute mode is entered with the command window closed. Press Esc to close it first: with the window open, a colon only lands in the input line.",
         "playerExecuteMode": "Back on the player page, with focus outside any text box, press the colon key: the command window opens straight into execute mode. Inside, one key runs one command: r shuffles the queue, v volume, o settings, h help.",
-        "playerShuffleNoSwitch": "Joke has no shuffle switch. You cannot find one on the control bar because shuffle is not a mode that stays on — it is a single action: deal the current queue again, in place.",
+        "playerShuffleNoSwitch": "Huanhu has no shuffle switch. You cannot find one on the control bar because shuffle is not a mode that stays on — it is a single action: deal the current queue again, in place.",
         "playerShuffleHow": "The quickest route is to open nothing at all: press the colon key on the player page — the window opens in execute mode — then press r. The new order then stands; run it again for another one.",
         "playerShuffleSlot": "If you use it often, put “Shuffle queue” in one of the two places on the right of the control bar and it becomes one press.",
         "lattice": "Lattice lays the play queue out as one poster field. Move through the field to inspect the queue, and select a poster to act on that song. Opened from the Explore tab, it lays out that tab's albums, playlists, artists and songs instead.",
@@ -8547,15 +8549,15 @@ export default {
         "latticeLights": "Lights Off dims the wall while retaining its structure. It is only a display setting: playback and queue order are unchanged.",
         "latticePosterKeys": "Enter or Space expands a closed poster. Once open, Enter plays or pauses, Space toggles controls, and Escape collapses and clears focus first.",
         "latticePageKeys": ": + C locates the playing song, {{mod}} + P opens the queue, {{mod}} + B goes back, {{mod}} + K opens the command window; arrow keys move poster focus.",
-        "help": "Joke separates browsing, playback, commands, and options. {{mod}}+G explains the page currently in front of you; component guides appear separately when that component has special behavior.",
+        "help": "Huanhu separates browsing, playback, commands, and options. {{mod}}+G explains the page currently in front of you; component guides appear separately when that component has special behavior.",
         "helpCommands": "{{mod}} + K searches every command and setting. For options buried deep, searching the name is usually faster than remembering which level it sits on.",
         "helpOperatingModel": "Choose music in a grid, then playback continues independently in Player or Lattice. The bottom bar controls transport everywhere; Help and Options are overlays above the current page.",
         "settings": "The left side lists the categories under Interface, Music, App and Advanced. The right side contains the settings of the selected category.",
-        "settingsDirectNavigation": "You rarely need to browse every category: search the setting name in the command palette and Joke opens the exact section and anchor."
+        "settingsDirectNavigation": "You rarely need to browse every category: search the setting name in the command palette and Huanhu opens the exact section and anchor."
       },
       "playerBar": {
         "basicsAutoExpand": "It is not only hover that opens it. Whenever playback is paused and you are somewhere other than the home screen, the capsule stays expanded on its own — the moment you are most likely to want the controls is the moment it stops hiding them. Start playing again, or go back home, and it slims down.",
-        "basicsIntro": "Joke's playback controls are this one capsule. The permanent row other players put along the bottom — previous, next, shuffle, repeat, volume — has no fixed place here at all.",
+        "basicsIntro": "Huanhu's playback controls are this one capsule. The permanent row other players put along the bottom — previous, next, shuffle, repeat, volume — has no fixed place here at all.",
         "basicsPlay": "The only button that is always present is play / pause. On a wide window it sits at the far left; when the row is too narrow for one line it moves to the middle of a second row, with the two slots on either side.",
         "basicsTitle": "Changing tracks goes through the title, not a button. Hover it and arrows appear on both sides, previewing the previous and next track names — you pick where to go by reading it, not by pressing blind.",
         "basicsProgress": "Drag or click the progress bar to seek. Clicking anywhere else on the capsule does not pause: normally it opens the player page, or Lattice if playback is set to open there; when you are already on the player page and the click would not go to Lattice, it opens the command window instead; on Lattice it pulls the view back to the current song.",
@@ -8566,7 +8568,7 @@ export default {
         "heightDrag": "Once repositioning is on, hold the capsule anywhere and drag it up or down. Letting go applies it, and it is remembered.",
         "slotsIntro": "These two buttons to the right of the progress bar are not fixed, and each slot is independent.",
         "shuffleIntro": "This shuffle is not what it is elsewhere - it is not a mode that stays on.",
-        "shuffleOnce": "Press it and Joke shuffles the current queue in place, once; that order then stands. Want another? Press again.",
+        "shuffleOnce": "Press it and Huanhu shuffles the current queue in place, once; that order then stands. Want another? Press again.",
         "volumeIntro": "The bottom control bar has no permanent volume slider.",
         "volumeOpens": "Pressing here opens the volume surface inside the command palette, rather than a little slider in place.",
         "slotsHold": "Press and hold a button until the ring around it fills, or just right-click it.",
@@ -8639,7 +8641,7 @@ export default {
         "sourceLyrics": "The right end of the Lyrics row lists the lyrics this song has; click a segment to switch. With only one, the row just shows its name.",
         "sourceOffset": "“Timeline Offset” steps by 250ms, or takes a typed number; positive values make lyrics appear later. It is temporary for this playback only — for a lasting change there is a global offset in settings, and the two add up.",
         "sourceLyricsFile": "“Import / export lyrics” puts both jobs in one window: open it, then choose. “Match Online” to its left opens the window for matching lyrics.",
-        "sourceExportFormats": "The top of the window imports: lrc, vtt, ttml, qrc, yrc, krc, txt and the .fia files Joke exports. Navidrome songs cannot import, so their window only exports. The two tiles below save this song: .fia keeps word timing, translations, background vocals and your saved segmentation and imports straight back; .lrc is enhanced LRC that other players read, but those Joke-only details are dropped.",
+        "sourceExportFormats": "The top of the window imports: lrc, vtt, ttml, qrc, yrc, krc, txt and the .fia files Huanhu exports. Navidrome songs cannot import, so their window only exports. The two tiles below save this song: .fia keeps word timing, translations, background vocals and your saved segmentation and imports straight back; .lrc is enhanced LRC that other players read, but those Huanhu-only details are dropped.",
         "sourceExportBatch": "The bottom row is the batch export: it opens the export page in the command palette and saves every lyric cached on this device at once. The Lyrics row under Cache Details in Settings · Storage & backup has the same entry.",
         "coverTab": "The Cover tab is the song itself: the large cover, the title, artists and album under it, then a row of actions. There is nothing else on this tab.",
         "coverTabDetail": "Artist and album are both links into their collections. Clicking the title copies “title - artist - album” together with the source page link; {{mod}}-click opens this song's page on its source platform instead.",
@@ -8652,12 +8654,12 @@ export default {
       },
       "transition": {
         "enable": "This group is about how one song joins the next. The switch at the top is the same value as the “Smart transition” tile in the Controls tab — two places, one setting.",
-        "modes": "The transition mode has two segments: Joke Crossfade fades from one song to the next, Joke Automix analyses the audio and picks the joining point.",
+        "modes": "The transition mode has two segments: Huanhu Crossfade fades from one song to the next, Huanhu Automix analyses the audio and picks the joining point.",
         "badge": "The small tag left of the two segments is the running state: “Full” or “Compatible” means Automix is running; “Using crossfade” means a condition is missing and the app fell back to a crossfade.",
         "notice": "Automix needs song caching; “Turn song caching on” at the right end of the notice switches it on right there."
       },
       "libraryWatch": {
-        "enable": "With this on, Joke keeps an eye on the local folders you imported and runs an incremental scan whenever their files change — no going back to re-scan by hand every time you add music.",
+        "enable": "With this on, Huanhu keeps an eye on the local folders you imported and runs an incremental scan whenever their files change — no going back to re-scan by hand every time you add music.",
         "roots": "The list only unfolds below the switch, one row per watched root folder, with its real path in the small line underneath.",
         "warning": "Look at the icon on the left of each row: an eye means it is watching; an amber triangle means the watch on that folder has stopped working — a path that went away, permissions that changed. After that the scans simply stop happening, and this icon is the only sign.",
         "recheck": "When you see a triangle, press “Re-check folders” on the right: it attaches every imported folder again. The small line beside it is the time of the last automatic scan."
@@ -8667,7 +8669,7 @@ export default {
         "next": "Switch to “Append to next” and what you add slots in right behind whatever is playing, so it is up next. This changes every add-to-queue entry point in the app — the button on a card, the one that appears on a queue row, the command in the palette."
       },
       "lyricsSource": {
-        "autoBest": "With “Auto Use Best Lyric” on, Joke searches NetEase, AMLLDB, QQ and KuGou for this song and takes a perfectly matched word-by-word version when one exists. The cost is that it overrides the source you picked by hand on the source tab — if a manual pick did not stick, this is usually why.",
+        "autoBest": "With “Auto Use Best Lyric” on, Huanhu searches NetEase, AMLLDB, QQ and KuGou for this song and takes a perfectly matched word-by-word version when one exists. The cost is that it overrides the source you picked by hand on the source tab — if a manual pick did not stick, this is usually why.",
         "priority": "The two segments of “Local song lyrics priority” decide whether local or online lyrics win. When a file’s own lyrics and lyrics found online both exist, this is what settles it.",
         "globalOffset": "“Global Timing Offset” opens a full-screen ruler that moves every song’s lyrics earlier or later by one amount — usually to make up for the fixed delay of a sound card or Bluetooth.",
         "offsetSum": "The source tab has an offset of its own, “Timeline Offset”, and it is not the same thing: that one is for the current song only and is gone when you change tracks, this one is global and lasting. The two add up, so when one song is badly out, check both."
@@ -8679,7 +8681,7 @@ export default {
       "lyricExport": {
         "whatItIs": "This page packs the lyrics already on this device into one zip. It does not download new lyrics.",
         "effective": "The online cache covers online songs you have played, exported as playback shows them, so lyrics you imported or matched by hand win. The local library exports only lyrics matched online: each file is named after its audio file and placed in the zip’s local folder in the library’s own folder tree, so extracting it into the folder that holds your library puts every file beside its song. Instrumentals and songs without lyrics are skipped and listed in manifest.json.",
-        "formats": ".fia is lossless and imports straight back into Joke; LRC works anywhere but drops background vocals and segmentation. Tick both and the zip holds two folders.",
+        "formats": ".fia is lossless and imports straight back into Huanhu; LRC works anywhere but drops background vocals and segmentation. Tick both and the zip holds two folders.",
         "names": "The online lyric cache carries no song titles of its own. Songs you play record their titles as they play, and that comes first; after that, names come from playlists and queues cached on this device, and only then from the music service online, with the answer remembered for next time. With the lookup off, songs without a known title are named by ID.",
         "running": "Once started, progress shows here and the button turns into Cancel. Closing the palette cancels too: the export does not keep running in the background."
       },
@@ -8695,7 +8697,7 @@ export default {
         "windowNormal": "The biggest difference between the desktop build and the browser is these three, and none of them live inside the app: one changes where the window sits on the desktop, one lives in the system tray, and one is a second window. Start from this ordinary main window.",
         "wallpaper": "Wallpaper mode sinks it to the very bottom of the desktop: border and title bar gone, lyrics laid straight onto the desktop, with icons and other windows stacking over them as usual. The cost is the line in settings — the keyboard no longer reaches it in this mode.",
         "wallpaperExit": "Which means you cannot leave wallpaper mode by clicking the window. Use “Wallpaper Mode” in the tray menu, or search the same command in the command window.",
-        "trayIcon": "This one in the corner of the taskbar is Joke’s tray icon. Settings · Desktop can make minimising go straight to the tray — the main window leaves the taskbar, but playback does not stop and the system media keys keep working.",
+        "trayIcon": "This one in the corner of the taskbar is Huanhu’s tray icon. Settings · Desktop can make minimising go straight to the tray — the main window leaves the taskbar, but playback does not stop and the system media keys keep working.",
         "trayMenu": "Clicking the tray icon opens this column: everything you can do without opening the main window — show/hide window, open the remote window, transparent background, click-through, always on top, hide the taskbar icon, desktop lyrics, wallpaper mode, reset window, quit. In wallpaper mode it is the only way out.",
         "remote": "The remote window is a second small window; run “Toggle remote control window” in the command window to open it, or use “Remote Window” in the tray menu. It stays on top even while the main window is minimised, or sunk into the wallpaper.",
         "remoteChrome": "It carries its own set of window switches: always on top, transparent background, click-through (the mouse passes straight through to whatever is underneath), hide the taskbar icon, and auto-hiding UI. Being a separate window rather than a corner of the main one is exactly what lets those switches be independent."
@@ -8722,8 +8724,8 @@ export default {
       },
       "localGridControls": {
         "sources": "This row switches the local library between folders, albums and artists. It changes what the Grid3D rail contains; it does not switch to an online provider.",
-        "foldersAndPlaylists": "Folders preserve the imported directory structure. Playlists are not here: they live on the Joke tab of the home page, where local songs and songs from any source can share one playlist.",
-        "imports": "Import folder adds music from a directory. Importing an M3U or M3U8 playlist is on the Joke tab of the home page.",
+        "foldersAndPlaylists": "Folders preserve the imported directory structure. Playlists are not here: they live on the Huanhu tab of the home page, where local songs and songs from any source can share one playlist.",
+        "imports": "Import folder adds music from a directory. Importing an M3U or M3U8 playlist is on the Huanhu tab of the home page.",
         "refresh": "Refresh rescans imported roots for added, changed and missing files. It does not create another copy of the library."
       },
       "onlineCollectionActions": {
@@ -8735,7 +8737,7 @@ export default {
         "page": "This is the local-library GridMap. It lays the current folders, albums, or artists into one honeycomb instead of the single Grid3D rail.",
         "cards": "Drag or scroll to move across the map. Clicking a card returns to Grid3D with that collection focused; activating it opens the collection itself.",
         "openPanel": "The map can open batch selection from the title: folders show a directory tree, while albums and artists show a flat list.",
-        "batchActions": "The panel resolves selected collections into tracks. You can play them, add them to the queue, create a Joke playlist, and—on the folder map—remove selected library records.",
+        "batchActions": "The panel resolves selected collections into tracks. You can play them, add them to the queue, create a Huanhu playlist, and—on the folder map—remove selected library records.",
         "filter": "{{mod}} + F or typing filters the map. Batch selection and the folder tree follow the filtered cards, so actions affect the visible selection.",
         "back": "Back closes GridMap and returns to the local Grid3D category and focus you came from."
       },
@@ -8904,19 +8906,19 @@ export default {
   "soloist": {
     "method": {
       "standard": "Standard",
-      "standardNote": "Sign in to Spotify in the browser; Joke plays the songs itself. The equalizer, Automix and the effects that move with the music all work.",
+      "standardNote": "Sign in to Spotify in the browser; Huanhu plays the songs itself. The equalizer, Automix and the effects that move with the music all work.",
       "soloist": "Soloist",
       "soloistNote": "Sign in to Spotify in the browser; Spotify's own Soloist program plays the songs. For accounts that get no audio key. Soloist is downloaded separately, and its API key is made with a Premium account."
     },
     "setup": {
       "title": "Spotify Soloist setup",
-      "note": "Soloist is Spotify's own player, a program on this computer that sends its sound to the system output itself; Joke steers it and follows its position for the lyrics. Joke's equalizer, Automix and the effects that move with the music do not reach its sound.",
+      "note": "Soloist is Spotify's own player, a program on this computer that sends its sound to the system output itself; Huanhu steers it and follows its position for the lyrics. Huanhu's equalizer, Automix and the effects that move with the music do not reach its sound.",
       "titleStandard": "How Spotify plays",
-      "noteStandard": "Joke plays Spotify's songs itself now. If this account gets no audio key and songs fail with \"cannot play here\", you can switch to Spotify's own Soloist."
+      "noteStandard": "Huanhu plays Spotify's songs itself now. If this account gets no audio key and songs fail with \"cannot play here\", you can switch to Spotify's own Soloist."
     },
     "noKey": {
       "title": "This account gets no audio key from Spotify",
-      "note": "Spotify gives this account no audio key, so Joke's own way cannot play its songs (common for accounts made since late 2024). You can play through Spotify's own Soloist instead: download the Soloist program, make an API key with a Premium account, and pick the device once in a Spotify app. Playlists, lyrics and search are not affected."
+      "note": "Spotify gives this account no audio key, so Huanhu's own way cannot play its songs (common for accounts made since late 2024). You can play through Spotify's own Soloist instead: download the Soloist program, make an API key with a Premium account, and pick the device once in a Spotify app. Playlists, lyrics and search are not affected."
     },
     "step": {
       "program": "Soloist program",
@@ -8926,12 +8928,12 @@ export default {
       "modeSoloist": "Plays: Soloist"
     },
     "mode": {
-      "standardNote": "Joke plays Spotify's songs itself.",
+      "standardNote": "Huanhu plays Spotify's songs itself.",
       "soloistNote": "Soloist plays Spotify's songs.",
-      "noKeyNote": "Joke's own way cannot play this account's songs."
+      "noKeyNote": "Huanhu's own way cannot play this account's songs."
     },
     "program": {
-      "todo": "Download Soloist for this computer from Spotify's page, unpack it and pick the soloist program inside (soloist.exe on Windows). Joke does not include it.",
+      "todo": "Download Soloist for this computer from Spotify's page, unpack it and pick the soloist program inside (soloist.exe on Windows). Huanhu does not include it.",
       "valid": "Version {{version}}, runs until {{expires}} ({{days}} days left).",
       "expiring": "Version {{version}} stops running in {{days}} days ({{expires}}). Each build runs for 90 days: download the new one, unpack it and pick it again.",
       "unknown": "Version {{version}}. This build's date cannot be read, so when it stops running is not known. Each build runs for 90 days; then Soloist refuses to start.",
@@ -8951,7 +8953,7 @@ export default {
     "pair": {
       "done": "Paired: ready to play.",
       "waiting": "Do the two steps above first.",
-      "todo": "In a Spotify app on the same network (phone or computer), open the device list and pick \"Joke\". Once is enough: it signs in by itself afterwards.",
+      "todo": "In a Spotify app on the same network (phone or computer), open the device list and pick \"Huanhu\". Once is enough: it signs in by itself afterwards.",
       "starting": "Soloist has not started yet.",
       "startFailed": "Soloist did not start. Check the program and the key, then press Reconnect."
     },
@@ -8990,18 +8992,34 @@ export default {
     "basic": "Basic information",
     "legal": "Licence and notices",
     "appName": "App name",
-    "appNameValue": "Joke",
+    "appNameValue": "Huanhu",
     "version": "Version",
     "buildType": "Build",
     "buildTypeValue": "Personal build, based on Folia",
+    "community": "Community",
+    "communityDesc": "QQ group number, copy it on the right; questions and reports are welcome there.",
     "packageName": "Package",
     "license": "Licence",
     "licenseValue": "AGPL-3.0",
     "licenseNote": "This app is a personal build derived from the open-source Folia project and is released under the same AGPL-3.0 licence. Distributing it requires shipping the complete modified source and keeping the original copyright notices.",
     "sourceCode": "Source code",
-    "sourceCodeValue": "github.com/Jokehjh/Joke-Android",
+    "sourceCodeValue": "github.com/Jokehjh/Huanhu-Android",
     "licenseFull": "Full licence text",
     "licenseFullValue": "LICENSE (bundled with the app)",
+    "updateUnsupported": "This build has no update channel",
+    "updateDownloading": "Downloading {{percent}}%",
+    "updateVerifying": "Download complete, verifying package…",
+    "updateReady": "Downloaded, ready to install",
+    "updateInstalling": "Opening the system installer…",
+    "updatePermission": "Allow installing unknown apps; it will continue automatically",
+    "updateOpenSettings": "Open install permission",
+    "updateRetry": "Retry",
+    "updateError": {
+      "network": "Could not reach the update server",
+      "malformed": "The server has no usable version information",
+      "download": "The download failed; check the network and try again",
+      "install": "The installer did not finish — the app may not have permission to install apps"
+    },
     "contentCopyrightHint": "Songs, lyrics and artwork belong to their respective rights holders; this app provides no content of its own and only plays and displays it. Full licence text: ",
     "update": "Version update",
     "updateChannel": "Update manifest URL",
@@ -9018,5 +9036,10 @@ export default {
     "updateFailed": "Check failed — wrong URL or no network",
     "updateAvailable": "Version {{version}} available",
     "updateNotConfigured": "No update manifest URL yet",
+  },
+  "welcome": {
+    "title": "Welcome to Huanhu",
+    "tagline": "Lyrics light up line by line, ready to sing along.",
+    "start": "Get started"
   }
 } as const;

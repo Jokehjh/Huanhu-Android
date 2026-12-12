@@ -1,7 +1,6 @@
 import { MessageSquareQuote, Pin } from 'lucide-react';
 import type { CommandPaletteCommand } from '../types';
 import { createToggleCommand } from '../commandFactories';
-import { useScratchpadStore } from '../../../stores/useScratchpadStore';
 import { isStagePlaybackSong } from '../../../utils/appPlaybackGuards';
 import { markSongMoment } from '../../song-notes/songNotePin';
 import { useSongNotesStore } from '../../song-notes/useSongNotesStore';
@@ -32,15 +31,11 @@ export const songNoteCommands: CommandPaletteCommand[] = [
         'song-notes-write',
         'panel',
         'Write a comment',
-        'Open the Moments page of the scratchpad for the current song',
+        'Write a comment on the current song',
         ['comment', 'note', 'tag', 'review', '评论', '笔记', '标签', '写评论', '速记簿'],
         () => {
             useSongNotesStore.getState().view(null);
             useSongNotesStore.getState().requestCompose();
-            const scratchpad = useScratchpadStore.getState();
-            scratchpad.setTab('comments');
-            scratchpad.setExpanded(false);
-            scratchpad.setOpen(true);
         },
         { icon: MessageSquareQuote },
     ),

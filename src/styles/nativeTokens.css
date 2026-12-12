@@ -1,0 +1,153 @@
+/*
+ * JOKE × Stringers "Native" compatibility layer.
+ *
+ * Colour and type now live in tokens.css (merged from Ivory Tide / Iris Keepsake /
+ * Porcelain Deck / Fog Stack / Hertz Mosaic). This file only maps the older --jk-*
+ * names and the Folia settings kit (--st-*) onto those tokens, so every screen keeps
+ * working while reading one palette.
+ */
+
+@import "./tokens.css";
+
+html[data-jk-native='true'][data-native-surface='light'] {
+    --jk-canvas: var(--t-paper);
+    --jk-canvas-deep: var(--t-paper-deep);
+    --jk-mist: var(--t-wash-top);
+    --jk-mist-soft: var(--t-halo-ice);
+    --jk-haze: var(--t-halo-blush);
+    --jk-glow: var(--t-glow);
+    --jk-glow-soft: color-mix(in srgb, var(--t-glow) 36%, transparent);
+    --jk-well: var(--t-well);
+    --jk-hairline: var(--t-hairline);
+
+    --jk-ink: var(--t-ink);
+    --jk-ink-2: var(--t-secondary);
+    --jk-ink-3: var(--t-tertiary);
+    --jk-amber: var(--t-accent);
+    --jk-amber-strong: var(--t-accent-strong);
+    --jk-amber-soft: var(--t-accent-soft);
+    --jk-on-amber: var(--t-on-accent);
+
+    --jk-glass: var(--t-surface-frost);
+    --jk-glass-strong: var(--t-surface-frost-strong);
+    --jk-glass-clear: color-mix(in srgb, var(--t-surface) 46%, transparent);
+    --jk-glass-edge: var(--t-rim);
+    --jk-scrim: var(--t-scrim);
+
+    --jk-shadow: var(--t-shadow);
+    --jk-shadow-soft: var(--t-shadow-soft);
+    --jk-shadow-float: var(--t-shadow-float);
+}
+
+html[data-jk-native='true'][data-native-surface='dark'] {
+    --jk-canvas: var(--t-paper);
+    --jk-canvas-deep: var(--t-paper-deep);
+    --jk-mist: var(--t-wash-top);
+    --jk-mist-soft: var(--t-halo-ice);
+    --jk-haze: var(--t-halo-blush);
+    --jk-glow: var(--t-glow);
+    --jk-glow-soft: color-mix(in srgb, var(--t-glow) 18%, transparent);
+    --jk-well: var(--t-well);
+    --jk-hairline: var(--t-hairline);
+
+    --jk-ink: var(--t-ink);
+    --jk-ink-2: var(--t-secondary);
+    --jk-ink-3: var(--t-tertiary);
+    --jk-amber: var(--t-accent);
+    --jk-amber-strong: var(--t-accent-strong);
+    --jk-amber-soft: var(--t-accent-soft);
+    --jk-on-amber: var(--t-on-accent);
+
+    --jk-glass: var(--t-surface-frost);
+    --jk-glass-strong: var(--t-surface-frost-strong);
+    --jk-glass-clear: color-mix(in srgb, var(--t-surface) 40%, transparent);
+    --jk-glass-edge: var(--t-rim);
+    --jk-scrim: var(--t-scrim);
+
+    --jk-shadow: var(--t-shadow);
+    --jk-shadow-soft: var(--t-shadow-soft);
+    --jk-shadow-float: var(--t-shadow-float);
+}
+
+/* Geometry, spacing and type are appearance-independent. */
+html[data-jk-native='true'] {
+    --text-accent: var(--jk-amber) !important;
+    --text-on-accent: var(--jk-on-amber) !important;
+
+    --jk-radius-ribbon: var(--t-radius-sliver);
+    --jk-radius-control: var(--t-radius-control);
+    --jk-radius-tile: var(--t-radius-tile);
+    --jk-radius-panel: var(--t-radius-card);
+    --jk-radius-hero: var(--t-radius-hero);
+    --jk-radius-full: var(--t-radius-full);
+
+    --jk-space-page-hero: 20px;
+    --jk-space-page-list: 16px;
+    --jk-space-panel-gap: 14px;
+    --jk-space-panel-pad: 18px;
+    --jk-row-height: 54px;
+    --jk-row-two-line-height: 66px;
+
+    --jk-font-sans: var(--t-font-sans);
+    --jk-font-number: var(--t-font-mono);
+
+    --jk-type-hero: var(--t-size-hero);
+    --jk-type-figure: 64px;
+    --jk-type-tile: 36px;
+    --jk-type-title: var(--t-size-title);
+    --jk-type-key: 26px;
+    --jk-type-statement: var(--t-size-section);
+    --jk-type-row: var(--t-size-row);
+    --jk-type-note: var(--t-size-body);
+    --jk-type-label: var(--t-size-meta);
+}
+
+/*
+ * The Folia settings kit reads --st-*; these are declared with !important so a page that hands
+ * its own palette down inline (settingsTokens) still lands on this one.
+ */
+html[data-jk-native='true'] {
+    --st-win: var(--jk-glass-strong) !important;
+    --st-side: color-mix(in srgb, var(--jk-glass) 70%, transparent) !important;
+    --st-card: color-mix(in srgb, var(--jk-glass) 84%, transparent) !important;
+    --st-menu: var(--jk-glass-strong) !important;
+    --st-raise: var(--t-surface) !important;
+    --st-knob: var(--t-surface) !important;
+    --st-pv: color-mix(in srgb, var(--jk-well) 76%, transparent) !important;
+    --st-t1: var(--jk-ink) !important;
+    --st-t2: var(--jk-ink-2) !important;
+    --st-t3: var(--jk-ink-3) !important;
+    --st-line: color-mix(in srgb, var(--jk-ink) 9%, transparent) !important;
+    --st-line2: color-mix(in srgb, var(--jk-ink) 16%, transparent) !important;
+    --st-fill: color-mix(in srgb, var(--jk-ink) 6%, transparent) !important;
+    --st-fill2: color-mix(in srgb, var(--jk-ink) 10%, transparent) !important;
+    --st-track: color-mix(in srgb, var(--jk-ink) 14%, transparent) !important;
+    --st-accent: var(--jk-amber) !important;
+    --st-on-accent: var(--jk-on-amber) !important;
+    --st-glow: var(--jk-glow) !important;
+    --pn-glass: var(--jk-glass-strong) !important;
+    --pn-shadow: var(--jk-shadow) !important;
+
+    --bg-color: var(--jk-canvas) !important;
+    --text-primary: var(--jk-ink) !important;
+    --text-secondary: var(--jk-ink-2) !important;
+    --text-accent: var(--jk-amber) !important;
+    --text-on-accent: var(--jk-on-amber) !important;
+    --primary-color: var(--jk-amber) !important;
+    --accent-color: var(--jk-amber) !important;
+    --secondary-color: var(--jk-ink-2) !important;
+    --border-color: color-mix(in srgb, var(--jk-ink) 10%, transparent) !important;
+    --panel-bg: var(--jk-glass) !important;
+    --card-bg: var(--jk-glass) !important;
+    --glass-bg: var(--jk-glass) !important;
+}
+
+html[data-jk-native='true'][data-native-surface='dark'] {
+    --st-raise: var(--t-surface) !important;
+    --st-line: rgba(255, 255, 255, 0.08) !important;
+    --st-line2: rgba(255, 255, 255, 0.14) !important;
+    --st-fill: rgba(255, 255, 255, 0.07) !important;
+    --st-fill2: rgba(255, 255, 255, 0.12) !important;
+    --st-track: rgba(255, 255, 255, 0.16) !important;
+    --st-pv: rgba(255, 255, 255, 0.05) !important;
+}

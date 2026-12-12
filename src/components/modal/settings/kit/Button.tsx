@@ -43,6 +43,7 @@ export const Button: React.FC<ButtonProps> = ({ onClick, variant, icon: Icon, ti
                 type="button"
                 onClick={onClick}
                 disabled={disabled}
+                data-st-btn={variant ?? 'fill'}
                 aria-label={children ? undefined : tip}
                 // An icon alone says what it does, not to what: the row it sits in says that.
                 aria-describedby={children ? undefined : labelId}

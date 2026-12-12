@@ -1,17 +1,13 @@
-import React, { useMemo, type CSSProperties } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Segmented, Tooltip } from '../../modal/settings/kit';
-import { settingsTokens } from '../../modal/settings/kit/kitTheme';
+import { Tooltip } from '../../modal/settings/kit';
 
 // src/components/visualizer/preview/PreviewSourceSwitch.tsx
-// The choice laid over a lyric preview's top right, left of its pause button: the sample song built
-// into the window, or what the player is showing now. The kit's own Segmented, on a dark plate of
-// the pause button's colour, since it lies over the theme being previewed and not over the window.
+// The choice laid over a lyric preview's top right, left of its pause button: whether the window
+// draws what the player is showing now. One switch, so it is one pill that turns the live picture
+// on and off, the size of the pause button beside it.
 
 export type PreviewSource = 'builtin' | 'live';
-
-/** The kit's dark colours with white text, whatever the app's light or dark, as the pause button beside it. */
-const PLATE_TOKENS = { ...settingsTokens(false), '--text-primary': '#ffffff' } as CSSProperties;
 
 type PreviewSourceSwitchProps = {
     value: PreviewSource;
@@ -26,19 +22,23 @@ const PreviewSourceSwitch: React.FC<PreviewSourceSwitchProps> = ({
     value,
     onChange,
     liveEmpty,
-    className = 'absolute right-[60px] top-3 z-40 inline-flex',
+    className = 'absolute right-[52px] top-3 z-40 inline-flex',
 }) => {
     const { t } = useTranslation();
-    const options = useMemo(() => [
-        { value: 'builtin' as const, label: t('options.previewSourceBuiltin') },
-        { value: 'live' as const, label: t('options.previewSourceLive') },
-    ], [t]);
+    const live = value === 'live';
 
     return (
-        <Tooltip text={value === 'live' && liveEmpty ? t('options.previewSourceLiveEmpty') : t('options.previewSource')} className={className}>
-            <div role="group" aria-label={t('options.previewSource')} className="rounded-lg bg-black/45" style={PLATE_TOKENS}>
-                <Segmented value={value} options={options} onChange={onChange} />
-            </div>
+        <Tooltip text={live && liveEmpty ? t('options.previewSourceLiveEmpty') : t('options.previewSourceLive')} className={className}>
+            <button
+                type="button"
+                aria-pressed={live}
+                onClick={() => onChange(live ? 'builtin' : 'live')}
+                className={`st-t-fast inline-flex h-8 shrink-0 items-center rounded-full px-3 text-xs font-medium transition-colors ${
+                    live ? 'bg-white/90 text-black hover:bg-white' : 'bg-black/45 text-white hover:bg-black/65'
+                }`}
+            >
+                {t('options.previewSourceLive')}
+            </button>
         </Tooltip>
     );
 };

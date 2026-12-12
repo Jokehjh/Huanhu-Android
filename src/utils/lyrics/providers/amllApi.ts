@@ -72,7 +72,7 @@ function getAmllApiUserAgent(): string | null {
     if (typeof __APP_VERSION__ === 'undefined') {
         return null;
     }
-    return `Joke/${__APP_VERSION__}`;
+    return `Huanhu/${__APP_VERSION__}`;
 }
 
 async function requestAmllApi(url: string): Promise<{ status: number; bodyText: string }> {

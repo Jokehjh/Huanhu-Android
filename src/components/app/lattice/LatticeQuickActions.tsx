@@ -1,9 +1,7 @@
 import { type MouseEvent } from 'react';
-import { NotebookPen, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { collectToScratchpad } from '../../../stores/useScratchpadStore';
 import { canOpenPlaylistPickerFor, openAddSongsToPlaylist } from '../../../stores/useAddToPlaylistStore';
-import { isStagePlaybackSong } from '../../../utils/appPlaybackGuards';
 import type { LatticeSongTile } from './latticeModel';
 
 // src/components/app/lattice/LatticeQuickActions.tsx
@@ -27,17 +25,6 @@ const LatticeQuickActions = ({ tile, width, expanded }: LatticeQuickActionsProps
     if (width < LATTICE_QUICK_ACTIONS_MIN_WIDTH) return null;
     const { song } = tile;
     const buttons = [
-        ...(!isStagePlaybackSong(song)
-            ? [{
-                id: 'collect',
-                label: t('scratchpad.collect'),
-                icon: NotebookPen,
-                // 收进来的一行小字写从哪来的：队列海报是播放队列，探索页的海报是它所在的那一栏。
-                run: () => collectToScratchpad([song], tile.label === undefined
-                    ? { label: t('scratchpad.originQueue') }
-                    : tile.heading ? { label: t('scratchpad.originExploreSection', { section: tile.heading }) } : undefined),
-            }]
-            : []),
         ...(canOpenPlaylistPickerFor(song)
             ? [{ id: 'save-to-playlist', label: t('playlist.saveToPlaylist'), icon: Star, run: () => openAddSongsToPlaylist([song]) }]
             : []),

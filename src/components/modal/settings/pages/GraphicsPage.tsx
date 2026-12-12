@@ -5,16 +5,12 @@ import ConfirmDialog from '../../../shared/ConfirmDialog';
 import { MOTION_SURFACE_IDS, useMotionSettingsStore, type MotionSurfaceId } from '../../../../stores/useMotionSettingsStore';
 import { useDesktopSettingsStore } from '../../../../stores/useDesktopSettingsStore';
 import { usePlayerChromeSettingsStore } from '../../../../stores/usePlayerChromeSettingsStore';
-import { useThemeSettingsStore } from '../../../../stores/useThemeSettingsStore';
 import { useVisualizerSettingsStore } from '../../../../stores/useVisualizerSettingsStore';
 import type { LyricAntialias } from '../../../../types';
-import { VISUALIZER_FRAME_RATE_OPTIONS } from '../../../../utils/frameRateLimiter';
 import { LYRIC_RENDER_SCALES } from '../../../../utils/lyricRenderQuality';
 import { lyricAntialiasChoices, lyricRenderScaleChoices } from '../../../visualizer/renderQuality/LyricRenderQualityRows';
 import { NATIVE_BLUR_SUPPORTED } from '../../../../utils/nativeBlurSupport';
-import { openPerfCheck } from '../../../perfCheck/openPerfCheck';
-import { IS_ANDROID_WEBVIEW } from '../../../../utils/platform';
-import { Button, Group, Link, Reveal, Row, Segmented, Toggle, option, useSettingsKitTheme, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
+import { Group, Link, Reveal, Row, Segmented, Toggle, option, useSettingsKitTheme, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 import { GpuPreferenceRow } from './graphics/GpuPreferenceRow';
 import { useSettingsPage } from './settingsPageContext';
 
@@ -27,9 +23,6 @@ import { useSettingsPage } from './settingsPageContext';
 /** Docs page behind the "Fix lyric animation freeze on Linux" switch. */
 const CHROMIUM_FD_EXHAUSTION_DOCS_URL = 'https://folia-site.cielaniska.top/guide/chromium-fd-exhaustion';
 
-/** The rate the frame-rate cap starts at when it is switched on. */
-const FRAME_RATE_WHEN_SWITCHED_ON = 120;
-
 /** Native blur is not offered on Linux. */
 const IS_LINUX = typeof navigator !== 'undefined' && navigator.userAgent.toLowerCase().includes('linux');
 
@@ -40,12 +33,7 @@ const PERFORMANCE: SettingsGroupDef = { id: 'graphicsPerformance', titleKey: 'op
 const MOTION: SettingsGroupDef = { id: 'graphicsMotion', titleKey: 'options.reduceMotionSection' };
 
 const O = {
-    perfCheck: option(PERFORMANCE, 'perfCheck', 'options.perfCheck'),
-    staticMode: option(PERFORMANCE, 'enableStaticMode', 'options.enableStaticMode'),
-    homeBackground: option(PERFORMANCE, 'disableHomeDynamicBackground', 'options.disableHomeDynamicBackground'),
     nativeBlur: option(PERFORMANCE, 'enablePlayerPageNativeBlur', 'options.enablePlayerPageNativeBlur'),
-    frameRate: option(PERFORMANCE, 'visualizerFrameRate', 'options.visualizerFrameRate'),
-    frameRateValue: option(PERFORMANCE, 'visualizerFrameRateValue', 'options.visualizerFrameRateValue'),
     lyricRenderScale: option(PERFORMANCE, 'lyricRenderScale', 'options.lyricRenderScale'),
     lyricAntialias: option(PERFORMANCE, 'lyricAntialias', 'options.lyricAntialias'),
     backgroundThrottling: option(PERFORMANCE, 'backgroundThrottling', 'options.backgroundThrottling', { electronOnly: true }),
@@ -69,26 +57,16 @@ export const OPTIONS: SettingsOptionDef[] = [
     ...MOTION_SURFACE_IDS.map(surface => SURFACE_ROWS[surface].option),
 ];
 
-const FRAME_RATE_CHOICES = VISUALIZER_FRAME_RATE_OPTIONS.map(rate => ({ value: String(rate), label: `${rate} FPS` }));
-
 const GraphicsPage: React.FC = () => {
     const { t } = useTranslation();
     const { isDaylight } = useSettingsKitTheme();
     const { isElectron } = useSettingsPage();
-    const theme = useThemeSettingsStore(useShallow(state => ({
-        staticMode: state.staticMode,
-        homeBackgroundOff: state.disableHomeDynamicBackground,
-        setStaticMode: state.handleToggleStaticMode,
-        setHomeBackgroundOff: state.handleToggleDisableHomeDynamicBackground,
-    })));
     const nativeBlur = usePlayerChromeSettingsStore(state => state.enablePlayerPageNativeBlur);
     const setNativeBlur = usePlayerChromeSettingsStore(state => state.handleTogglePlayerPageNativeBlur);
     const backgroundThrottling = useDesktopSettingsStore(state => state.backgroundThrottling);
     const setBackgroundThrottling = useDesktopSettingsStore(state => state.handleToggleBackgroundThrottling);
     const visualizer = useVisualizerSettingsStore(useShallow(state => ({
-        frameRate: state.visualizerFrameRate,
         glowFix: state.glowBlurQuantize,
-        setFrameRate: state.handleSetVisualizerFrameRate,
         setGlowFix: state.handleToggleGlowBlurQuantize,
         renderQuality: state.lyricRenderQuality,
         setRenderQuality: state.handleSetLyricRenderQuality,
@@ -102,22 +80,10 @@ const GraphicsPage: React.FC = () => {
     })));
     // Native blur can drop frames on some GPUs, so switching it on asks first.
     const [nativeBlurAsking, setNativeBlurAsking] = useState(false);
-    const frameRateLimited = visualizer.frameRate !== 'off';
 
     return (
         <>
             <Group def={PERFORMANCE}>
-                {(isElectron || IS_ANDROID_WEBVIEW) && (
-                    <Row option={O.perfCheck} hint={t('options.perfCheckDesc')}>
-                        <Button onClick={() => openPerfCheck()}>{t('options.perfCheckRun')}</Button>
-                    </Row>
-                )}
-                <Row option={O.staticMode} hint={t('options.enableStaticModeDesc')}>
-                    <Toggle checked={theme.staticMode} onChange={theme.setStaticMode} />
-                </Row>
-                <Row option={O.homeBackground} hint={t('options.disableHomeDynamicBackgroundDesc')}>
-                    <Toggle checked={theme.homeBackgroundOff} onChange={theme.setHomeBackgroundOff} />
-                </Row>
                 {!IS_LINUX && (
                     <Row
                         option={O.nativeBlur}
@@ -128,24 +94,6 @@ const GraphicsPage: React.FC = () => {
                         <Toggle checked={nativeBlur} disabled={!NATIVE_BLUR_SUPPORTED} onChange={enabled => (enabled ? setNativeBlurAsking(true) : setNativeBlur(false))} />
                     </Row>
                 )}
-                <Row option={O.frameRate} hint={t('options.visualizerFrameRateDesc')}>
-                    <Toggle
-                        checked={frameRateLimited}
-                        onChange={enabled => visualizer.setFrameRate(enabled ? FRAME_RATE_WHEN_SWITCHED_ON : 'off')}
-                    />
-                </Row>
-                <Reveal when={frameRateLimited}>
-                    <Row sub option={O.frameRateValue}>
-                        <Segmented
-                            value={String(visualizer.frameRate)}
-                            options={FRAME_RATE_CHOICES}
-                            onChange={(value) => {
-                                const rate = VISUALIZER_FRAME_RATE_OPTIONS.find(candidate => String(candidate) === value);
-                                if (rate) visualizer.setFrameRate(rate);
-                            }}
-                        />
-                    </Row>
-                </Reveal>
                 <Row option={O.lyricRenderScale} note={t('options.lyricRenderScaleDesc')}>
                     <Segmented
                         value={String(visualizer.renderQuality.scale)}

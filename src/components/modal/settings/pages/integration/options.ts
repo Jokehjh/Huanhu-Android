@@ -10,17 +10,8 @@ export const STREAMING: SettingsGroupDef = { id: 'streaming', titleKey: 'options
 
 
 export const O = {
-    navidrome: option(SERVICES, 'navidrome', 'navidrome.enable'),
-    navidromeUrl: option(SERVICES, 'navidromeServerUrl', 'navidrome.serverUrl'),
-    navidromeUsername: option(SERVICES, 'navidromeUsername', 'navidrome.username'),
-    navidromePassword: option(SERVICES, 'navidromePassword', 'navidrome.password'),
-    sync: option(SERVICES, 'r2Sync', 'options.r2Sync'),
-    syncUrl: option(SERVICES, 'r2SyncWorkerUrl', 'options.r2SyncWorkerUrl'),
-    syncToken: option(SERVICES, 'r2SyncToken', 'options.r2SyncToken'),
     discord: option(SERVICES, 'discordRichPresence', 'options.discordRichPresence', { electronOnly: true }),
-    scrobble: option(SERVICES, 'scrobbleSettings', 'options.neteaseScrobble'),
     // 安卓专属：ColorOS 16+ 的锁屏/息屏歌词通道，由原生探测自动启用，没有手动开关。
-    colorOsLyrics: option(SERVICES, 'colorOsLyrics', 'options.colorOsLyrics'),
     transparentBackground: option(STREAMING, 'transparentPlayerBackground', 'options.transparentPlayerBackground'),
     obs: option(STREAMING, 'obsBrowserSource', 'options.obsBrowserSource', { electronOnly: true }),
     obsKeepAnimation: option(STREAMING, 'obsKeepMainWindowAnimation', 'options.obsKeepMainWindowAnimation', { electronOnly: true }),

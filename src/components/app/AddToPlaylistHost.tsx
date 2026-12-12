@@ -18,7 +18,6 @@ import {
     type AddToPlaylistPane,
 } from '../../stores/useAddToPlaylistStore';
 import { useFoliaPlaylistsStore } from '../../stores/useFoliaPlaylistsStore';
-import { useScratchpadStore } from '../../stores/useScratchpadStore';
 import { addPickedSongsToFoliaPlaylist, createFoliaPlaylistFromPickedSongs } from '../../services/foliaPlaylist/foliaPlaylistService';
 import { getTrackSourceKey } from '../../services/foliaPlaylist/trackSourceState';
 import { foliaPlaylistEntryKeyOf } from '../../library/core/collection/mutations/collectionMutationCapabilities';
@@ -101,10 +100,9 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
     // the star button answers for.
     const shownSong = usePlaybackStore(selectDisplaySong);
     const foliaPlaylists = useFoliaPlaylistsStore(state => state.playlists);
-    const { isOpen, requestedSongs, origin, close, setAvailability } = useAddToPlaylistStore(useShallow(state => ({
+    const { isOpen, requestedSongs, close, setAvailability } = useAddToPlaylistStore(useShallow(state => ({
         isOpen: state.isOpen,
         requestedSongs: state.songs,
-        origin: state.origin,
         close: state.close,
         setAvailability: state.setAvailability,
     })));
@@ -272,28 +270,12 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
         { id: 'source', label: isNavidrome ? t('navidrome.title') : onlineProviderLabel },
     ] : undefined), [isNavidrome, onlineProviderLabel, showSourcePane, t]);
 
-    // 放进 Folia 歌单之后的提示：加了几首、几首已在里面；速记簿交来的那一批带一个「清空速记簿」按钮
-    // （保存是复制，速记簿不动；规格 §10）。
+    // 放进 Folia 歌单之后的提示：加了几首、几首已在里面。
     const reportFoliaResult = (playlist: FoliaPlaylistSummary, result: Parameters<typeof describeFoliaAddResult>[0]) => {
         rememberLastFoliaPlaylistId(playlist.id);
         const message = describeFoliaAddResult(result, playlist.isFavorite ? t('localMusic.favoritePlaylist') : playlist.name, t);
         // 按下去清的是整本：只在交来的这一批就是整本、而且没有一首没收进去时才给（存一行、一组、选中的几首不给）。
-        const batchKeys = new Set(targetSongs.map(foliaPlaylistEntryKeyOf));
-        const notebook = useScratchpadStore.getState().entries;
-        const offerClear = origin === 'scratchpad' && message.type !== 'error' && result.rejected === 0
-            && notebook.length > 0 && notebook.every(entry => batchKeys.has(foliaPlaylistEntryKeyOf(entry.song)));
-        setStatusMessage({
-            ...message,
-            ...(offerClear ? {
-                actionLabel: t('foliaPlaylist.clearScratchpad'),
-                // 按完提示就收起：留着的话按钮还在，像是没清掉。
-                onAction: () => {
-                    useScratchpadStore.getState().clear();
-                    setStatusMessage(null);
-                },
-                durationMs: 8000,
-            } : {}),
-        });
+        setStatusMessage(message);
     };
 
     // The dialog only waits on the add; a failure is told here (a group of the scratchpad can be refused

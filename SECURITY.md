@@ -4,7 +4,7 @@
 
 请不要在公开 issue 里描述可被利用的漏洞。请通过 GitHub 的私密报告入口提交：
 
-**Security → Report a vulnerability**（<https://github.com/Jokehjh/Joke-Android/security/advisories/new>）
+**Security → Report a vulnerability**（<https://github.com/Jokehjh/Huanhu-Android/security/advisories/new>）
 
 如果这个入口不可用，可以直接给仓库所有者发私信或在 issue 里只写“有安全问题，需要私密渠道”，不要贴细节。
 
@@ -29,7 +29,7 @@
 - 需要设备已 root、已装 Xposed/LSPosed 等前提才能触发的问题
 - 第三方音源接口、第三方服务本身的漏洞或风控问题
 - 用户自己填写了错误的配置、把账号凭据贴到公开地方导致的风险
-- 上游 Folia 项目自身的漏洞——请报给上游；本仓库只处理 Joke 引入或改动导致的问题
+- 上游 Folia 项目自身的漏洞——请报给上游；本仓库只处理幻湖引入或改动导致的问题
 
 ## 支持的版本
 

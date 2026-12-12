@@ -1,16 +1,10 @@
 import React from 'react';
-import { getColorOsLyricsSupport } from '../../../../platform/foliaColorOsLyrics';
-import { IS_ANDROID_WEBVIEW } from '../../../../utils/platform';
 import { useTranslation } from 'react-i18next';
-import { usePlaybackReportReady, getPlaybackReportSettingProviderId } from '../../../../services/onlineMusic/playbackReportGate';
-import { useAudioSettingsStore, isPlaybackReportEnabled } from '../../../../stores/useAudioSettingsStore';
 import { usePlayerChromeSettingsStore } from '../../../../stores/usePlayerChromeSettingsStore';
 import { useStageSettingsStore } from '../../../../stores/useStageSettingsStore';
 import { Button, CopyValue, Group, Reveal, Row, Status, Toggle, Value, type SettingsOptionDef } from '../kit';
-import NavidromeRows from './integration/NavidromeRows';
 import { O, SERVICES, STREAMING } from './integration/options';
 import { DesktopStageRows, WebStageRows } from './integration/StageModeRows';
-import SyncServerRows from './integration/SyncServerRows';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/IntegrationPage.tsx
@@ -33,30 +27,12 @@ const IntegrationPage: React.FC = () => {
     const transparentPlayerBackground = usePlayerChromeSettingsStore(state => state.transparentPlayerBackground);
     const obsKeepAnimation = useStageSettingsStore(state => state.obsKeepMainWindowAnimation);
     const setObsKeepAnimation = useStageSettingsStore(state => state.handleToggleObsKeepMainWindowAnimation);
-    // Subscribed to, so the row follows the reporting account signing in or out while the page is open.
-    const canScrobble = usePlaybackReportReady();
-    // ColorOS 16+ 的锁屏歌词是原生自动启用的；这里只显示探测结果，不给手动开关。
-    const [colorOsSupport, setColorOsSupport] = React.useState<{ supported: boolean; colorOsMajor: number } | null>(null);
-    React.useEffect(() => {
-        if (!IS_ANDROID_WEBVIEW) return;
-        void getColorOsLyricsSupport().then(result => setColorOsSupport({ supported: result.supported, colorOsMajor: result.colorOsMajor }));
-    }, []);
-    // The setting is stored per source (Folium 2.0 S1); the one row is the setting of the source that takes reports.
-    const scrobbleSourceId = getPlaybackReportSettingProviderId();
-    const scrobbleEnabled = useAudioSettingsStore(state => isPlaybackReportEnabled(state, scrobbleSourceId));
-    const handleSetPlaybackReport = useAudioSettingsStore(state => state.handleSetPlaybackReport);
-    const setScrobbleEnabled = (enable: boolean) => {
-        if (scrobbleSourceId) handleSetPlaybackReport(scrobbleSourceId, enable);
-    };
 
     return (
         <>
-            <Group def={SERVICES}>
-                <NavidromeRows />
-                <SyncServerRows />
-                {isElectron && (
-                    <>
-                        <Row option={O.discord} hint={t('options.discordRichPresenceDesc')}>
+            {isElectron && (
+                <Group def={SERVICES}>
+                    <Row option={O.discord} hint={t('options.discordRichPresenceDesc')}>
                             {discord.enabled && (
                                 <Status tone={!discord.status?.enabled ? undefined : discord.status.connected ? 'ok' : 'warn'}>
                                     {t(!discord.status?.enabled
@@ -65,31 +41,12 @@ const IntegrationPage: React.FC = () => {
                                 </Status>
                             )}
                             <Toggle checked={discord.enabled} onChange={enabled => void discord.onToggle(enabled)} />
-                        </Row>
-                        <Reveal when={Boolean(discord.status?.error)}>
-                            <Row sub label={<Status tone="error">{discord.status?.error}</Status>} />
-                        </Reveal>
-                    </>
-                )}
-                {IS_ANDROID_WEBVIEW && (
-                    <Row option={O.colorOsLyrics} hint={t(colorOsSupport?.supported ? 'options.colorOsLyricsActiveDesc' : 'options.colorOsLyricsDesc')}>
-                        {colorOsSupport && (
-                            <Status tone={colorOsSupport.supported ? 'ok' : undefined}>
-                                {colorOsSupport.supported
-                                    ? `${t('options.colorOsLyricsActive')} · ColorOS ${colorOsSupport.colorOsMajor}`
-                                    : t('options.colorOsLyricsInactive')}
-                            </Status>
-                        )}
                     </Row>
-                )}
-                <Row
-                    option={O.scrobble}
-                    hint={t(canScrobble ? 'options.neteaseScrobbleDesc' : 'options.neteaseScrobbleSignInHint')}
-                    disabled={!canScrobble}
-                >
-                    <Toggle checked={scrobbleEnabled} onChange={setScrobbleEnabled} />
-                </Row>
-            </Group>
+                    <Reveal when={Boolean(discord.status?.error)}>
+                        <Row sub label={<Status tone="error">{discord.status?.error}</Status>} />
+                    </Reveal>
+                </Group>
+            )}
 
             <Group def={STREAMING}>
                 <Row option={O.transparentBackground} hint={t('options.transparentPlayerBackgroundDesc')}>

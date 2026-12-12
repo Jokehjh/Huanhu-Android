@@ -1,13 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpDown, FileUp, Hash, ListMusic, ListPlus, Loader2, NotebookPen } from 'lucide-react';
+import { ArrowUpDown, FileUp, Hash, ListMusic, ListPlus, Loader2 } from 'lucide-react';
 import DesktopGrid3DSurface, { type DesktopGrid3DAction } from './DesktopGrid3DSurface';
 import type { LocalSong, Theme } from '../../../../types';
 import type { FoliaPlaylistSummary } from '../../../../types/foliaPlaylist';
 import type { GridViewCollectionDescriptor } from '../../../../components/app/home/gridViewCollectionAdapters';
 import { openFoliaPlaylistDialog } from '../../../../components/folia-playlists/foliaPlaylistDialogStore';
 import { useDebouncedFocusSync } from '../../../../hooks/useDebouncedFocusSync';
-import { useScratchpadStore } from '../../../../stores/useScratchpadStore';
 import type { LibraryHomeActionsController, LibraryHomeListState } from '../../../core/home/homeModel.contract';
 import type { LibraryDeclaredActions } from '../../../core/suite/suite.contract';
 import { resolveFoliaHomeActions, type FoliaHomeActionId } from '../../../core/home/foliaHomeModel';
@@ -37,7 +36,6 @@ const ACTION_ICONS: Record<FoliaHomeActionId, React.ReactNode> = {
     'folia-new-playlist': <ListPlus size={13} />,
     'folia-reorder-playlists': <ArrowUpDown size={13} />,
     'folia-import-playlist': <FileUp size={13} />,
-    'folia-open-scratchpad': <NotebookPen size={13} />,
 };
 
 interface FoliaGrid3DViewProps {
@@ -85,11 +83,10 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
         if (id === 'folia-new-playlist') openFoliaPlaylistDialog('create');
         else if (id === 'folia-reorder-playlists') openFoliaPlaylistDialog('reorder');
         else if (id === 'folia-import-playlist') playlistFileInputRef.current?.click();
-        else if (id === 'folia-open-scratchpad') useScratchpadStore.getState().setOpen(true);
     };
     // 标签页签只留「打开速记簿」（新建、排序、导入是歌单的事）。
     const foliaActions = resolveFoliaHomeActions({ reorderableCount: folia.reorderableCount, importingPlaylist: actionState.importingPlaylist })
-        .filter(action => !onTags || action.id === 'folia-open-scratchpad');
+        .filter(() => !onTags);
     const tabs: DesktopGrid3DAction[] = FOLIA_HOME_SECTIONS.map(entry => ({
         id: entry.key,
         label: t(entry.labelKey),
