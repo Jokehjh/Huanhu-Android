@@ -48,6 +48,12 @@
 }
 
 /* Custom Global Styles */
+html,
+body {
+  /* 手机里页面被拖到边缘再弹回来，整页会一抽一抽地动。滚动交给页面自己管。 */
+  overscroll-behavior: none;
+}
+
 body {
   background-color: #09090b;
   color: #e4e4e7;

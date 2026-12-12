@@ -5,23 +5,23 @@ import '../../styles/welcomeSplash.css';
 
 // src/components/welcome/WelcomeSplash.tsx
 // 第一次打开、以及每次版本号变了（覆盖安装）时出现的开屏：
-// 背景是流动的湖水，十道半透明水流从四面八方聚到正中间，收成图标；
-// 图标落定后名字、说明、按钮依次浮现。点「开始体验」才从中间生成水圈，
-// 一圈水波向外扩散后进入应用——不点就停在这里，不会自己走。
+// 背景是流动的湖水，几层半透明水流从四面八方聚到正中间，收成图标；
+// 图标落定后名字、说明、按钮依次浮现。点「开始体验」中间开出一个洞，
+// 洞沿着一圈水波一直涨到四角，露出下面的软件本体——不点就停在这里，不会自己走。
 
 const STORAGE_KEY = 'huanhu.welcome.version';
-// 和 welcomeSplash.css 里的时长对齐：先让文字退场，190ms 后水面从中间荡开，
-// 780ms 长到盖满整块屏幕（一镜到底），再多留 60ms 收尾。
-const REVEAL_DELAY_MS = 190;
-const REVEAL_MS = 900;
+// 和 welcomeSplash.css 里的时长对齐：先让文字退场，160ms 后水面从中间荡开，
+// 860ms 长到盖满整块屏幕（一镜到底），再多留 60ms 收尾。
+const REVEAL_DELAY_MS = 160;
+const REVEAL_MS = 860;
 const TAIL_MS = 60;
 
 type Phase = 'enter' | 'leaving' | 'fading' | 'gone';
 
 /** 关键颜色直接写在元素上，避免被主题变量或系统强制配色冲淡。 */
-const INK = '#eafcff';
-const INK_SOFT = '#bad9e6';
-const INK_FAINT = 'rgba(186, 217, 230, 0.66)';
+const INK = '#ffffff';
+const INK_SOFT = '#dceffa';
+const INK_FAINT = 'rgba(214, 235, 245, 0.74)';
 
 /** 和 welcomeSplash.css 里的底色一致，写在这里是为了任何样式表都盖不掉。 */
 const SHELL_BACKGROUND = [
@@ -44,8 +44,6 @@ export const WelcomeSplash: React.FC = () => {
     // 会聚点要落在图标上，而不是屏幕正中：量一次图标中心相对屏幕中心的位移。
     const [focusY, setFocusY] = useState(0);
     const mark = useRef<HTMLDivElement | null>(null);
-    // index.html 的冷启动遮罩已经演过「水汇成图标」；接着那一帧走，不重播。
-    const [continuing] = useState(() => Boolean((window as unknown as { __hhColdSplash?: boolean }).__hhColdSplash));
     const reduced = useRef(false);
     const timers = useRef<number[]>([]);
     const cta = useRef<HTMLButtonElement | null>(null);
@@ -106,7 +104,7 @@ export const WelcomeSplash: React.FC = () => {
 
     return (
         <div
-            className={`jk-welcome${phase === 'leaving' ? ' is-leaving is-revealing' : ''}${phase === 'fading' ? ' is-fading' : ''}${reduced.current ? ' is-quiet' : ''}${continuing ? ' is-continuing' : ''}`}
+            className={`jk-welcome${phase === 'leaving' ? ' is-leaving is-revealing' : ''}${phase === 'fading' ? ' is-fading' : ''}${reduced.current ? ' is-quiet' : ''}`}
             role="dialog"
             aria-modal="true"
             aria-label={t('welcome.title')}
@@ -117,7 +115,11 @@ export const WelcomeSplash: React.FC = () => {
                 ['--hh-focus-y' as string]: `${focusY}px`,
             }}
         >
-            {/* 背景：流动的湖水，几道很宽的水带缓慢横移 + 一层极淡水纹 */}
+            {/* 底：单独一层不透明深湖色。无论外面套什么主题、系统怎么改配色，
+               这一层都保证底是深的，字才压得住。 */}
+            <div className="jk-welcome-veil" aria-hidden />
+
+            {/* 背景：流动的湖水，几道很宽的水带缓慢横移 */}
             <div className="jk-welcome-bg" aria-hidden>
                 <span className="hh-flow is-a" />
                 <span className="hh-flow is-b" />

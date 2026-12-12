@@ -10,6 +10,7 @@
 
 .jk-welcome {
     position: fixed;
+    color-scheme: dark;
     inset: 0;
     z-index: 2147482900;
     display: flex;
@@ -33,6 +34,16 @@
     animation: hh-welcome-in 260ms ease both;
 }
 
+/* 不透明深湖底：主题、系统强制配色都改不动它。z-index 压在内容下面，
+   只有背景图万一被老 WebView 丢掉时，这一层还在兜底。 */
+.jk-welcome-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-color: #04121b;
+    pointer-events: none;
+}
+
 /* 一镜到底：点「开始体验」后，水面从中间荡开——中间先出现一个洞，洞里已经是软件本体，
    洞沿着一圈水波往外长，长到盖满屏幕时开屏才退场。这样不会「一闪」到软件页。
    洞用 mask 的透明圆挖出来（clip-path 是「留下圆内」，正好相反，用不了）。 */
@@ -45,7 +56,7 @@
 .jk-welcome.is-revealing {
     -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--hh-hole), rgba(0, 0, 0, 0.55) calc(var(--hh-hole) + 26px), #000 calc(var(--hh-hole) + 54px));
     mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--hh-hole), rgba(0, 0, 0, 0.55) calc(var(--hh-hole) + 26px), #000 calc(var(--hh-hole) + 54px));
-    animation: hh-reveal 900ms cubic-bezier(0.42, 0.12, 0.3, 1) 190ms both, hh-late-fade 220ms linear 960ms both;
+    animation: hh-reveal 860ms cubic-bezier(0.42, 0.12, 0.3, 1) 160ms both, hh-late-fade 200ms linear 880ms both;
 }
 
 /* 收尾：不管遮罩在不在，最后两百毫秒一律淡掉，绝不留下一条边 */
@@ -250,7 +261,7 @@
     opacity: 0;
     transform: scale(1.34) rotate(-6deg);
     will-change: transform, opacity;
-    animation: hh-inflow 1240ms cubic-bezier(0.34, 0.02, 0.2, 1) 60ms both;
+    animation: hh-inflow 880ms cubic-bezier(0.34, 0.02, 0.2, 1) 40ms both;
 }
 
 .hh-inflow.is-mint {
@@ -303,7 +314,7 @@
         rgba(132, 238, 206, 0) 360deg);;
     animation-name: hh-inflow-mint;
     animation-delay: 170ms;
-    animation-duration: 1180ms;
+    animation-duration: 840ms;
 }
 
 .hh-inflow.is-sheet {
@@ -324,7 +335,7 @@
         rgba(150, 232, 210, 0) 360deg);;
     animation-name: hh-inflow-sheet;
     animation-delay: 40ms;
-    animation-duration: 1320ms;
+    animation-duration: 820ms;
 }
 
 /* 0/12/34/58/80/93/100 都站位：起手先亮，收到中途最密，最后贴进中心消失 */
@@ -417,7 +428,7 @@
     background: radial-gradient(circle, rgba(206, 250, 255, 0.52) 0%, rgba(140, 226, 250, 0.26) 38%, rgba(122, 226, 255, 0) 72%);
     opacity: 0;
     will-change: transform, opacity;
-    animation: hh-core-pulse 1180ms cubic-bezier(0.3, 0.4, 0.24, 1) 120ms both;
+    animation: hh-core-pulse 860ms cubic-bezier(0.3, 0.4, 0.24, 1) 80ms both;
 }
 
 @keyframes hh-core-pulse {
@@ -446,7 +457,7 @@
     place-items: center;
     width: clamp(104px, 30vw, 132px);
     aspect-ratio: 1;
-    animation: hh-mark-in 760ms cubic-bezier(0.2, 0.9, 0.24, 1) 820ms both;
+    animation: hh-mark-in 700ms cubic-bezier(0.2, 0.9, 0.24, 1) 700ms both;
 }
 
 .jk-welcome-icon img {
@@ -482,7 +493,7 @@
     background: radial-gradient(circle, rgba(122, 226, 255, 0.32) 0%, rgba(122, 226, 255, 0.1) 42%, rgba(122, 226, 255, 0) 68%);
     opacity: 0;
     will-change: transform, opacity;
-    animation: hh-halo-flash 1020ms cubic-bezier(0.2, 0.7, 0.3, 1) 940ms both, hh-halo-breathe 6.4s ease-in-out 2.2s infinite;
+    animation: hh-halo-flash 960ms cubic-bezier(0.2, 0.7, 0.3, 1) 820ms both, hh-halo-breathe 6.4s ease-in-out 2s infinite;
 }
 
 @keyframes hh-halo-flash {
@@ -499,14 +510,13 @@
 
 .jk-welcome-title {
     margin: 0;
-    font-size: clamp(30px, 8.6vw, 38px);
-    font-weight: 600;
+    font-size: clamp(32px, 9vw, 40px);
+    font-weight: 700;
     letter-spacing: 0.34em;
     text-indent: 0.34em;
     line-height: 1.1;
-    text-shadow: 0 8px 24px rgba(2, 12, 18, 0.45);
     will-change: transform, opacity;
-    animation: hh-rise-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 1110ms both;
+    animation: hh-rise-in 620ms cubic-bezier(0.22, 1, 0.36, 1) 980ms both;
 }
 
 .jk-welcome-tagline {
@@ -515,11 +525,11 @@
     white-space: normal;
     overflow-wrap: break-word;
     text-align: center;
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.7;
     letter-spacing: 0.02em;
     will-change: transform, opacity;
-    animation: hh-rise-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 1230ms both;
+    animation: hh-rise-in 620ms cubic-bezier(0.22, 1, 0.36, 1) 1080ms both;
 }
 
 @keyframes hh-rise-in {
@@ -541,17 +551,11 @@
     align-items: center;
     gap: 14px;
     will-change: transform, opacity;
-    animation: hh-rise-in 700ms cubic-bezier(0.22, 1, 0.36, 1) 1360ms both;
+    animation: hh-rise-in 660ms cubic-bezier(0.22, 1, 0.36, 1) 1180ms both;
 }
 
 .jk-welcome.is-leaving .jk-welcome-body,
 .jk-welcome.is-leaving .jk-welcome-foot,
-.jk-welcome.is-continuing.is-leaving .jk-welcome-body,
-.jk-welcome.is-continuing.is-leaving .jk-welcome-foot {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(1.02);
-    transition: opacity 150ms linear, transform 190ms cubic-bezier(0.4, 0, 1, 1);
-}
 
 /* 水流已经收完，离场时别再让它冒出来 */
 .jk-welcome.is-leaving .hh-converge { opacity: 0; transition: opacity 200ms linear; }
@@ -687,24 +691,7 @@
 
 /* 冷启动时 index.html 的遮罩已经把「水汇成图标」演完了：这里接着那一帧走，
    不重播汇聚、不重播图标弹跳，只让说明与按钮浮上来，避免图标闪两次。 */
-.jk-welcome.is-continuing { animation: none; }
-.jk-welcome.is-continuing .hh-converge { display: none; }
-.jk-welcome.is-continuing .jk-welcome-icon,
-.jk-welcome.is-continuing .jk-welcome-title,
-.jk-welcome.is-continuing .jk-welcome-tagline,
-.jk-welcome.is-continuing .jk-welcome-foot {
-    animation: none;
-    opacity: 1;
-    transform: none;
-}
-.jk-welcome.is-continuing.is-revealing {
-    animation: hh-reveal 900ms cubic-bezier(0.42, 0.12, 0.3, 1) 190ms both, hh-late-fade 220ms linear 960ms both;
-}
 
-.jk-welcome.is-continuing .jk-welcome-halo {
-    animation: hh-halo-breathe 6.4s ease-in-out infinite;
-    opacity: 0.4;
-}
 
 /* 系统要求减少动态效果：所有动画停住，直接显示静态一帧 */
 .jk-welcome.is-quiet *,

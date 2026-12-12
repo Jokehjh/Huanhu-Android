@@ -33,9 +33,9 @@
   }
 }
 </script>
-    <!-- 首屏加载遮罩：内联样式，随 HTML 首帧一起绘制，不等 index.css 与 JS bundle。
-         幻湖的启动：湖面一样的深色底，水波从图标后面一圈圈散开，图标落下，名字浮出。
-         由 src/utils/appSplash.ts 在 React 挂载后淡出并移除。 -->
+    <!-- 首屏加载遮罩：只有一层深湖底，随 HTML 首帧一起绘制，不等 index.css 与 JS bundle。
+         水的汇聚、图标成形、名字浮出全部交给欢迎页自己演，冷启动这里不再放第二套动画，
+         免得两边同时画、又对不齐，看起来像闪了一下。 -->
     <style>
       html,
       body {
@@ -46,272 +46,23 @@
         position: fixed;
         inset: 0;
         z-index: 2147483000;
-        display: grid;
-        place-items: center;
         background-color: #04121b;
         background-image:
           radial-gradient(120% 78% at 50% 26%, rgba(33, 116, 148, 0.42) 0%, rgba(6, 32, 45, 0) 62%),
           radial-gradient(96% 60% at 14% 88%, rgba(38, 140, 118, 0.28) 0%, rgba(4, 18, 27, 0) 70%),
           radial-gradient(90% 56% at 88% 74%, rgba(28, 92, 140, 0.3) 0%, rgba(4, 18, 27, 0) 72%),
           linear-gradient(180deg, #06202d 0%, #04121b 56%, #030d14 100%);
-        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
-        transition: opacity 320ms ease;
-      }
-
-
-      /* 汇聚的水：和欢迎页同一套水丝，冷启动第一帧就有动作，不必等 JS 跑起来 */
-      #app-splash .hh-inflow {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        width: 200vmin;
-        height: 200vmin;
-        margin-left: -100vmin;
-        margin-top: -100vmin;
-        border-radius: 50%;
-        -webkit-mask: radial-gradient(closest-side, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.62) 26%, rgba(0, 0, 0, 0.2) 58%, rgba(0, 0, 0, 0) 88%);
-        mask: radial-gradient(closest-side, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.62) 26%, rgba(0, 0, 0, 0.2) 58%, rgba(0, 0, 0, 0) 88%);
-        opacity: 0;
-        will-change: transform, opacity;
-        animation: hh-inflow 1240ms cubic-bezier(0.34, 0.02, 0.2, 1) 60ms both;
-      }
-
-      #app-splash .hh-inflow.a { background: conic-gradient(from 0deg, rgba(168,242,255,0) 0.0deg, rgba(168,242,255,0.20) 1.1deg, rgba(168,242,255,0.09) 2.4deg, rgba(168,242,255,0) 11.4deg, rgba(168,242,255,0) 31.1deg, rgba(168,242,255,0.26) 32.5deg, rgba(168,242,255,0.12) 34.3deg, rgba(168,242,255,0) 43.3deg, rgba(168,242,255,0) 62.2deg, rgba(168,242,255,0.32) 64.0deg, rgba(168,242,255,0.14) 66.2deg, rgba(168,242,255,0) 75.2deg, rgba(168,242,255,0) 93.3deg, rgba(168,242,255,0.37) 94.5deg, rgba(168,242,255,0.17) 95.9deg, rgba(168,242,255,0) 104.9deg, rgba(168,242,255,0) 124.4deg, rgba(168,242,255,0.23) 125.9deg, rgba(168,242,255,0.10) 127.8deg, rgba(168,242,255,0) 136.8deg, rgba(168,242,255,0) 155.5deg, rgba(168,242,255,0.29) 157.4deg, rgba(168,242,255,0.13) 159.7deg, rgba(168,242,255,0) 168.7deg, rgba(168,242,255,0) 186.6deg, rgba(168,242,255,0.35) 187.9deg, rgba(168,242,255,0.16) 189.4deg, rgba(168,242,255,0) 198.4deg, rgba(168,242,255,0) 210.7deg, rgba(168,242,255,0.20) 212.3deg, rgba(168,242,255,0.09) 214.3deg, rgba(168,242,255,0) 223.3deg, rgba(168,242,255,0) 241.8deg, rgba(168,242,255,0.26) 243.8deg, rgba(168,242,255,0.12) 246.2deg, rgba(168,242,255,0) 255.2deg, rgba(168,242,255,0) 272.9deg, rgba(168,242,255,0.32) 274.2deg, rgba(168,242,255,0.14) 275.9deg, rgba(168,242,255,0) 284.9deg, rgba(168,242,255,0) 304.0deg, rgba(168,242,255,0.37) 305.7deg, rgba(168,242,255,0.17) 307.8deg, rgba(168,242,255,0) 316.8deg, rgba(168,242,255,0) 335.1deg, rgba(168,242,255,0.23) 336.2deg, rgba(168,242,255,0.10) 337.5deg, rgba(168,242,255,0) 346.5deg, rgba(168,242,255,0) 360deg); }
-      #app-splash .hh-inflow.b {
-        background: conic-gradient(from 0deg, rgba(132,238,206,0) 0.0deg, rgba(132,238,206,0.13) 1.5deg, rgba(132,238,206,0.06) 3.4deg, rgba(132,238,206,0) 14.4deg, rgba(132,238,206,0) 46.9deg, rgba(132,238,206,0.17) 48.9deg, rgba(132,238,206,0.08) 51.4deg, rgba(132,238,206,0) 62.4deg, rgba(132,238,206,0) 86.8deg, rgba(132,238,206,0.21) 89.3deg, rgba(132,238,206,0.09) 92.5deg, rgba(132,238,206,0) 103.5deg, rgba(132,238,206,0) 126.7deg, rgba(132,238,206,0.24) 128.3deg, rgba(132,238,206,0.11) 130.3deg, rgba(132,238,206,0) 141.3deg, rgba(132,238,206,0) 166.6deg, rgba(132,238,206,0.15) 168.8deg, rgba(132,238,206,0.07) 171.4deg, rgba(132,238,206,0) 182.4deg, rgba(132,238,206,0) 206.5deg, rgba(132,238,206,0.19) 209.2deg, rgba(132,238,206,0.08) 212.5deg, rgba(132,238,206,0) 223.5deg, rgba(132,238,206,0) 246.4deg, rgba(132,238,206,0.22) 248.2deg, rgba(132,238,206,0.10) 250.3deg, rgba(132,238,206,0) 261.3deg, rgba(132,238,206,0) 286.3deg, rgba(132,238,206,0.13) 288.6deg, rgba(132,238,206,0.06) 291.4deg, rgba(132,238,206,0) 302.4deg, rgba(132,238,206,0) 326.2deg, rgba(132,238,206,0.17) 329.0deg, rgba(132,238,206,0.08) 332.4deg, rgba(132,238,206,0) 343.4deg, rgba(132,238,206,0) 360deg);
-        animation-name: hh-inflow-b;
-        animation-delay: 170ms;
-        animation-duration: 1180ms;
-      }
-
-      #app-splash .hh-core {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        width: 40vmin;
-        height: 40vmin;
-        margin-left: -20vmin;
-        margin-top: -20vmin;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(206, 250, 255, 0.5) 0%, rgba(140, 226, 250, 0.24) 38%, rgba(122, 226, 255, 0) 72%);
-        opacity: 0;
-        animation: hh-core 1180ms cubic-bezier(0.3, 0.4, 0.24, 1) 120ms both;
-      }
-
-      @keyframes hh-inflow {
-        0% { transform: scale(1.34) rotate(-6deg); opacity: 0; }
-        12% { opacity: 0.9; }
-        34% { transform: scale(0.98) rotate(1deg); opacity: 0.86; }
-        58% { transform: scale(0.66) rotate(7deg); opacity: 0.72; }
-        80% { transform: scale(0.38) rotate(13deg); opacity: 0.46; }
-        93% { transform: scale(0.2) rotate(17deg); opacity: 0.2; }
-        100% { transform: scale(0.1) rotate(20deg); opacity: 0; }
-      }
-
-      @keyframes hh-inflow-b {
-        0% { transform: scale(1.18) rotate(12deg); opacity: 0; }
-        14% { opacity: 0.72; }
-        38% { transform: scale(0.86) rotate(4deg); opacity: 0.68; }
-        62% { transform: scale(0.54) rotate(-4deg); opacity: 0.52; }
-        82% { transform: scale(0.3) rotate(-10deg); opacity: 0.32; }
-        100% { transform: scale(0.12) rotate(-16deg); opacity: 0; }
-      }
-
-      @keyframes hh-core {
-        0% { transform: scale(0.2); opacity: 0; }
-        26% { transform: scale(0.72); opacity: 0.72; }
-        56% { transform: scale(1); opacity: 0.9; }
-        78% { transform: scale(0.86); opacity: 0.62; }
-        100% { transform: scale(0.3); opacity: 0; }
+        transition: opacity 180ms linear;
       }
 
       #app-splash.is-hiding {
         opacity: 0;
         pointer-events: none;
       }
-
-      #app-splash .hh-wrap {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 18px;
-      }
-
-      #app-splash .hh-badge {
-        position: relative;
-        display: grid;
-        place-items: center;
-      }
-
-      /* 三圈水波，从图标下沿一圈圈推出去，错开时间，像湖面被点了一下。 */
-      #app-splash .hh-ripples {
-        position: absolute;
-        width: 150px;
-        height: 150px;
-        border-radius: 999px;
-      }
-
-      #app-splash .hh-ripples i {
-        position: absolute;
-        inset: 0;
-        border-radius: 999px;
-        border: 1px solid rgba(122, 226, 255, 0.34);
-        opacity: 0;
-        animation: hh-ripple 2800ms cubic-bezier(0.2, 0.7, 0.3, 1) 260ms infinite;
-      }
-
-      #app-splash .hh-ripples i:nth-child(2) {
-        animation-delay: 960ms;
-      }
-
-      #app-splash .hh-ripples i:nth-child(3) {
-        animation-delay: 1660ms;
-      }
-
-      #app-splash .hh-mark {
-        position: relative;
-        display: block;
-        width: clamp(84px, 23vw, 104px);
-        height: auto;
-        border-radius: 24%;
-        box-shadow: 0 18px 48px rgba(2, 32, 48, 0.7), 0 0 0 1px rgba(150, 236, 255, 0.14);
-        animation: hh-mark-in 760ms cubic-bezier(0.2, 0.9, 0.24, 1) 820ms both;
-      }
-
-      #app-splash .hh-line {
-        width: 58px;
-        height: 1px;
-        background: linear-gradient(90deg, rgba(122, 226, 255, 0) 0%, rgba(122, 226, 255, 0.55) 50%, rgba(122, 226, 255, 0) 100%);
-        animation: hh-fade-in 520ms ease 1110ms both;
-      }
-
-      #app-splash .hh-name {
-        font-size: clamp(14px, 3.6vw, 17px);
-        font-weight: 600;
-        line-height: 1;
-        letter-spacing: 0.42em;
-        text-indent: 0.42em;
-        color: rgba(228, 250, 255, 0.88);
-        animation: hh-name-in 620ms cubic-bezier(0.22, 1, 0.36, 1) 1110ms both;
-      }
-
-      /* 只动 transform / opacity：冷启动那一帧不能挂 filter，弱机上会掉帧 */
-      @keyframes hh-mark-in {
-        0% {
-          opacity: 0;
-          transform: scale(0.84) translate3d(0, 10px, 0);
-        }
-        62% {
-          opacity: 1;
-          transform: scale(1.02) translate3d(0, -1px, 0);
-        }
-        100% {
-          opacity: 1;
-          transform: scale(1) translate3d(0, 0, 0);
-        }
-      }
-
-      @keyframes hh-name-in {
-        0% {
-          opacity: 0;
-          letter-spacing: 0.62em;
-        }
-        100% {
-          opacity: 1;
-          letter-spacing: 0.42em;
-        }
-      }
-
-      @keyframes hh-fade-in {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
-      }
-
-      @keyframes hh-ripple {
-        0% {
-          transform: scale(0.52);
-          opacity: 0;
-        }
-        14% {
-          opacity: 0.9;
-        }
-        100% {
-          transform: scale(1.9);
-          opacity: 0;
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        #app-splash .hh-mark,
-        #app-splash .hh-name,
-        #app-splash .hh-line {
-          animation: none;
-          opacity: 1;
-        }
-
-        #app-splash .hh-ripples {
-          display: none;
-        }
-      }
     </style>
 </head>
   <body>
-    <div id="app-splash" role="status" aria-live="polite" aria-label="正在打开幻湖">
-      <div class="hh-inflow a" aria-hidden="true"></div>
-      <div class="hh-inflow b" aria-hidden="true"></div>
-      <div class="hh-core" aria-hidden="true"></div>
-      <div class="hh-wrap">
-        <div class="hh-badge">
-          <div class="hh-ripples" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img class="hh-mark" src="/huanhu-icon.png" alt="" draggable="false" />
-        </div>
-        <div class="hh-line" aria-hidden="true"></div>
-        <div class="hh-name">幻湖</div>
-      </div>
-    </div>
-    <script>
-      (function () {
-        // 冷启动遮罩已经在 index.html 里把「水汇成图标」演完了；React 的欢迎页接着这个画面走，
-        // 不重播一遍动画，否则图标会先出现、又消失、再出现。
-        window.__hhColdSplash = true;
-        try {
-          // 需要透明背景的入口不能盖遮罩：OBS 浏览器源会被直接推流捕获，
-          // Electron 的透明播放背景 / 壁纸窗口（main.cjs 传 splash=0）会在桌面上闪一个黑块。
-          var params = new URLSearchParams(window.location.search);
-          if (params.get('obs') === '1' || window.location.pathname === '/obs' || params.get('splash') === '0') {
-            var splash = document.getElementById('app-splash');
-            if (splash) {
-              splash.remove();
-            }
-            return;
-          }
-        } catch (error) {
-          // 探测失败时保留遮罩，React 挂载后仍会移除它。
-        }
-      })();
-
-      // 最后一道启动保险：模块包或 React 根节点一直没挂上时，别让用户对着永远转的加载动画。
-      // 12 秒后把遮罩换成可点按的重试，而不是无声无息的空白页。
-      window.setTimeout(function () {
-        var splash = document.getElementById('app-splash');
-        if (!splash) {
-          return;
-        }
-        splash.innerHTML =
-          '<div style="display:flex;flex-direction:column;align-items:center;gap:14px;' +
-          'color:#fff;font:14px/1.5 system-ui,sans-serif;text-align:center;padding:24px">' +
-          '<div style="font-size:18px;font-weight:600">启动超时</div>' +
-          '<div style="opacity:.7">启动超时，点按重新加载 / Startup timed out, tap to reload.</div></div>';
-        splash.style.cursor = 'pointer';
-        splash.addEventListener('click', function () {
-          window.location.reload();
-        });
-      }, 12000);
-    </script>
+    <div id="app-splash" role="status" aria-live="polite" aria-label="正在打开幻湖"></div>
     <div id="root"></div>
     <script type="module" src="/src/index.tsx"></script>
   </body>

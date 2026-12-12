@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12 的系统启动屏**必须有**一个图标槽位，但可以给它一张 1dp 的全透明图。
+  之前这里挂的是 @mipmap/ic_launcher，于是点开应用会先看到「一块深色底 + 正中一个带圆角
+  的图标方块」再进水流动画，中间白白多停一拍。现在槽位透明，系统启动屏只剩深湖底色，
+  和 App 自己的开屏是同一种颜色，看上去就是直接开始。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@android:color/transparent" />
+    <size android:width="1dp" android:height="1dp" />
+</shape>

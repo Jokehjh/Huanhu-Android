@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebSettings;
+import android.view.View;
 import android.webkit.WebView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -21,6 +22,9 @@ import java.io.File;
 
 public class MainActivity extends BridgeActivity {
     private long lastWebViewRecoveryAt = 0L;
+    /** 焦点回调里重套布局的最小间隔，防止 inset 反复改写把页面抖起来。 */
+    private static final long ADAPTIVE_REAPPLY_GUARD_MS = 500L;
+    private long lastAdaptiveApplyAt = 0L;
     /**
      * How many renderer rebuilds we run back to back before giving up.
      *
@@ -65,6 +69,11 @@ public class MainActivity extends BridgeActivity {
         WebSettings settings = webView.getSettings();
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        // 安卓 WebView 默认允许「拉伸回弹」：手指往下拖整页会跟着被拉出去再弹回来，
+        // 页面在边缘一抽一抽地动，看起来像在抖。界面自己的滚动交给网页处理，
+        // 这里把系统那层回弹关掉。
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setBackgroundColor(0xFF04121B);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -311,12 +320,17 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus && getBridge() != null) {
-            WebView webView = getBridge().getWebView();
-            if (webView != null) {
-                webView.post(() -> restoreAdaptiveLayout(webView));
-                webView.post(() -> PhoneFitCutout.apply(this));
-            }
+        // 焦点变化会连着来好几次（系统栏显隐、输入法、手势条都会触发）。每次都在这里
+        // 重新套一遍沉浸式布局，会把 WebView 的 inset 反复改掉，页面跟着一抽一抽。
+        // 同一个状态在 500ms 内只应用一次。
+        if (!hasFocus || getBridge() == null) return;
+        long now = SystemClock.uptimeMillis();
+        if (now - lastAdaptiveApplyAt < ADAPTIVE_REAPPLY_GUARD_MS) return;
+        lastAdaptiveApplyAt = now;
+        WebView webView = getBridge().getWebView();
+        if (webView != null) {
+            webView.post(() -> restoreAdaptiveLayout(webView));
+            webView.post(() -> PhoneFitCutout.apply(this));
         }
     }
 
