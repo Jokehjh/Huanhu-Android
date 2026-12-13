@@ -36,6 +36,13 @@
     transition: translate 480ms var(--dock-ease), scale 480ms var(--dock-ease);
 }
 
+/* 手机档的右下角是播放圆盘（DiscPlayer）的地盘：面板把手、网格的列表按钮这些常驻在右下的挂件
+   整摞往上让出它的位置，不然圆封面正好压在列表按钮身上。让出的高度 = 圆盘 56 + 上下各留 10。 */
+:root[data-bottom-layout='compact'][data-capsule='none'] .dock-companion--panel,
+:root[data-bottom-layout='compact'][data-capsule='none'] .dock-companion--grid-actions {
+    translate: 0 -76px;
+}
+
 /* 面板按钮：48 的圆缩成 40，右边贴胶囊右内边 8，竖直居中在 56 高的胶囊里（中心离底 16 + 28 = 44；原来是 32 + 24）。
    缩放的原点是按钮自己的中心，所以平移只管中心：中心离右边从 edge-pad + 24 挪到 capsule-right + 8 + 20。 */
 .dock-companion--panel.is-docked {

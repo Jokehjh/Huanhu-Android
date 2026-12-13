@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useMotionValueEvent, useTransform, type MotionValue } from 'framer-motion';
-import { Menu, Music, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { Crosshair, Menu, Music, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PlayerState } from '../../types';
 import type { LyricData } from '../../types';
 import { usePlaybackStore, selectDisplayCoverUrl } from '../../stores/usePlaybackStore';
-import { useBottomDockStore } from '../../stores/useBottomDockStore';
+import { selectWallLocate, useBottomDockStore } from '../../stores/useBottomDockStore';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
 
 // src/components/floating-player/DiscPlayer.tsx
@@ -75,6 +76,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const [lyricIndex, setLyricIndex] = useState(-1);
     const barRef = useRef<HTMLDivElement | null>(null);
 
+    const wallLocate = useBottomDockStore(selectWallLocate);
     const coverUrl = usePlaybackStore(selectDisplayCoverUrl);
     const coverSrc = (() => {
         const url = coverUrl ? getSizedCoverUrl(coverUrl, 160) : '';
@@ -195,14 +197,15 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     // 磨砂：半透明底 + 背景重模糊，底下的卡片会糊着透出来。
     const glassStyle: React.CSSProperties = isDaylight
         ? {
-            background: 'rgba(255,255,255,0.56)',
-            backdropFilter: 'blur(30px) saturate(180%)',
-            WebkitBackdropFilter: 'blur(30px) saturate(180%)',
+            // 再透一档：底子从 56% 降到 38%，靠 blur 32 + saturate 把底下的封面糊开，字仍由实色保证。
+            background: 'rgba(255,255,255,0.38)',
+            backdropFilter: 'blur(32px) saturate(190%)',
+            WebkitBackdropFilter: 'blur(32px) saturate(190%)',
         }
         : {
-            background: 'rgba(24,24,26,0.52)',
-            backdropFilter: 'blur(30px) saturate(160%)',
-            WebkitBackdropFilter: 'blur(30px) saturate(160%)',
+            background: 'rgba(22,22,24,0.34)',
+            backdropFilter: 'blur(32px) saturate(170%)',
+            WebkitBackdropFilter: 'blur(32px) saturate(170%)',
         };
 
     if (isHidden) return null;
@@ -211,7 +214,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const cardPadX = shortViewport ? 'px-3.5' : 'px-4';
     const playSize = shortViewport ? 'h-11 w-11' : 'h-[52px] w-[52px]';
 
-    return (
+    const surface = (
         <>
             {/* 卡片张开时，点卡片以外的地方收回圆盘 */}
             <AnimatePresence>
@@ -229,8 +232,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
             </AnimatePresence>
 
             <div
-                className="pointer-events-none absolute right-3 z-[60] flex flex-col items-end"
-                style={{ bottom: 'calc(10px + env(safe-area-inset-bottom))' }}
+                className="pointer-events-none fixed right-3 z-[70] flex flex-col items-end"
+                style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))' }}
             >
                 <AnimatePresence initial={false} mode="wait">
                     {open ? (
@@ -306,6 +309,19 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                     <div className="mt-0.5 truncate text-[12px] leading-4" style={{ color: subText }}>{artistLine || '\u00A0'}</div>
                                 </div>
 
+                                {wallLocate && (
+                                    <motion.button
+                                        type="button"
+                                        whileTap={{ scale: 0.9 }}
+                                        onClick={() => { setOpen(false); wallLocate.run(); }}
+                                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                                        style={{ background: softFill }}
+                                        aria-label={wallLocate.title}
+                                        title={wallLocate.title}
+                                    >
+                                        <Crosshair size={15} />
+                                    </motion.button>
+                                )}
                                 <motion.button
                                     type="button"
                                     whileTap={{ scale: 0.9 }}
@@ -379,7 +395,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                             style={{
                                 width: DISC_SIZE,
                                 height: DISC_SIZE,
-                                background: isDaylight ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.10)',
+                                background: isDaylight ? 'rgba(255,255,255,0.30)' : 'rgba(255,255,255,0.08)',
                                 borderColor: hairline,
                             }}
                             initial={{ opacity: 0, scale: 0.6, y: 14 }}
@@ -409,6 +425,10 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
             </div>
         </>
     );
+
+    // 挂到 body 上：祖先里只要有一个带 transform 的容器，fixed 就会照着它算，圆盘会被顶到半空。
+    if (typeof document === 'undefined') return null;
+    return createPortal(surface, document.body);
 };
 
 export default DiscPlayer;
