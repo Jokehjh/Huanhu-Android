@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'framer-motion';
-import { Crosshair, Menu, Music, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { Crosshair, Music, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PlayerState } from '../../types';
 import type { LyricData } from '../../types';
@@ -9,6 +9,7 @@ import { usePlaybackStore, selectDisplayCoverUrl } from '../../stores/usePlaybac
 import { selectWallLocate, useBottomDockStore } from '../../stores/useBottomDockStore';
 import { useSettingsModalStore } from '../../stores/useSettingsModalStore';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
+import { playPlayerHandoff } from './playerHandoff';
 
 // src/components/floating-player/DiscPlayer.tsx
 // 手机上那只「唱片的角」：收起时只是右下角一颗圆封面，点它才长成一张小播放卡
@@ -78,6 +79,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const [scrubbing, setScrubbing] = useState(false);
     const [lyricIndex, setLyricIndex] = useState(-1);
     const barRef = useRef<HTMLDivElement | null>(null);
+    const cardRef = useRef<HTMLDivElement | null>(null);
+    const coverRef = useRef<HTMLButtonElement | null>(null);
 
     const wallLocate = useBottomDockStore(selectWallLocate);
     // 设置窗口铺满整屏时，这颗角上的封面只会压在面板上，直接不画。
@@ -111,6 +114,31 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
         if (performance.now() < holdUntilRef.current) return;
         displayTime.set(value);
     });
+
+    // 点歌词进播放页：卡片就地长满整屏、封面飞到中间，页在幕布底下换好，一镜到底。
+    const goToPlayerWithHandoff = useCallback(() => {
+        const cardEl = cardRef.current;
+        const coverEl = coverRef.current;
+        if (!cardEl) {
+            setOpen(false);
+            onNavigateToPlayer();
+            return;
+        }
+        const rect = cardEl.getBoundingClientRect();
+        if (rect.width < 8 || rect.height < 8) {
+            setOpen(false);
+            onNavigateToPlayer();
+            return;
+        }
+        const coverRect = coverEl ? coverEl.getBoundingClientRect() : null;
+        setOpen(false);
+        playPlayerHandoff({
+            card: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+            cover: coverRect ? { left: coverRect.left, top: coverRect.top, width: coverRect.width, height: coverRect.height } : null,
+            coverUrl: coverUrl ? getSizedCoverUrl(coverUrl, 640) : null,
+            onNavigate: onNavigateToPlayer,
+        });
+    }, [coverUrl, onNavigateToPlayer]);
 
     const fillWidth = useTransform(displayTime, (value) => {
         if (!duration) return '0%';
@@ -366,6 +394,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                     {open ? (
                         <motion.div
                             key="card"
+                            ref={cardRef}
                             className="pointer-events-auto overflow-hidden rounded-[24px] border shadow-2xl"
                             style={{
                                 ...glassStyle,
@@ -425,6 +454,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                             <div className={`flex items-start gap-3 ${cardPadX} ${shortViewport ? 'pt-1' : 'pt-1.5'}`}>
                                 <motion.button
                                     type="button"
+                                    ref={coverRef}
                                     onClick={() => setOpen(false)}
                                     whileTap={{ scale: 0.94 }}
                                     className="relative shrink-0 overflow-hidden rounded-2xl shadow-md"
@@ -454,22 +484,19 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                         <Crosshair size={15} />
                                     </motion.button>
                                 )}
-                                <motion.button
-                                    type="button"
-                                    whileTap={{ scale: 0.9 }}
-                                    onClick={() => { setOpen(false); onNavigateToPlayer(); }}
-                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-                                    style={{ background: softFill }}
-                                    aria-label={t('ui.openPlayer', { defaultValue: '打开播放页' })}
-                                    title={t('ui.openPlayer', { defaultValue: '打开播放页' })}
-                                >
-                                    <Menu size={15} />
-                                </motion.button>
                             </div>
 
                             {/* 歌词和走带同一行：这句歌词靠左，三个键靠右（照主人给的那张样子排） */}
                             <div className={`flex items-center gap-3 ${cardPadX} ${shortViewport ? 'pb-2.5 pt-1' : 'pb-3 pt-1.5'}`}>
-                                <div className="min-w-0 flex-1">
+                                {/* 歌词这一条本身就是去播放页的入口：点一下就收起卡片、进播放页 */}
+                                <motion.button
+                                    type="button"
+                                    whileTap={{ scale: 0.98 }}
+                                    onClick={goToPlayerWithHandoff}
+                                    className="min-w-0 flex-1 text-left"
+                                    aria-label={t('ui.openPlayer', { defaultValue: '打开播放页' })}
+                                    title={t('ui.openPlayer', { defaultValue: '打开播放页' })}
+                                >
                                     {currentLyric ? (
                                         <div className="truncate text-[13px] font-medium leading-[19px]">{currentLyric}</div>
                                     ) : (
@@ -477,7 +504,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                             {t('ui.noLyricsAvailable', { defaultValue: '无可用歌词' })}
                                         </div>
                                     )}
-                                </div>
+                                </motion.button>
                                 <div className={`flex shrink-0 items-center ${shortViewport ? 'gap-2.5' : 'gap-3'}`}>
                                     <motion.button
                                         type="button"
