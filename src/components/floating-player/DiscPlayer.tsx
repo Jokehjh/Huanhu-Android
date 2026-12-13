@@ -280,6 +280,27 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                 )}
             </AnimatePresence>
 
+            {/* 对面那颗角：只留一块看不见的落点（56px，不画任何东西），点它就当是「把圆盘挪到这一角」。
+                画面上什么都不多，但抬手就知道该往哪儿点。 */}
+            {!open && hasSong && (
+                <button
+                    type="button"
+                    onClick={switchSide}
+                    className={`fixed z-[68] ${side === 'right' ? 'left-3' : 'right-3'}`}
+                    style={{
+                        width: DISC_SIZE,
+                        height: DISC_SIZE,
+                        bottom: 'calc(12px + env(safe-area-inset-bottom))',
+                        background: 'transparent',
+                        border: 'none',
+                        padding: 0,
+                    }}
+                    aria-label={side === 'right'
+                        ? t('ui.dockDiscLeft', { defaultValue: '把圆盘挪到左下角' })
+                        : t('ui.dockDiscRight', { defaultValue: '把圆盘挪到右下角' })}
+                />
+            )}
+
             <div
                 className="pointer-events-none fixed right-3 z-[70] flex flex-col items-end"
                 style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))' }}
@@ -477,6 +498,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                             className="pointer-events-auto relative flex items-center justify-center rounded-full border shadow-2xl backdrop-blur-xl"
                             style={{
                                 x: discDragX,
+                                // 拖动要自己吃掉横向手势，别让背后的卡片墙把它当成翻页
+                                touchAction: 'none',
                                 width: DISC_SIZE,
                                 height: DISC_SIZE,
                                 background: isDaylight ? 'rgba(255,255,255,0.30)' : 'rgba(255,255,255,0.08)',
