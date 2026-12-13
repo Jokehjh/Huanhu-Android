@@ -97,12 +97,27 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
         currentSong?.album?.name,
     ].filter(Boolean).join(' · ');
 
-    const fillWidth = useTransform(currentTime, (value) => {
+    // 拖动进度时不再一秒一秒地把播放器往后拽（那样子会出快进的沙沙声）：手指按住的这段时间，
+    // 只改 displayTime 这一个本地值给画面看，松手才真的 seek 一次。
+    const displayTime = useMotionValue(currentTime.get());
+    const scrubbingRef = useRef(false);
+    const holdUntilRef = useRef(0);
+    const scrubTimeRef = useRef(0);
+    const scrubStartXRef = useRef(0);
+    // 拖起来之后先按下暂停，手指松开再跳过去接着播：拖的这段时间是真的没声音。
+    const pausedForScrubRef = useRef(false);
+    useMotionValueEvent(currentTime, 'change', (value) => {
+        if (scrubbingRef.current) return;
+        if (performance.now() < holdUntilRef.current) return;
+        displayTime.set(value);
+    });
+
+    const fillWidth = useTransform(displayTime, (value) => {
         if (!duration) return '0%';
         return `${Math.max(0, Math.min(100, (value / duration) * 100))}%`;
     });
-    const elapsedLabel = useTransform(currentTime, (value) => formatClock(value));
-    const remainLabel = useTransform(currentTime, (value) => `-${formatClock(Math.max((duration || 0) - value, 0))}`);
+    const elapsedLabel = useTransform(displayTime, (value) => formatClock(value));
+    const remainLabel = useTransform(displayTime, (value) => `-${formatClock(Math.max((duration || 0) - value, 0))}`);
 
     // 歌词：只在换行时 setState，逐帧的时钟不进 React。
     const lyricLines = useMemo(() => (lyrics?.lines ?? []).filter(line => line.fullText?.trim()), [lyrics]);
@@ -133,32 +148,50 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
 
     const currentLyric = lyricIndex >= 0 ? lyricLines[lyricIndex]?.fullText?.trim() ?? '' : '';
 
-    const seekToClientX = useCallback((clientX: number) => {
+    const timeAtClientX = useCallback((clientX: number) => {
         const bar = barRef.current;
-        if (!bar || !duration) return;
+        if (!bar || !duration) return 0;
         const rect = bar.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(rect.width, 1)));
-        onSeek(ratio * duration);
-    }, [duration, onSeek]);
+        return ratio * duration;
+    }, [duration]);
 
     const handleScrubPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-        if (controlsDisabled) return;
+        if (controlsDisabled || !duration) return;
         event.stopPropagation();
         event.currentTarget.setPointerCapture(event.pointerId);
+        scrubbingRef.current = true;
+        pausedForScrubRef.current = false;
+        scrubStartXRef.current = event.clientX;
         setScrubbing(true);
-        seekToClientX(event.clientX);
+        scrubTimeRef.current = timeAtClientX(event.clientX);
+        displayTime.set(scrubTimeRef.current);
     };
 
     const handleScrubPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-        if (!scrubbing) return;
+        if (!scrubbingRef.current) return;
         event.stopPropagation();
-        seekToClientX(event.clientX);
+        // 真的在拖（不是按一下就点位置）才静音：这一步只做一次。
+        if (!pausedForScrubRef.current && isPlaying && Math.abs(event.clientX - scrubStartXRef.current) > 6) {
+            pausedForScrubRef.current = true;
+            onTogglePlay();
+        }
+        scrubTimeRef.current = timeAtClientX(event.clientX);
+        displayTime.set(scrubTimeRef.current);
     };
 
     const handleScrubPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
-        if (!scrubbing) return;
+        if (!scrubbingRef.current) return;
         event.stopPropagation();
+        scrubbingRef.current = false;
         setScrubbing(false);
+        // 松手才跳一次：这里是一次 seek，不会像连续拖那样把音频一段段快进、带出杂音。
+        holdUntilRef.current = performance.now() + 700;
+        onSeek(scrubTimeRef.current);
+        if (pausedForScrubRef.current) {
+            pausedForScrubRef.current = false;
+            onTogglePlay();
+        }
     };
 
     // 底部长胶囊不再渲染，右下角的挂件（面板把手、墙工具）不该再往它的右端靠，先解除停靠。
