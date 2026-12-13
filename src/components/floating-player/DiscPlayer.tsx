@@ -103,9 +103,6 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const scrubbingRef = useRef(false);
     const holdUntilRef = useRef(0);
     const scrubTimeRef = useRef(0);
-    const scrubStartXRef = useRef(0);
-    // 拖起来之后先按下暂停，手指松开再跳过去接着播：拖的这段时间是真的没声音。
-    const pausedForScrubRef = useRef(false);
     useMotionValueEvent(currentTime, 'change', (value) => {
         if (scrubbingRef.current) return;
         if (performance.now() < holdUntilRef.current) return;
@@ -161,8 +158,6 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
         event.stopPropagation();
         event.currentTarget.setPointerCapture(event.pointerId);
         scrubbingRef.current = true;
-        pausedForScrubRef.current = false;
-        scrubStartXRef.current = event.clientX;
         setScrubbing(true);
         scrubTimeRef.current = timeAtClientX(event.clientX);
         displayTime.set(scrubTimeRef.current);
@@ -171,11 +166,6 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const handleScrubPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
         if (!scrubbingRef.current) return;
         event.stopPropagation();
-        // 真的在拖（不是按一下就点位置）才静音：这一步只做一次。
-        if (!pausedForScrubRef.current && isPlaying && Math.abs(event.clientX - scrubStartXRef.current) > 6) {
-            pausedForScrubRef.current = true;
-            onTogglePlay();
-        }
         scrubTimeRef.current = timeAtClientX(event.clientX);
         displayTime.set(scrubTimeRef.current);
     };
@@ -187,11 +177,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
         setScrubbing(false);
         // 松手才跳一次：这里是一次 seek，不会像连续拖那样把音频一段段快进、带出杂音。
         holdUntilRef.current = performance.now() + 700;
+        // 只跳一次，不碰播放状态：松手后照样接着放，不会停在那儿。
         onSeek(scrubTimeRef.current);
-        if (pausedForScrubRef.current) {
-            pausedForScrubRef.current = false;
-            onTogglePlay();
-        }
     };
 
     // 底部长胶囊不再渲染，右下角的挂件（面板把手、墙工具）不该再往它的右端靠，先解除停靠。
