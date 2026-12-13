@@ -382,8 +382,29 @@ export const GridView: React.FC<GridViewProps> = ({
     const layoutConfig = useMemo(() => {
         const width = containerSize.width;
         const box = resolveGridViewCardBox(width, cardScale);
-        return squareCards ? squareGridCardBox(box) : box;
-    }, [containerSize.width, squareCards, cardScale]);
+        const sized = squareCards ? squareGridCardBox(box) : box;
+        // 横屏矮窗（手机横过来）：卡片按窗高收，卡与卡之间只留一道窄缝。
+        // 不再等「手机适配」那个开关——开关关着的时候，桌面那档 220×330 在 420 高的屏上照样占掉大半屏。
+        const shortLandscape = containerSize.height > 0
+            && containerSize.height <= 560
+            && containerSize.width > containerSize.height;
+        if (!shortLandscape) return sized;
+        // 封面收到窗高的三成半（120–190 之间），高按原比例跟着收；间距单独定：
+        // 横着只留一小道缝，竖着沿用原来的九成半，整片看起来是连在一起的，不是散开的。
+        const cardWidth = Math.round(Math.min(190, Math.max(120, containerSize.height * 0.36)));
+        const cardHeight = squareCards ? cardWidth : Math.round(cardWidth * 1.5);
+        const shrink = cardWidth / sized.cardWidth;
+        return {
+            ...sized,
+            cardWidth,
+            cardHeight,
+            spacingX: Math.round(cardWidth * 1.08),
+            spacingY: Math.round(cardHeight * 0.96),
+            maxDistance: Math.round(sized.maxDistance * shrink),
+            lodStart: Math.round(sized.lodStart * shrink),
+            lodEnd: Math.round(sized.lodEnd * shrink),
+        };
+    }, [containerSize.width, containerSize.height, squareCards, cardScale]);
 
     // Dynamically calculate visible clipping radius centered on (0,0) viewport coordinates
     const clipRadius = useMemo(() => {
