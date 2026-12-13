@@ -7,6 +7,7 @@ import { PlayerState } from '../../types';
 import type { LyricData } from '../../types';
 import { usePlaybackStore, selectDisplayCoverUrl } from '../../stores/usePlaybackStore';
 import { selectWallLocate, useBottomDockStore } from '../../stores/useBottomDockStore';
+import { useSettingsModalStore } from '../../stores/useSettingsModalStore';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
 
 // src/components/floating-player/DiscPlayer.tsx
@@ -79,6 +80,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const barRef = useRef<HTMLDivElement | null>(null);
 
     const wallLocate = useBottomDockStore(selectWallLocate);
+    // 设置窗口铺满整屏时，这颗角上的封面只会压在面板上，直接不画。
+    const settingsOpen = useSettingsModalStore(state => state.settingsModalState.isOpen);
     const coverUrl = usePlaybackStore(selectDisplayCoverUrl);
     const coverSrc = (() => {
         const url = coverUrl ? getSizedCoverUrl(coverUrl, 160) : '';
@@ -252,7 +255,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
             WebkitBackdropFilter: 'blur(32px) saturate(170%)',
         };
 
-    if (isHidden) return null;
+    if (isHidden || settingsOpen) return null;
 
     const cardWidth = Math.min(shortViewport ? 322 : CARD_MAX_WIDTH, Math.max(viewportWidth - 24, 180));
     // 容器右端永远贴着 right-3（12px），所以要挪到左边就是「视口宽 − 两侧 12px − 自己的宽」。
@@ -265,6 +268,21 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
 
     const surface = (
         <>
+            {/* 玻璃里的水光：两团软光点各走各的弧，慢慢错开，看着像有一层水在玻璃后面淌。
+                只动 transform（合成层里跑），没有 filter，卡片上的模糊和取词不受影响。 */}
+            <style>{`
+                .hh-glass-flow { position: absolute; inset: -40%; pointer-events: none; overflow: hidden; }
+                /* 斜着扫过去的一道水光 */
+                .hh-glass-flow::before { content: ''; position: absolute; inset: 0; }
+                /* 两团软光点，慢一档，和扫光错开 */
+                .hh-glass-flow::after { content: ''; position: absolute; inset: 0; }
+                .hh-glass-flow--light::before { background: linear-gradient(104deg, transparent 34%, rgba(255,255,255,0.34) 46%, rgba(255,255,255,0.12) 53%, transparent 64%); animation: hh-sheen 7.5s ease-in-out infinite; }
+                .hh-glass-flow--dark::before { background: linear-gradient(104deg, transparent 34%, rgba(255,255,255,0.13) 46%, rgba(255,255,255,0.05) 53%, transparent 64%); animation: hh-sheen 7.5s ease-in-out infinite; }
+                .hh-glass-flow--light::after { background: radial-gradient(36% 44% at 30% 26%, rgba(255,255,255,0.42), transparent 70%), radial-gradient(32% 38% at 72% 74%, rgba(255,255,255,0.28), transparent 72%); animation: hh-flow-a 11s ease-in-out infinite alternate; }
+                .hh-glass-flow--dark::after { background: radial-gradient(36% 44% at 30% 26%, rgba(255,255,255,0.14), transparent 70%), radial-gradient(32% 38% at 72% 74%, rgba(255,255,255,0.09), transparent 72%); animation: hh-flow-a 11s ease-in-out infinite alternate; }
+                @keyframes hh-sheen { 0% { transform: translate3d(-38%, 0, 0); } 55% { transform: translate3d(6%, 0, 0); } 100% { transform: translate3d(38%, 0, 0); } }
+                @keyframes hh-flow-a { 0% { transform: translate3d(-6%, -8%, 0) scale(1.1); } 100% { transform: translate3d(8%, 10%, 0) scale(1.26); } }
+            `}</style>
             {/* 卡片张开时，点卡片以外的地方收回圆盘 */}
             <AnimatePresence>
                 {open && (
@@ -340,6 +358,9 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                 if (info.offset.y > DISMISS_DRAG_PX || info.velocity.y > 700) setOpen(false);
                             }}
                         >
+                            {/* 玻璃里那层慢慢流的水光：只动 transform，不重绘，安卓 WebView 也扛得住 */}
+                            <span aria-hidden className={`hh-glass-flow ${isDaylight ? 'hh-glass-flow--light' : 'hh-glass-flow--dark'}`} />
+                            <div className="relative z-[1] flex flex-col">
                             {/* 进度：两头钟点，中间一条能拖的细线 */}
                             <div className={`flex items-center gap-2 ${cardPadX} ${shortViewport ? 'pt-2' : 'pt-2.5'}`}>
                                 <motion.span className="w-9 shrink-0 text-[11px] tabular-nums" style={{ color: subText }}>{elapsedLabel}</motion.span>
@@ -417,57 +438,53 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                 </motion.button>
                             </div>
 
-                            {/* 歌词：当前句 + 下一句；没有歌词就说没有 */}
-                            {/* 只留当前这一句：下一句不再挤在下面，整块往下让开一行的高度 */}
-                            <div className={`${cardPadX} ${shortViewport ? 'min-h-[26px] pt-1.5' : 'min-h-[30px] pt-2'}`}>
-                                {currentLyric ? (
-                                    <div className="truncate text-[13px] font-medium leading-[19px]">{currentLyric}</div>
-                                ) : (
-                                    <div className="truncate text-[12.5px] leading-[19px]" style={{ color: subText }}>
-                                        {t('ui.noLyricsAvailable', { defaultValue: '无可用歌词' })}
-                                    </div>
-                                )}
+                            {/* 歌词和走带同一行：这句歌词靠左，三个键靠右（照主人给的那张样子排） */}
+                            <div className={`flex items-center gap-3 ${cardPadX} ${shortViewport ? 'pb-2.5 pt-1' : 'pb-3 pt-1.5'}`}>
+                                <div className="min-w-0 flex-1">
+                                    {currentLyric ? (
+                                        <div className="truncate text-[13px] font-medium leading-[19px]">{currentLyric}</div>
+                                    ) : (
+                                        <div className="truncate text-[12.5px] leading-[19px]" style={{ color: subText }}>
+                                            {t('ui.noLyricsAvailable', { defaultValue: '无可用歌词' })}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className={`flex shrink-0 items-center ${shortViewport ? 'gap-2.5' : 'gap-3'}`}>
+                                    <motion.button
+                                        type="button"
+                                        whileTap={trackNavigation?.canPrev ? { scale: 0.86 } : undefined}
+                                        disabled={!trackNavigation?.canPrev || controlsDisabled}
+                                        onClick={() => trackNavigation?.onPrev()}
+                                        className="flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-30"
+                                        aria-label={t('ui.previousTrack', { defaultValue: '上一首' })}
+                                    >
+                                        <SkipBack size={18} fill="currentColor" />
+                                    </motion.button>
+                                    <motion.button
+                                        type="button"
+                                        whileTap={{ scale: 0.92 }}
+                                        disabled={!canTogglePlay || controlsDisabled}
+                                        onClick={onTogglePlay}
+                                        className={`flex ${playSize} items-center justify-center rounded-full shadow-lg disabled:opacity-40`}
+                                        style={{ background: isDaylight ? '#1c1c1e' : 'var(--text-primary)', color: isDaylight ? '#fff' : 'var(--bg-color)' }}
+                                        aria-label={isPlaying ? t('ui.pause', { defaultValue: '暂停' }) : t('ui.play', { defaultValue: '播放' })}
+                                    >
+                                        {isPlaying
+                                            ? <Pause size={19} fill="currentColor" />
+                                            : <Play size={19} fill="currentColor" className="ml-0.5" />}
+                                    </motion.button>
+                                    <motion.button
+                                        type="button"
+                                        whileTap={trackNavigation?.canNext ? { scale: 0.86 } : undefined}
+                                        disabled={!trackNavigation?.canNext || controlsDisabled}
+                                        onClick={() => trackNavigation?.onNext()}
+                                        className="flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-30"
+                                        aria-label={t('ui.nextTrack', { defaultValue: '下一首' })}
+                                    >
+                                        <SkipForward size={18} fill="currentColor" />
+                                    </motion.button>
+                                </div>
                             </div>
-
-                            {/* 上一首 / 播放·暂停 / 下一首 */}
-                            {/* 三个键整组往右让一点、彼此靠近一点：用内联位移，免得这条工具类在打包时没被扫到 */}
-                            <div
-                                className={`flex items-center justify-center ${cardPadX} ${shortViewport ? 'gap-4 pb-2 pt-0.5' : 'gap-4 pb-2.5 pt-1'}`}
-                                style={{ transform: `translateX(${shortViewport ? 12 : 20}px)` }}
-                            >
-                                <motion.button
-                                    type="button"
-                                    whileTap={trackNavigation?.canPrev ? { scale: 0.86 } : undefined}
-                                    disabled={!trackNavigation?.canPrev || controlsDisabled}
-                                    onClick={() => trackNavigation?.onPrev()}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-30"
-                                    aria-label={t('ui.previousTrack', { defaultValue: '上一首' })}
-                                >
-                                    <SkipBack size={18} fill="currentColor" />
-                                </motion.button>
-                                <motion.button
-                                    type="button"
-                                    whileTap={{ scale: 0.92 }}
-                                    disabled={!canTogglePlay || controlsDisabled}
-                                    onClick={onTogglePlay}
-                                    className={`flex ${playSize} items-center justify-center rounded-full shadow-lg disabled:opacity-40`}
-                                    style={{ background: isDaylight ? '#1c1c1e' : 'var(--text-primary)', color: isDaylight ? '#fff' : 'var(--bg-color)' }}
-                                    aria-label={isPlaying ? t('ui.pause', { defaultValue: '暂停' }) : t('ui.play', { defaultValue: '播放' })}
-                                >
-                                    {isPlaying
-                                        ? <Pause size={19} fill="currentColor" />
-                                        : <Play size={19} fill="currentColor" className="ml-0.5" />}
-                                </motion.button>
-                                <motion.button
-                                    type="button"
-                                    whileTap={trackNavigation?.canNext ? { scale: 0.86 } : undefined}
-                                    disabled={!trackNavigation?.canNext || controlsDisabled}
-                                    onClick={() => trackNavigation?.onNext()}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-30"
-                                    aria-label={t('ui.nextTrack', { defaultValue: '下一首' })}
-                                >
-                                    <SkipForward size={18} fill="currentColor" />
-                                </motion.button>
                             </div>
                         </motion.div>
                     ) : (
