@@ -850,33 +850,34 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                                             <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent opacity-0 hover:opacity-100 transition-opacity" />
                                         </div>
                                     ) : (
+                                        // 一张就是那一块封面，外面那圈白卡（内边距 + 白底 + 描边）去掉了：
+                                        // 名字和副标压在这块封面的左下角，底下一道浅渐变把字托住。
                                         <div
                                             {...{ [MORPH_FRAME_ATTR]: '' }}
-                                            className="rounded-xl border p-4 flex flex-col items-center backdrop-blur-md shadow-lg hover:shadow-2xl theme-polaroid-card"
-                                            style={{ width: coverSize }}
+                                            className="relative aspect-square overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl"
+                                            style={{ width: coverSize, height: coverSize }}
                                         >
-                                            <div className="w-full aspect-square rounded-lg overflow-hidden bg-zinc-800/20 relative shadow-inner mb-4 flex items-center justify-center">
-                                                {item.coverUrl && loadedIndices.has(index) ? (
-                                                    <img src={getSizedCoverUrl(item.coverUrl, coverSize)} alt={typeof displayName === 'string' ? displayName : ''} loading="lazy" decoding="async" className="w-full h-full object-cover pointer-events-none select-none" />
-                                                ) : (
+                                            {item.coverUrl && loadedIndices.has(index) ? (
+                                                <img src={getSizedCoverUrl(item.coverUrl, coverSize)} alt={typeof displayName === 'string' ? displayName : ''} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover pointer-events-none select-none" />
+                                            ) : (
+                                                <div className="absolute inset-0 flex items-center justify-center bg-zinc-800/20">
                                                     <Disc size={64} className="opacity-20" />
-                                                )}
-                                            </div>
-
-                                            <div className="w-full text-left pt-2 min-w-0">
-                                                <h3 {...{ [CARD_TITLE_ATTR]: '' }} className="font-bold text-sm truncate max-w-full tracking-tight">
+                                                </div>
+                                            )}
+                                            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex min-w-0 flex-col gap-0.5 bg-gradient-to-t from-black/70 via-black/35 to-transparent px-3 pb-2.5 pt-10">
+                                                <h3 {...{ [CARD_TITLE_ATTR]: '' }} className="max-w-full truncate text-sm font-bold tracking-tight text-white">
                                                     {displayName}
                                                 </h3>
                                                 {secondaryText && (
                                                     <p
-                                                        className={`text-xs opacity-50 max-w-full mt-1 font-medium ${folderPath ? 'line-clamp-2 break-words' : 'truncate'}`}
+                                                        className={`max-w-full text-[11px] font-medium text-white/75 ${folderPath ? 'line-clamp-2 break-words' : 'truncate'}`}
                                                         title={folderPath || undefined}
                                                     >
                                                         {secondaryText}
                                                     </p>
                                                 )}
                                                 {summaryText && (
-                                                    <p className="text-[10px] leading-snug opacity-45 mt-2 line-clamp-2">
+                                                    <p className="line-clamp-2 text-[10px] leading-snug text-white/55">
                                                         {summaryText}
                                                     </p>
                                                 )}
