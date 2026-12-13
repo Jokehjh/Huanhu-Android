@@ -103,6 +103,9 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const scrubbingRef = useRef(false);
     const holdUntilRef = useRef(0);
     const scrubTimeRef = useRef(0);
+    // 拖进度这一手别被卡片当成「往下拖收起」：按下就锁住，抬手 150ms 后再解锁。
+    const scrubGuardRef = useRef(false);
+    const scrubGuardTimer = useRef<number | undefined>(undefined);
     useMotionValueEvent(currentTime, 'change', (value) => {
         if (scrubbingRef.current) return;
         if (performance.now() < holdUntilRef.current) return;
@@ -158,6 +161,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
         event.stopPropagation();
         event.currentTarget.setPointerCapture(event.pointerId);
         scrubbingRef.current = true;
+        scrubGuardRef.current = true;
+        window.clearTimeout(scrubGuardTimer.current);
         setScrubbing(true);
         scrubTimeRef.current = timeAtClientX(event.clientX);
         displayTime.set(scrubTimeRef.current);
@@ -179,6 +184,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
         holdUntilRef.current = performance.now() + 700;
         // 只跳一次，不碰播放状态：松手后照样接着放，不会停在那儿。
         onSeek(scrubTimeRef.current);
+        window.clearTimeout(scrubGuardTimer.current);
+        scrubGuardTimer.current = window.setTimeout(() => { scrubGuardRef.current = false; }, 150);
     };
 
     // 底部长胶囊不再渲染，右下角的挂件（面板把手、墙工具）不该再往它的右端靠，先解除停靠。
@@ -371,10 +378,12 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.78, y: 18 }}
                             transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.9 }}
-                            drag="y"
+                            drag={scrubbing ? false : 'y'}
                             dragConstraints={{ top: 0, bottom: 0 }}
                             dragElastic={{ top: 0, bottom: 0.5 }}
                             onDragEnd={(_, info) => {
+                                // 这一手是从进度条上开始的（手指挪下一点也会被当成下拖）：不许收起
+                                if (scrubGuardRef.current) return;
                                 if (info.offset.y > DISMISS_DRAG_PX || info.velocity.y > 700) setOpen(false);
                             }}
                         >
