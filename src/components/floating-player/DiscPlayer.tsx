@@ -133,9 +133,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
         const coverRect = coverEl ? coverEl.getBoundingClientRect() : null;
         setOpen(false);
         playPlayerHandoff({
-            card: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
             cover: coverRect ? { left: coverRect.left, top: coverRect.top, width: coverRect.width, height: coverRect.height } : null,
-            coverUrl: coverUrl ? getSizedCoverUrl(coverUrl, 640) : null,
+            coverUrl: coverUrl ? getSizedCoverUrl(coverUrl, 1200) : null,
             onNavigate: onNavigateToPlayer,
         });
     }, [coverUrl, onNavigateToPlayer]);
