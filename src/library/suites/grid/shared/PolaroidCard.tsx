@@ -134,6 +134,12 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
             )
         );
 
+        // 卡片全是同一个大小：标题搬到了封面左下角、两行截断，底下只剩一行按钮，
+        // 框子不再跟着字数长高（从前长到 1.18 倍，正好把上下两张压住）。
+        const scaleFactor = 1.0;
+        const dynamicWidth = cardWidth * scaleFactor;
+        const dynamicHeight = cardHeight * scaleFactor;
+
         const handleCardClick = (e: React.MouseEvent) => {
             if (isEditMode) {
                 e.stopPropagation();
@@ -277,7 +283,7 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
 
                     {/* 歌名压在封面左下角，底下垫一层渐变，字才看得清 */}
                     <div className="absolute inset-x-0 bottom-0 z-10 pointer-events-none" style={{ backgroundImage: fullBleedScrim(isDaylight) }} />
-                    <div className="absolute inset-x-0 bottom-0 z-10 px-2 pb-1.5 pt-4 text-left">
+                    <div className="absolute inset-x-0 bottom-0 z-10 px-2 pb-1.5 pt-3 text-left">
                         <div className="group/song-title relative max-w-full">
                             <div
                                 {...{ [CARD_TITLE_ATTR]: '' }}
