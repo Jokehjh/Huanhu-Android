@@ -91,7 +91,10 @@ export const useFoliaHexViewport = ({
         const worldY = -dy;
         const centerCube = pixelToCubeCenter(worldX, worldY, spacingX, spacingY);
         const centerKey = toCubeKey(centerCube);
-        if (!force && centerKey === lastVisibleCenterKeyRef.current && coords === lastVisibleCoordsRef.current) return;
+        // 一个空的可见列表从来不算「已经算对了」：上一轮可能是在容器还没量出尺寸时算的，
+        // 也可能是一次被更近的 transition 顶掉的更新。碰上就重算，别让画面停在空白上。
+        const hadNothing = renderedIndexesRef.current.length === 0;
+        if (!force && !hadNothing && centerKey === lastVisibleCenterKeyRef.current && coords === lastVisibleCoordsRef.current) return;
         lastVisibleCoordsRef.current = coords;
 
         const nextIndexes = resolveVisibleHexIndexes(
@@ -116,6 +119,11 @@ export const useFoliaHexViewport = ({
 
         lastVisibleCenterKeyRef.current = centerKey;
         renderedIndexesRef.current = nextIndexes;
+        if (hadNothing) {
+            // 从空白里出来的这一笔要立刻落地：放进 transition 里，一次返回动画就能把它顶掉。
+            setRenderedIndexes(nextIndexes);
+            return;
+        }
         startTransition(() => {
             setRenderedIndexes(nextIndexes);
         });

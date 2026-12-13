@@ -930,6 +930,23 @@ export const GridView: React.FC<GridViewProps> = ({
         }, delayMs);
     }, [commitFocusedIndex]);
 
+    // 容器尺寸落定之后再看一遍视口：从别的页面退回来时，容器的宽高可能还没量出来，
+    // 那一刻算出来的可见卡片是空的；而尺寸改了、卡与卡的间距却常常没改（竖屏还是那一档），
+    // 上面那个只认间距的 effect 就不会再跑，画面就停在一片空白上，只在边上露出一张。
+    // 这里按当前聚焦的那张重新落位、并强制重算一遍可见卡片。
+    useEffect(() => {
+        if (containerSize.width <= 0 || containerSize.height <= 0) return;
+        if (gridItems.length === 0 || baseCoords.length === 0) return;
+        const index = Math.max(0, Math.min(focusedIndexRef.current, baseCoords.length - 1));
+        const coord = baseCoords[index];
+        const targetX = -coord.baseX;
+        const targetY = -coord.baseY;
+        dragX.set(targetX);
+        dragY.set(targetY);
+        wheelTargetRef.current = { x: targetX, y: targetY };
+        updateRenderedIndexesForViewport(targetX, targetY, true);
+    }, [containerSize.width, containerSize.height, gridItems.length, baseCoords.length]);
+
     // Keep the focused card centred when the spacing of the cards changes (the window crossed a
     // size breakpoint): the offset the grid stands at then points somewhere else. Cards that
     // join the ones there move nothing: every card keeps its place, and so does the view.
@@ -988,6 +1005,14 @@ export const GridView: React.FC<GridViewProps> = ({
         hasRestoredNavigationRef.current = true;
         pendingRestoreStateRef.current = null;
     }, [baseCoords, collectionView.findEntryIndex, commitFocusedIndex, dragX, dragY, gridItems.length, matchIndexes, updateRenderedIndexesForViewport]);
+
+    // 兜底：有卡片、尺寸也有，可见列表却是空的——再算一次。一次就够，算完还是空也认了。
+    useEffect(() => {
+        if (gridItems.length === 0 || baseCoords.length === 0) return;
+        if (containerSize.width <= 0 || containerSize.height <= 0) return;
+        if (renderedIndexes.length > 0) return;
+        updateRenderedIndexesForViewport(dragX.get(), dragY.get(), true);
+    }, [renderedIndexes.length, gridItems.length, baseCoords.length, containerSize.width, containerSize.height]);
 
     const handleViewportWheel = useCallback((event: WheelEvent) => {
         if (gridItems.length === 0 || event.ctrlKey) return;
