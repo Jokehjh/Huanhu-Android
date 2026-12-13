@@ -271,9 +271,9 @@ const resolveArtistGridCardBox = (width: number) => {
         // Mobile/Narrow
         return {
             cardWidth: 180,
-            cardHeight: 280,
+            cardHeight: 224,
             spacingX: 205,
-            spacingY: 270,
+            spacingY: 255,
             maxDistance: 420,
             lodStart: 280,
             lodEnd: 320,
@@ -285,9 +285,9 @@ const resolveArtistGridCardBox = (width: number) => {
         // Desktop
         return {
             cardWidth: 220,
-            cardHeight: 330,
-            spacingX: 250,
-            spacingY: 320,
+            cardHeight: 264,
+            spacingX: 251,
+            spacingY: 301,
             maxDistance: 500,
             lodStart: 340,
             lodEnd: 385,
@@ -299,9 +299,9 @@ const resolveArtistGridCardBox = (width: number) => {
         // Large Desktop
         return {
             cardWidth: 250,
-            cardHeight: 375,
+            cardHeight: 294,
             spacingX: 285,
-            spacingY: 365,
+            spacingY: 335,
             maxDistance: 580,
             lodStart: 400,
             lodEnd: 450,
@@ -313,9 +313,9 @@ const resolveArtistGridCardBox = (width: number) => {
         // Ultra Desktop
         return {
             cardWidth: 280,
-            cardHeight: 420,
-            spacingX: 320,
-            spacingY: 410,
+            cardHeight: 324,
+            spacingX: 319,
+            spacingY: 369,
             maxDistance: 660,
             lodStart: 450,
             lodEnd: 510,

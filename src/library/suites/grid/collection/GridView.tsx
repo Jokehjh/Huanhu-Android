@@ -176,9 +176,9 @@ const resolveGridViewCardBox = (width: number, scale = 1) => {
         // Mobile/Narrow
         return {
             cardWidth: 180,
-            cardHeight: 280,
+            cardHeight: 224,
             spacingX: 205,
-            spacingY: 270,
+            spacingY: 255,
             maxDistance: 420,
             lodStart: 280,
             lodEnd: 320,
@@ -187,9 +187,9 @@ const resolveGridViewCardBox = (width: number, scale = 1) => {
         // Desktop
         return {
             cardWidth: 220,
-            cardHeight: 330,
-            spacingX: 250,
-            spacingY: 320,
+            cardHeight: 264,
+            spacingX: 251,
+            spacingY: 301,
             maxDistance: 500,
             lodStart: 340,
             lodEnd: 385,
@@ -198,9 +198,9 @@ const resolveGridViewCardBox = (width: number, scale = 1) => {
         // Large Desktop
         return {
             cardWidth: 250,
-            cardHeight: 375,
+            cardHeight: 294,
             spacingX: 285,
-            spacingY: 365,
+            spacingY: 335,
             maxDistance: 580,
             lodStart: 400,
             lodEnd: 450,
@@ -209,9 +209,9 @@ const resolveGridViewCardBox = (width: number, scale = 1) => {
         // Ultra Desktop
         return {
             cardWidth: 280,
-            cardHeight: 420,
-            spacingX: 320,
-            spacingY: 410,
+            cardHeight: 324,
+            spacingX: 319,
+            spacingY: 369,
             maxDistance: 660,
             lodStart: 450,
             lodEnd: 510,
@@ -233,6 +233,8 @@ const resolveGridViewCardBox = (width: number, scale = 1) => {
     };
 };
 
+// 白边底下那一行（播放 / 加入队列）连同上下留白的高度：卡片高度 = 封面宽 + 它。
+const CARD_ACTION_BAR_BOX = 44;
 const GRID_VIEW_RENDER_BUFFER_FACTOR = 0.75;
 const GRID_VIEW_CARD_VISIBILITY_BUFFER = 96;
 const TRACK_REMOVAL_ANIMATION_MS = 460;
@@ -392,14 +394,16 @@ export const GridView: React.FC<GridViewProps> = ({
         // 封面收到窗高的三成半（120–190 之间），高按原比例跟着收；间距单独定：
         // 横着只留一小道缝，竖着沿用原来的九成半，整片看起来是连在一起的，不是散开的。
         const cardWidth = Math.round(Math.min(190, Math.max(120, containerSize.height * 0.36)));
-        const cardHeight = squareCards ? cardWidth : Math.round(cardWidth * 1.5);
+        // 卡高就是「封面（正方形）+ 白边底下那一行两颗按钮」，是定数了：标题搬到封面上了，
+        // 卡片不再跟着字数长高，也就不会再跟上下两张叠在一起。
+        const cardHeight = squareCards ? cardWidth : cardWidth + CARD_ACTION_BAR_BOX;
         const shrink = cardWidth / sized.cardWidth;
         return {
             ...sized,
             cardWidth,
             cardHeight,
-            spacingX: Math.round(cardWidth * 1.08),
-            spacingY: Math.round(cardHeight * 0.96),
+            spacingX: Math.round(cardWidth * 1.14),
+            spacingY: Math.round(cardHeight * 1.14),
             maxDistance: Math.round(sized.maxDistance * shrink),
             lodStart: Math.round(sized.lodStart * shrink),
             lodEnd: Math.round(sized.lodEnd * shrink),
@@ -1871,8 +1875,8 @@ export const GridView: React.FC<GridViewProps> = ({
                             ref={standInCardRef}
                             {...{ [MORPH_FRAME_ATTR]: '' }}
                             {...(fullBleedCover ? { [MORPH_TARGET_ATTR]: '' } : {})}
-                            className={`relative rounded-xl border shadow-lg theme-polaroid-card ${fullBleedCover ? 'overflow-hidden' : 'p-3'}`}
-                            style={{ width: layoutConfig.cardWidth, [fullBleedCover ? 'height' : 'minHeight']: layoutConfig.cardHeight }}
+                            className={`relative rounded-xl border shadow-lg theme-polaroid-card ${fullBleedCover ? 'overflow-hidden' : 'p-1.5'}`}
+                            style={{ width: layoutConfig.cardWidth, height: layoutConfig.cardHeight }}
                         >
                             <div
                                 {...(fullBleedCover ? {} : { [MORPH_TARGET_ATTR]: '' })}
@@ -1884,16 +1888,17 @@ export const GridView: React.FC<GridViewProps> = ({
                                     <img src={standIn.coverUrl} alt="" draggable={false} decoding="sync" className="absolute inset-0 h-full w-full object-cover" />
                                 )}
                             </div>
+                            {!fullBleedCover && <div className="absolute inset-x-1.5 bottom-[50px] h-16 pointer-events-none" style={{ backgroundImage: fullBleedScrim(isDaylight) }} />}
                             {fullBleedCover && <div className="absolute inset-0" style={{ backgroundImage: fullBleedScrim(isDaylight) }} />}
                             {/* The title that flies with the cover (the clicked card's; the
                                 collection's own where that card has none), where a card's
                                 title stands, and under it what the page is doing. */}
-                            <div className={fullBleedCover ? 'absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3 text-left' : 'pt-3 text-left'}>
+                            <div className={fullBleedCover ? 'absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3 text-left' : 'absolute inset-x-1.5 bottom-[50px] z-10 px-2 pb-1.5 text-left'}>
                                 <div
                                     {...{ [CARD_TITLE_ATTR]: '' }}
                                     className={fullBleedCover
                                         ? 'text-sm font-bold tracking-tight leading-snug line-clamp-3 whitespace-normal break-words'
-                                        : 'text-s font-bold tracking-tight opacity-90 max-w-full line-clamp-4 whitespace-normal break-words'}
+                                        : `text-[0.8rem] font-bold tracking-tight line-clamp-2 whitespace-normal break-words ${isDaylight ? 'text-zinc-900' : 'text-white'}`}
                                 >
                                     {standIn.title ?? collectionName ?? title}
                                 </div>
