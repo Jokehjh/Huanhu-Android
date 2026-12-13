@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import FloatingPlayerControls from '../../FloatingPlayerControls';
+import DiscPlayer from '../../floating-player/DiscPlayer';
 import SearchWorkspace from '../search/SearchWorkspace';
 import DevDebugOverlay from '../../DevDebugOverlay';
 import MemoryMonitorWindow from '../../debug/MemoryMonitorWindow';
@@ -50,6 +51,9 @@ const AppOverlays: React.FC<AppOverlaysProps> = ({ model }) => {
     const transitionCue = useTransitionBorderCue();
     const cardMustStay = nowPlayingToast !== null && nowPlayingToast !== undefined
         && (nowPlayingToast.mode === 'always' || nowPlayingToast.isNextUp === true || transitionCue !== null);
+    // 手机档不再画那条长胶囊：右下角只留一颗圆封面，点开才是一张播放卡（DiscPlayer）。
+    // 报幕卡片的去留照旧：紧凑档里由底部那颗东西承载（现在是圆盘），不另外浮一张。
+    const usesDiscPlayer = isCompact && showsCapsule;
     const capsuleCarriesCard = isCompact && showsCapsule && !floatingControls?.hideControlBar
         && !(floatingControls?.isHidden && cardMustStay);
 
@@ -61,7 +65,9 @@ const AppOverlays: React.FC<AppOverlaysProps> = ({ model }) => {
 
             {memoryMonitor && <MemoryMonitorWindow {...memoryMonitor} />}
 
-            {floatingControls && showsCapsule && <FloatingPlayerControls {...floatingControls} />}
+            {floatingControls && showsCapsule && (usesDiscPlayer
+                ? <DiscPlayer {...floatingControls} />
+                : <FloatingPlayerControls {...floatingControls} />)}
 
             {nowPlayingToast && (!capsuleCarriesCard || isPositioningCard) && <NowPlayingToast {...nowPlayingToast} />}
 
