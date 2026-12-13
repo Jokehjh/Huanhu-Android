@@ -107,8 +107,8 @@ export type AppOverlaysDeps = {
     onSeekMainAudio: (time: number) => void;
     onStagePlayerSeek: () => Promise<unknown>;
     isNowPlayingStageActive: boolean;
-    handlePrevTrack: () => void;
-    handleNextTrack: () => void;
+    handlePrevTrack: (options?: { shouldNavigateToPlayer?: boolean }) => void;
+    handleNextTrack: (options?: { shouldNavigateToPlayer?: boolean }) => void;
     shuffleQueue: () => void;
     handleLike: () => void;
     isDisplaySongLiked: boolean;
@@ -330,8 +330,9 @@ export const buildAppOverlaysModel = ({
 
                     return {
                         currentTrackKey: getPlaybackSongKey(currentSong),
-                        onPrev: handlePrevTrack,
-                        onNext: handleNextTrack,
+                        // 播放条上的上一首 / 下一首只换歌，不把人带去播放页
+                        onPrev: () => handlePrevTrack({ shouldNavigateToPlayer: false }),
+                        onNext: () => handleNextTrack({ shouldNavigateToPlayer: false }),
                         canPrev: neighbors.prev.canGo && !isNowPlayingControlDisabled,
                         canNext: neighbors.next.canGo && !isNowPlayingControlDisabled,
                         prevTitle: neighbors.prev.title,

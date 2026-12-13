@@ -1,59 +1,70 @@
 // src/components/floating-player/playerHandoff.ts
-// 点歌词进播放页的那一手：不做花活，就是一次干净的对暗（对亮）淡入。
+// 点歌词进播放页的那一手：一次纯淡入，不垫任何颜色。
 //
-// 走法：先在当前画面上压一层和播放页同族的底色（深色主题压近黑、浅色主题压暖白），170ms 压满，
-// 卡片在这一下里收起；页面在底下换好，然后这层用 340ms 慢慢化开，播放页就从它自己的底色里长出来。
-// 全程只动 opacity，没有放大、没有封面飞行，安卓 WebView 上也稳在 60fps。
-//
-// 纯 DOM + Web Animations：卡片这时已经收起、组件可能被卸载，动画得自己走完这一段。
+// 用的是浏览器自己的 View Transition：换页那一刻，旧画面、新页面各留一张快照，
+// 旧的那张 180ms 退掉，新的那张 320ms 慢慢显出来——中间没有黑、没有白、没有灰，
+// 也没有封面飞过去，只是这一页渐渐露出来。快照在合成层上，跑起来不占主线程。
+// 设备不支持（或开了减弱动态效果）就直接换页，同样不会闪什么。
 
-type FadeInput = {
-    /** 浅色主题压暖白，深色主题压近黑——和播放页自己的底色同族，化开时看不出接缝 */
-    isDaylight: boolean;
-    onNavigate: () => void;
+const OLD_MS = 180;
+const NEW_MS = 320;
+const STYLE_ID = 'hh-player-handoff-style';
+
+type ViewTransitionDocument = Document & {
+    startViewTransition?: (update: () => void | Promise<void>) => { finished: Promise<void> };
 };
 
-const DIP_MS = 150;
-const DIP_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
-const NAVIGATE_AT = 140;
-const RISE_AT = 175;
-const RISE_MS = 320;
+const prefersReducedMotion = () => typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const canAnimate = () => typeof document !== 'undefined'
-    && typeof Element !== 'undefined'
-    && typeof (Element.prototype as unknown as { animate?: unknown }).animate === 'function';
+const ensureTransitionStyle = () => {
+    if (document.getElementById(STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = `
+        ::view-transition-old(root),
+        ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+        ::view-transition-old(root) {
+            animation: hh-page-out ${OLD_MS}ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        ::view-transition-new(root) {
+            animation: hh-page-in ${NEW_MS}ms cubic-bezier(0.22, 0.61, 0.16, 1) forwards;
+        }
+        @keyframes hh-page-out { from { opacity: 1; } to { opacity: 0; } }
+        @keyframes hh-page-in { from { opacity: 0; } to { opacity: 1; } }
+    `;
+    document.head.appendChild(style);
+};
 
-export const playPlayerHandoff = ({ isDaylight, onNavigate }: FadeInput): void => {
-    if (!canAnimate()) {
+/**
+ * 等 React 把新的一页画到屏上。这期间 rAF 会被快照挡着，别拿它计时：给一小段定时更稳，
+ * 计时长了会让浏览器判这次转场超时（Transition was aborted because of timeout in DOM update）。
+ */
+const afterPaint = () => new Promise<void>((resolve) => {
+    window.setTimeout(resolve, 32);
+});
+
+export const playPlayerHandoff = ({ onNavigate }: { onNavigate: () => void }): void => {
+    if (typeof document === 'undefined' || prefersReducedMotion()) {
         onNavigate();
         return;
     }
 
-    const root = document.createElement('div');
-    root.setAttribute('aria-hidden', 'true');
-    root.style.cssText = `position:fixed;inset:0;z-index:90;pointer-events:none;opacity:0;`
-        + `background:${isDaylight ? '#f6f2ec' : '#0b0a0c'};`;
-    document.body.appendChild(root);
-
-    root.animate([{ opacity: '0' }, { opacity: '1' }], { duration: DIP_MS, easing: DIP_EASE, fill: 'forwards' });
-
-    let navigated = false;
-    const navigate = () => {
-        if (navigated) return;
-        navigated = true;
+    const doc = document as ViewTransitionDocument;
+    if (typeof doc.startViewTransition !== 'function') {
         onNavigate();
-    };
+        return;
+    }
 
-    // 压满之前一点点就换页，换的动作藏在这层底下
-    window.setTimeout(navigate, NAVIGATE_AT);
+    ensureTransitionStyle();
 
-    // 页面换好了再化开：播放页是从自己的底色里淡入的，不是「啪」地弹出来
-    window.setTimeout(() => {
-        root.animate([{ opacity: '1' }, { opacity: '0' }], { duration: RISE_MS, easing: 'ease-out', fill: 'forwards' });
-    }, RISE_AT);
-
-    window.setTimeout(() => {
-        navigate();
-        root.remove();
-    }, RISE_AT + RISE_MS + 40);
+    try {
+        doc.startViewTransition(async () => {
+            onNavigate();
+            await afterPaint();
+        });
+    } catch {
+        onNavigate();
+    }
 };

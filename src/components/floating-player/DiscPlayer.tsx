@@ -116,8 +116,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     // 点歌词进播放页：卡片在幕布底下收起，播放页用一次淡入接上来，一镜到底。
     const goToPlayerWithHandoff = useCallback(() => {
         setOpen(false);
-        playPlayerHandoff({ isDaylight, onNavigate: onNavigateToPlayer });
-    }, [isDaylight, onNavigateToPlayer]);
+        playPlayerHandoff({ onNavigate: onNavigateToPlayer });
+    }, [onNavigateToPlayer]);
 
     const fillWidth = useTransform(displayTime, (value) => {
         if (!duration) return '0%';
