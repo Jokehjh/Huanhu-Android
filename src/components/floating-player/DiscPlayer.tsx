@@ -51,6 +51,8 @@ const DISC_SIZE = 56;
 const CARD_MAX_WIDTH = 420;
 /** 往下拖过这么多像素就算「收起来」。 */
 const DISMISS_DRAG_PX = 56;
+/** 换边那一下：拉伸回正用的时长（位移本身由 spring 自己收敛）。 */
+const FLIGHT_MS = 460;
 
 const DiscPlayer: React.FC<DiscPlayerProps> = ({
     currentSong,
@@ -183,10 +185,43 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const [shortViewport, setShortViewport] = useState(() => (
         typeof window === 'undefined' ? false : window.innerHeight <= 560 && window.innerWidth > window.innerHeight
     ));
+    // 圆盘住在哪个下角：默认右下，点另一侧的空位就滑过去，选过的边记在本地，下次打开还在那边。
+    const [side, setSide] = useState<'right' | 'left'>(() => {
+        if (typeof window === 'undefined') return 'right';
+        try {
+            return window.localStorage.getItem('huanhu.discCorner') === 'left' ? 'left' : 'right';
+        } catch {
+            return 'right';
+        }
+    });
+    const [flying, setFlying] = useState(false);
+    const switchSide = useCallback(() => {
+        setFlying(true);
+        setSide((previous) => {
+            const next = previous === 'right' ? 'left' : 'right';
+            try {
+                window.localStorage.setItem('huanhu.discCorner', next);
+            } catch {
+                /* 写不进去就只在这次会话里换边，不影响动作 */
+            }
+            return next;
+        });
+    }, []);
+    const [viewportWidth, setViewportWidth] = useState(() => (
+        typeof window === 'undefined' ? 360 : window.innerWidth
+    ));
     useEffect(() => {
-        const sync = () => setShortViewport(window.innerHeight <= 560 && window.innerWidth > window.innerHeight);
+        const sync = () => {
+            setShortViewport(window.innerHeight <= 560 && window.innerWidth > window.innerHeight);
+            setViewportWidth(window.innerWidth);
+        };
+        sync();
         window.addEventListener('resize', sync);
-        return () => window.removeEventListener('resize', sync);
+        window.addEventListener('orientationchange', sync);
+        return () => {
+            window.removeEventListener('resize', sync);
+            window.removeEventListener('orientationchange', sync);
+        };
     }, []);
 
     const textColor = isDaylight ? '#141414' : 'var(--text-primary)';
@@ -210,6 +245,11 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
 
     if (isHidden) return null;
 
+    const cardWidth = Math.min(shortViewport ? 340 : CARD_MAX_WIDTH, Math.max(viewportWidth - 24, 180));
+    // 容器右端永远贴着 right-3（12px），所以要挪到左边就是「视口宽 − 两侧 12px − 自己的宽」。
+    const slideX = side === 'left' ? -Math.max(viewportWidth - 24 - (open ? cardWidth : DISC_SIZE), 0) : 0;
+    const originX = side === 'left' ? '0% 100%' : '100% 100%';
+
     const coverSize = shortViewport ? 40 : 54;
     const cardPadX = shortViewport ? 'px-3.5' : 'px-4';
     const playSize = shortViewport ? 'h-11 w-11' : 'h-[52px] w-[52px]';
@@ -231,10 +271,52 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                 )}
             </AnimatePresence>
 
+            {/* 另一侧那颗空位：收起时露出，点一下圆盘就顺着 spring 滑过去，落在那个角上 */}
+            <AnimatePresence>
+                {!open && hasSong && (
+                    <motion.button
+                        key={`disc-dock-${side}`}
+                        type="button"
+                        onClick={switchSide}
+                        className={`pointer-events-auto fixed z-[69] flex items-center justify-center overflow-hidden rounded-full border backdrop-blur-md ${side === 'right' ? 'left-3' : 'right-3'}`}
+                        style={{
+                            width: DISC_SIZE,
+                            height: DISC_SIZE,
+                            bottom: 'calc(12px + env(safe-area-inset-bottom))',
+                            background: isDaylight ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.06)',
+                            borderColor: hairline,
+                        }}
+                        initial={{ opacity: 0, scale: 0.7 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.7 }}
+                        whileTap={{ scale: 0.88 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.8 }}
+                        aria-label={side === 'right' ? t('ui.dockDiscLeft', { defaultValue: '把这个角换成左边' }) : t('ui.dockDiscRight', { defaultValue: '把这个角换成右边' })}
+                    >
+                        {coverSrc && (
+                            <img src={coverSrc} alt="" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.22 }} />
+                        )}
+                    </motion.button>
+                )}
+            </AnimatePresence>
+
             <div
                 className="pointer-events-none fixed right-3 z-[70] flex flex-col items-end"
                 style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))' }}
             >
+                {/* 换边的走法照屿灵那只角窗：临界阻尼的 travel（ω≈11，k=121 / c=22，不回荡），
+                    飞的过程中顺着方向拉长一点、压扁一点，落地回正——像被甩过去而不是被挪过去。 */}
+                <motion.div
+                    className="flex flex-col items-end"
+                    animate={{ x: slideX, scaleX: flying ? 1.07 : 1, scaleY: flying ? 0.96 : 1 }}
+                    transition={{
+                        x: { type: 'spring', stiffness: 121, damping: 22, mass: 1 },
+                        scaleX: { duration: FLIGHT_MS / 1000, ease: [0.32, 0.72, 0, 1] },
+                        scaleY: { duration: FLIGHT_MS / 1000, ease: [0.32, 0.72, 0, 1] },
+                    }}
+                    style={{ transformOrigin: originX }}
+                    onAnimationComplete={() => setFlying(false)}
+                >
                 <AnimatePresence initial={false} mode="wait">
                     {open ? (
                         <motion.div
@@ -242,10 +324,10 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                             className="pointer-events-auto overflow-hidden rounded-[28px] border shadow-2xl"
                             style={{
                                 ...glassStyle,
-                                width: shortViewport ? 'min(340px, calc(100vw - 24px))' : `min(${CARD_MAX_WIDTH}px, calc(100vw - 24px))`,
+                                width: cardWidth,
                                 borderColor: hairline,
                                 color: textColor,
-                                transformOrigin: '100% 100%',
+                                transformOrigin: originX,
                             }}
                             initial={{ opacity: 0, scale: 0.78, y: 18 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -422,6 +504,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                         </motion.button>
                     )}
                 </AnimatePresence>
+                </motion.div>
             </div>
         </>
     );

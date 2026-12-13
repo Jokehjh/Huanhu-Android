@@ -130,14 +130,14 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer, do
                         onClick={event => openLoginWindow(provider.providerId, event.currentTarget.querySelector('[data-login-pill]'))}
                         aria-label={t('home.switchOnlineProvider')}
                         className={docked
-                            ? 'st-t-fast flex h-9 w-9 items-center justify-center rounded-full transition-all hover:bg-white/10 active:scale-[0.94]'
+                            ? 'st-t-fast flex h-11 w-11 items-center justify-center rounded-full transition-all hover:bg-white/10 active:scale-[0.94]'
                             : 'st-t-fast flex h-10 min-w-10 items-center rounded-full transition-colors hover:bg-[var(--st-fill)]'}
                     >
                         {/* 登录窗口从这里出来，登录成功后头像飞回这里（done/LoginDone.tsx 按这个属性找它，属性的值是这里画的平台）。 */}
                         <span data-login-pill={provider.providerId} className="inline-flex" style={landing && status === 'signed-in' ? { opacity: 0 } : undefined}>
                             {status === 'signed-in' && provider.user
-                                ? <AccountPicture user={provider.user} size={docked ? 28 : 40} providerId={provider.providerId} />
-                                : <PlatformMark providerId={provider.providerId} label={providerDisplayName(t, provider)} size={docked ? 28 : 40} ranOut={status === 'ran-out'} />}
+                                ? <AccountPicture user={provider.user} size={docked ? 34 : 40} providerId={provider.providerId} />
+                                : <PlatformMark providerId={provider.providerId} label={providerDisplayName(t, provider)} size={docked ? 34 : 40} ranOut={status === 'ran-out'} />}
                         </span>
                         {!docked && <span className={`st-t-move overflow-hidden whitespace-nowrap text-xs font-semibold transition-[max-width,opacity,padding] ${showLabel || status === 'checking' ? 'max-w-[180px] pl-2.5 pr-3 opacity-100' : 'max-w-0 opacity-0'}`}>
                             {status === 'checking' ? t('login.rowChecking') : providerDisplayName(t, provider)}
