@@ -3,6 +3,9 @@ import { omni } from '../../services/onlineMusic/omni';
 import type { OnlineProviderId, ProviderUser } from '../../types/onlineMusic';
 import { onAccentColor } from '../modal/settings/kit/kitTheme';
 import { resolvePlatformMark } from './resolvePlatformMark';
+import kugouMarkArt from '../../assets/platforms/kugou.png';
+import neteaseMarkArt from '../../assets/platforms/netease.png';
+import qqMarkArt from '../../assets/platforms/qq.png';
 
 // src/components/login/PlatformMark.tsx
 // 平台的记号和账号的头像，登录窗口、主页的登录按钮、切换器和控制面板的账号页都画这两样。
@@ -10,6 +13,18 @@ import { resolvePlatformMark } from './resolvePlatformMark';
 // `--login-edge`（没有设就是卡片的颜色）。
 
 const EDGE = '0 0 0 2px var(--login-edge, var(--st-card))';
+
+// 平台自己的图（酷狗、网易云、QQ 音乐）：它自带的圆底已经把平台色带上了，
+// 所以画图的时候不再铺那层字母底，只留一个同色底兜着透明边。
+const PLATFORM_MARK_ART: Record<string, string> = {
+    kugou: kugouMarkArt,
+    netease: neteaseMarkArt,
+    qq: qqMarkArt,
+};
+
+export const platformMarkArtworkOf = (providerId: OnlineProviderId): string | null => (
+    PLATFORM_MARK_ART[providerId] ?? null
+);
 
 /** 一个平台的记号的字和颜色，连同画在这种颜色上的字的颜色。 */
 export const platformMarkOf = (providerId: OnlineProviderId, label?: string) => {
@@ -28,13 +43,21 @@ type PlatformMarkProps = {
 
 export const PlatformMark: React.FC<PlatformMarkProps> = ({ providerId, label, size, ranOut, className }) => {
     const mark = platformMarkOf(providerId, label);
+    const art = platformMarkArtworkOf(providerId);
     return (
         <span
             aria-hidden
             className={`relative inline-grid shrink-0 place-items-center rounded-full font-bold leading-none ${className ?? ''}`}
             style={{ width: size, height: size, background: mark.color, color: mark.onColor, fontSize: Math.round(size * 0.42) }}
         >
-            {mark.letter}
+            {art ? (
+                <img
+                    src={art}
+                    alt=""
+                    draggable={false}
+                    className="absolute inset-0 h-full w-full rounded-full object-cover"
+                />
+            ) : mark.letter}
             {ranOut && (
                 <i className="absolute -right-px -top-px h-2.5 w-2.5 rounded-full bg-[var(--st-warn)]" style={{ boxShadow: EDGE }} />
             )}
