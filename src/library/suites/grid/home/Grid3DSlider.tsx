@@ -311,9 +311,16 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
         && containerSize.width >= 2000
         && containerSize.height >= (hasFloatingPlayer ? 780 : 720);
 
-    const coverSize = useCompactMetrics
-        ? (isDesktopWidth ? 208 : 192)
-        : (isDesktopWidth ? (isUltraDesktop ? 360 : isLargeDesktop ? 312 : 218) : 224);
+    // 横屏矮窗（手机横过来）：原来按 218 走，420 高的屏上封面几乎顶到上下两头，还压到顶部那排页签上。
+    // 这一档改按窗高收：宽永远比高多，封面收到窗高的四成，上下留得出空，页签那一带也空出来了。
+    const isLandscapeShort = containerSize.height > 0
+        && containerSize.height <= 560
+        && containerSize.width > containerSize.height;
+    const coverSize = isLandscapeShort
+        ? Math.round(Math.min(196, Math.max(140, containerSize.height * 0.4)))
+        : useCompactMetrics
+            ? (isDesktopWidth ? 208 : 192)
+            : (isDesktopWidth ? (isUltraDesktop ? 360 : isLargeDesktop ? 312 : 218) : 224);
     const edgePadding = Math.max(0, (containerSize.width - coverSize) / 2);
 
     const safeFocusedIndex = clampFocusedIndex(focusedIndex, items.length);
