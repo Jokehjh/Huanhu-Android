@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useMotionValueEvent, useTransform, type MotionValue } from 'framer-motion';
+import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'framer-motion';
 import { Crosshair, Menu, Music, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PlayerState } from '../../types';
@@ -48,11 +48,11 @@ const formatClock = (seconds: number): string => {
 };
 
 const DISC_SIZE = 56;
-const CARD_MAX_WIDTH = 420;
+const CARD_MAX_WIDTH = 386;
 /** 往下拖过这么多像素就算「收起来」。 */
 const DISMISS_DRAG_PX = 56;
 /** 换边那一下：拉伸回正用的时长（位移本身由 spring 自己收敛）。 */
-const FLIGHT_MS = 460;
+const FLIGHT_MS = 230;
 
 const DiscPlayer: React.FC<DiscPlayerProps> = ({
     currentSong,
@@ -129,7 +129,6 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     });
 
     const currentLyric = lyricIndex >= 0 ? lyricLines[lyricIndex]?.fullText?.trim() ?? '' : '';
-    const nextLyric = lyricIndex + 1 < lyricLines.length ? lyricLines[lyricIndex + 1]?.fullText?.trim() ?? '' : '';
 
     const seekToClientX = useCallback((clientX: number) => {
         const bar = barRef.current;
@@ -195,8 +194,18 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
         }
     });
     const [flying, setFlying] = useState(false);
-    const switchSide = useCallback(() => {
+    const draggedRef = useRef(false);
+    const discDragX = useMotionValue(0);
+    const flightTimer = useRef<number | undefined>(undefined);
+    // 拉伸只在前 230ms 里做，回正不等位移收敛——否则到位后还会慢慢「抽」一下，看着像回弹迟了。
+    const kickFlight = useCallback(() => {
         setFlying(true);
+        window.clearTimeout(flightTimer.current);
+        flightTimer.current = window.setTimeout(() => setFlying(false), FLIGHT_MS);
+    }, []);
+    useEffect(() => () => window.clearTimeout(flightTimer.current), []);
+    const switchSide = useCallback(() => {
+        kickFlight();
         setSide((previous) => {
             const next = previous === 'right' ? 'left' : 'right';
             try {
@@ -245,14 +254,14 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
 
     if (isHidden) return null;
 
-    const cardWidth = Math.min(shortViewport ? 340 : CARD_MAX_WIDTH, Math.max(viewportWidth - 24, 180));
+    const cardWidth = Math.min(shortViewport ? 322 : CARD_MAX_WIDTH, Math.max(viewportWidth - 24, 180));
     // 容器右端永远贴着 right-3（12px），所以要挪到左边就是「视口宽 − 两侧 12px − 自己的宽」。
     const slideX = side === 'left' ? -Math.max(viewportWidth - 24 - (open ? cardWidth : DISC_SIZE), 0) : 0;
     const originX = side === 'left' ? '0% 100%' : '100% 100%';
 
-    const coverSize = shortViewport ? 40 : 54;
-    const cardPadX = shortViewport ? 'px-3.5' : 'px-4';
-    const playSize = shortViewport ? 'h-11 w-11' : 'h-[52px] w-[52px]';
+    const coverSize = shortViewport ? 38 : 48;
+    const cardPadX = shortViewport ? 'px-3' : 'px-3.5';
+    const playSize = shortViewport ? 'h-10 w-10' : 'h-11 w-11';
 
     const surface = (
         <>
@@ -271,35 +280,6 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                 )}
             </AnimatePresence>
 
-            {/* 另一侧那颗空位：收起时露出，点一下圆盘就顺着 spring 滑过去，落在那个角上 */}
-            <AnimatePresence>
-                {!open && hasSong && (
-                    <motion.button
-                        key={`disc-dock-${side}`}
-                        type="button"
-                        onClick={switchSide}
-                        className={`pointer-events-auto fixed z-[69] flex items-center justify-center overflow-hidden rounded-full border backdrop-blur-md ${side === 'right' ? 'left-3' : 'right-3'}`}
-                        style={{
-                            width: DISC_SIZE,
-                            height: DISC_SIZE,
-                            bottom: 'calc(12px + env(safe-area-inset-bottom))',
-                            background: isDaylight ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.06)',
-                            borderColor: hairline,
-                        }}
-                        initial={{ opacity: 0, scale: 0.7 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.7 }}
-                        whileTap={{ scale: 0.88 }}
-                        transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.8 }}
-                        aria-label={side === 'right' ? t('ui.dockDiscLeft', { defaultValue: '把这个角换成左边' }) : t('ui.dockDiscRight', { defaultValue: '把这个角换成右边' })}
-                    >
-                        {coverSrc && (
-                            <img src={coverSrc} alt="" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.22 }} />
-                        )}
-                    </motion.button>
-                )}
-            </AnimatePresence>
-
             <div
                 className="pointer-events-none fixed right-3 z-[70] flex flex-col items-end"
                 style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))' }}
@@ -310,18 +290,17 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                     className="flex flex-col items-end"
                     animate={{ x: slideX, scaleX: flying ? 1.07 : 1, scaleY: flying ? 0.96 : 1 }}
                     transition={{
-                        x: { type: 'spring', stiffness: 121, damping: 22, mass: 1 },
+                        x: { type: 'spring', stiffness: 156, damping: 25, mass: 1 },
                         scaleX: { duration: FLIGHT_MS / 1000, ease: [0.32, 0.72, 0, 1] },
                         scaleY: { duration: FLIGHT_MS / 1000, ease: [0.32, 0.72, 0, 1] },
                     }}
                     style={{ transformOrigin: originX }}
-                    onAnimationComplete={() => setFlying(false)}
                 >
                 <AnimatePresence initial={false} mode="wait">
                     {open ? (
                         <motion.div
                             key="card"
-                            className="pointer-events-auto overflow-hidden rounded-[28px] border shadow-2xl"
+                            className="pointer-events-auto overflow-hidden rounded-[24px] border shadow-2xl"
                             style={{
                                 ...glassStyle,
                                 width: cardWidth,
@@ -418,12 +397,10 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                             </div>
 
                             {/* 歌词：当前句 + 下一句；没有歌词就说没有 */}
-                            <div className={`${cardPadX} ${shortViewport ? 'min-h-[34px] pt-1' : 'min-h-[44px] pt-1.5'}`}>
+                            {/* 只留当前这一句：下一句不再挤在下面，整块往下让开一行的高度 */}
+                            <div className={`${cardPadX} ${shortViewport ? 'min-h-[26px] pt-1.5' : 'min-h-[30px] pt-2'}`}>
                                 {currentLyric ? (
-                                    <>
-                                        <div className="truncate text-[13px] font-medium leading-[19px]">{currentLyric}</div>
-                                        <div className="truncate text-[12px] leading-[17px]" style={{ color: subText, opacity: 0.75 }}>{nextLyric || '\u00A0'}</div>
-                                    </>
+                                    <div className="truncate text-[13px] font-medium leading-[19px]">{currentLyric}</div>
                                 ) : (
                                     <div className="truncate text-[12.5px] leading-[19px]" style={{ color: subText }}>
                                         {t('ui.noLyricsAvailable', { defaultValue: '无可用歌词' })}
@@ -432,13 +409,17 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                             </div>
 
                             {/* 上一首 / 播放·暂停 / 下一首 */}
-                            <div className={`flex items-center justify-center ${cardPadX} ${shortViewport ? 'gap-7 pb-2 pt-0.5' : 'gap-8 pb-3 pt-1'}`}>
+                            {/* 三个键整组往右让一点、彼此靠近一点：用内联位移，免得这条工具类在打包时没被扫到 */}
+                            <div
+                                className={`flex items-center justify-center ${cardPadX} ${shortViewport ? 'gap-4 pb-2 pt-0.5' : 'gap-4 pb-2.5 pt-1'}`}
+                                style={{ transform: `translateX(${shortViewport ? 12 : 20}px)` }}
+                            >
                                 <motion.button
                                     type="button"
                                     whileTap={trackNavigation?.canPrev ? { scale: 0.86 } : undefined}
                                     disabled={!trackNavigation?.canPrev || controlsDisabled}
                                     onClick={() => trackNavigation?.onPrev()}
-                                    className="flex h-10 w-10 items-center justify-center rounded-full disabled:opacity-30"
+                                    className="flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-30"
                                     aria-label={t('ui.previousTrack', { defaultValue: '上一首' })}
                                 >
                                     <SkipBack size={18} fill="currentColor" />
@@ -461,7 +442,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                     whileTap={trackNavigation?.canNext ? { scale: 0.86 } : undefined}
                                     disabled={!trackNavigation?.canNext || controlsDisabled}
                                     onClick={() => trackNavigation?.onNext()}
-                                    className="flex h-10 w-10 items-center justify-center rounded-full disabled:opacity-30"
+                                    className="flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-30"
                                     aria-label={t('ui.nextTrack', { defaultValue: '下一首' })}
                                 >
                                     <SkipForward size={18} fill="currentColor" />
@@ -472,9 +453,30 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                         <motion.button
                             key="disc"
                             type="button"
-                            onClick={() => hasSong && setOpen(true)}
+                            onClick={() => {
+                                if (draggedRef.current) return;
+                                if (hasSong) setOpen(true);
+                            }}
+                            drag="x"
+                            dragConstraints={{ left: 0, right: 0 }}
+                            dragElastic={0.16}
+                            onDragStart={() => { draggedRef.current = false; }}
+                            onDragEnd={(_, info) => {
+                                // 甩过一小段（或者甩得够快）就认定要去另一边：位移本身交给外层那条 travel。
+                                const leaving = Math.abs(info.offset.x) > 44 || Math.abs(info.velocity.x) > 420;
+                                if (leaving) {
+                                    draggedRef.current = true;
+                                    window.setTimeout(() => { draggedRef.current = false; }, 320);
+                                    switchSide();
+                                }
+                                // 手上的那点拖距当场收掉，不再叠一条慢 spring 在落地时才往回抽。
+                                animate(discDragX, 0, leaving
+                                    ? { duration: 0.12, ease: 'easeOut' }
+                                    : { type: 'spring', stiffness: 520, damping: 40, mass: 0.8 });
+                            }}
                             className="pointer-events-auto relative flex items-center justify-center rounded-full border shadow-2xl backdrop-blur-xl"
                             style={{
+                                x: discDragX,
                                 width: DISC_SIZE,
                                 height: DISC_SIZE,
                                 background: isDaylight ? 'rgba(255,255,255,0.30)' : 'rgba(255,255,255,0.08)',
