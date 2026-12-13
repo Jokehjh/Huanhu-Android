@@ -54,6 +54,8 @@ interface DesktopGrid3DSurfaceProps {
     batchConfig?: GridMapBatchConfig;
     ponderControls?: 'local-grid-controls';
     gridMapPonderScope?: 'local-grid-map-page';
+    /** 不画小胶囊最左边那个「全部」地图入口（首页在线的歌单页要它走开，只留几个类型）。 */
+    hideMapEntry?: boolean;
     /** 卡与卡之间的空隙（px），缺省照滑轨自己的。 */
     cardGap?: number;
 }
@@ -75,6 +77,7 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
     theme,
     isDaylight,
     hasFloatingPlayer = false,
+    hideMapEntry = false,
     playlistVisibilityScope = 'default',
     directoryKey = DEFAULT_DIRECTORY_SESSION_ID,
     declaredHomeActions,
@@ -161,7 +164,7 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
                             <GridViewTabs
                                 tabs={tabs}
                                 isDaylight={isDaylight}
-                                onOpenMap={isLoading ? undefined : openGridMap}
+                                onOpenMap={isLoading || hideMapEntry ? undefined : openGridMap}
                                 mapLabel={mapButtonLabel}
                                 mapIcon={<MapIcon size={13} />}
                                 ponderId={ponderControls}

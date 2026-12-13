@@ -765,6 +765,8 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                         declaredHomeActions={declaredActions}
                         tabs={onlineTabs}
                         tabsLabel={onlineTabsLabel}
+                        // 「全部」那个地图入口在这一行里是多余的：只要几个类型页，别再多一个点了没反应的胶囊项。
+                        hideMapEntry
                     />
                 ) : homeViewTab === 'local' ? (
                     <div className="w-full h-full flex-1">
