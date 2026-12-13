@@ -156,7 +156,12 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
                 types) sits right under the header's view capsule, the library actions on the right
                 under the search box. The row itself lets clicks through to the grid; only the
                 controls take them. */}
-            <div className="pointer-events-none absolute inset-x-0 top-2 z-10">
+            {/* 横屏矮窗（手机横过来）：这一行整条往上提 56px，小胶囊落到页头图标那一带
+                （搜索、齿轮同一行），不再悬在卡片上方半空里。竖屏与桌面不动。 */}
+            <div
+                data-folia-grid-tabs-row
+                className="pointer-events-none absolute inset-x-0 top-2 z-10 [@media(orientation:landscape)_and_(max-height:600px)]:-translate-y-[56px]"
+            >
                 <div className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 md:px-8">
                     <div />
                     <div className="flex justify-center">
