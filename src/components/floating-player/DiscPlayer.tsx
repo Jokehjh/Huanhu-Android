@@ -79,8 +79,6 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const [scrubbing, setScrubbing] = useState(false);
     const [lyricIndex, setLyricIndex] = useState(-1);
     const barRef = useRef<HTMLDivElement | null>(null);
-    const cardRef = useRef<HTMLDivElement | null>(null);
-    const coverRef = useRef<HTMLButtonElement | null>(null);
 
     const wallLocate = useBottomDockStore(selectWallLocate);
     // 设置窗口铺满整屏时，这颗角上的封面只会压在面板上，直接不画。
@@ -115,29 +113,11 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
         displayTime.set(value);
     });
 
-    // 点歌词进播放页：卡片就地长满整屏、封面飞到中间，页在幕布底下换好，一镜到底。
+    // 点歌词进播放页：卡片在幕布底下收起，播放页用一次淡入接上来，一镜到底。
     const goToPlayerWithHandoff = useCallback(() => {
-        const cardEl = cardRef.current;
-        const coverEl = coverRef.current;
-        if (!cardEl) {
-            setOpen(false);
-            onNavigateToPlayer();
-            return;
-        }
-        const rect = cardEl.getBoundingClientRect();
-        if (rect.width < 8 || rect.height < 8) {
-            setOpen(false);
-            onNavigateToPlayer();
-            return;
-        }
-        const coverRect = coverEl ? coverEl.getBoundingClientRect() : null;
         setOpen(false);
-        playPlayerHandoff({
-            cover: coverRect ? { left: coverRect.left, top: coverRect.top, width: coverRect.width, height: coverRect.height } : null,
-            coverUrl: coverUrl ? getSizedCoverUrl(coverUrl, 1200) : null,
-            onNavigate: onNavigateToPlayer,
-        });
-    }, [coverUrl, onNavigateToPlayer]);
+        playPlayerHandoff({ isDaylight, onNavigate: onNavigateToPlayer });
+    }, [isDaylight, onNavigateToPlayer]);
 
     const fillWidth = useTransform(displayTime, (value) => {
         if (!duration) return '0%';
@@ -393,7 +373,6 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                     {open ? (
                         <motion.div
                             key="card"
-                            ref={cardRef}
                             className="pointer-events-auto overflow-hidden rounded-[24px] border shadow-2xl"
                             style={{
                                 ...glassStyle,
@@ -453,7 +432,6 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                             <div className={`flex items-start gap-3 ${cardPadX} ${shortViewport ? 'pt-1' : 'pt-1.5'}`}>
                                 <motion.button
                                     type="button"
-                                    ref={coverRef}
                                     onClick={() => setOpen(false)}
                                     whileTap={{ scale: 0.94 }}
                                     className="relative shrink-0 overflow-hidden rounded-2xl shadow-md"
