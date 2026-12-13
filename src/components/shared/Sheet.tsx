@@ -138,6 +138,11 @@ type SheetProps = {
      * short landscape screen) lands it too high if the padding stays.
      */
     anchor?: 'top' | 'center';
+    /**
+     * With anchor 'center': how far below the middle to sit, in px. Implemented as extra top padding —
+     * the sheet centres inside what is left, so twice the offset is what pushes it down that much.
+     */
+    anchorOffset?: number;
     /** Drawn over everything in the sheet but the close button: a picture the sheet ends on. It takes no pointer. */
     overlay?: React.ReactNode;
     /** The title fades out: the sheet is about to show something over itself. The close button stays. */
@@ -186,6 +191,7 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
     underlay,
     restHeight,
     anchor = 'top',
+    anchorOffset = 0,
     overlay,
     quiet = false,
     leave,
@@ -294,7 +300,9 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
             className={`fixed inset-0 z-[200] flex justify-center p-4 ${restHeight && anchor !== 'center' ? 'items-start' : 'items-center'}`}
             style={restHeight && anchor !== 'center'
                 ? { ...overlayTokens(isDaylight, theme), paddingTop: `max(16px, calc(50vh - ${restHeight / 2}px))` }
-                : overlayTokens(isDaylight, theme)}
+                : anchorOffset > 0
+                    ? { ...overlayTokens(isDaylight, theme), paddingTop: anchorOffset * 2, paddingBottom: 0 }
+                    : overlayTokens(isDaylight, theme)}
             onMouseDown={(event) => {
                 isMouseDownOnOverlayRef.current = event.target === event.currentTarget;
             }}

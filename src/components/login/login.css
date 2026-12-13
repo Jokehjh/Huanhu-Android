@@ -146,6 +146,10 @@
    高度改成跟着内容走（不再垫到 420），整块缩一点，屏上留得出边。 */
 @media (orientation: portrait) and (max-width: 803px) {
     [data-folia-themed-dialog-kind='login'] {
+        /* 宽度要按「画出来的宽度」反推：zoom 之后 100vw 还是整屏，所以先除以缩放比。
+           画出来约等于屏宽减 64，左右各留 32。 */
+        width: calc((100vw - 64px) / 0.82) !important;
+        max-width: none !important;
         min-height: 0 !important;
         max-height: calc(100vh - 24px) !important;
         max-height: calc(100dvh - 24px) !important;

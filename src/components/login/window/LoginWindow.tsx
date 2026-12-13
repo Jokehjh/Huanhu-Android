@@ -25,29 +25,24 @@ const LEAD = 24;
 
 /** 手机横过来、屏幕很矮：窗口跟着缩，内容才放得下。竖屏与常规窗口不看这个。 */
 const SHORT_LANDSCAPE = '(orientation: landscape) and (max-height: 600px)';
+/** 手机立着、窗口本来就窄：也按横屏那套缩小，只是缩得更多一点。 */
+const PORTRAIT_NARROW = `(orientation: portrait) and (max-width: ${WIDTH + 2 * MARGIN - 1}px)`;
+const NARROW_QUERY = `(max-width: ${WIDTH + 2 * MARGIN - 1}px)`;
 
-const useShortLandscape = (): boolean => {
-    const [short, setShort] = useState(() => window.matchMedia(SHORT_LANDSCAPE).matches);
-    useEffect(() => {
-        const media = window.matchMedia(SHORT_LANDSCAPE);
-        const read = () => setShort(media.matches);
-        media.addEventListener('change', read);
-        return () => media.removeEventListener('change', read);
-    }, []);
-    return short;
-};
-
-const useNarrow = (): boolean => {
-    const query = `(max-width: ${WIDTH + 2 * MARGIN - 1}px)`;
-    const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
+const useMedia = (query: string): boolean => {
+    const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
     useEffect(() => {
         const media = window.matchMedia(query);
-        const read = () => setNarrow(media.matches);
+        const read = () => setMatches(media.matches);
         media.addEventListener('change', read);
         return () => media.removeEventListener('change', read);
     }, [query]);
-    return narrow;
+    return matches;
 };
+
+const useShortLandscape = (): boolean => useMedia(SHORT_LANDSCAPE);
+const useNarrow = (): boolean => useMedia(NARROW_QUERY);
+const usePortraitNarrow = (): boolean => useMedia(PORTRAIT_NARROW);
 
 /**
  * 平台的记号从按下去的地方走进标题（480 毫秒，两头慢，缩到标题里那个记号的大小），走的时候标题里的
@@ -128,6 +123,9 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
     isOpen, onClose, title, closeTip, providerId, providerLabel, rings, column, tile, message, below, origin = null, overlay, quiet = false, leavesThrough = false,
 }) => {
     const short = useShortLandscape();
+    const portraitNarrow = usePortraitNarrow();
+    // 窗口摆在正中间偏下：横屏让 20，竖屏窄屏让 64（那边上下空得多，可以多让）。
+    const drop = short ? 20 : (portraitNarrow ? 64 : 0);
     // 横屏矮屏走宽版面：左边那一列竖着放平台，比把平台横到顶上省一截高度，二维码才整块露得出来。
     const narrow = useNarrow() && !short;
     const still = useKitReducedMotion();
@@ -148,6 +146,7 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
                 restHeight={REST_HEIGHT}
                 // 居中摆：横屏缩到 0.84、竖屏也缩了，按未缩放高度算的那段上留白会把窗口顶到屏幕上面去。
                 anchor="center"
+                anchorOffset={drop}
                 title={title}
                 closeTip={closeTip}
                 from={from}
