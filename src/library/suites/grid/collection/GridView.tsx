@@ -2,7 +2,6 @@ import { useWindowButtonsAtTopLeft } from '../../../../hooks/useWindowButtonsAtT
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { motion, useMotionValue, animate, AnimatePresence, useDragControls, useIsPresent } from 'framer-motion';
 import { ChevronLeft, Crosshair, Disc, Download, ImagePlus, Play, Plus, Shuffle, Loader2, Heart, ListOrdered, ListPlus, NotebookPen, Pencil, RefreshCw, Trash2, Star, Tags } from 'lucide-react';
-import GridPanelToggleIndicator from '../shared/GridPanelToggleIndicator';
 import { useTranslation } from 'react-i18next';
 import { SongResult, type LocalSong, type StatusMessage, Theme, type UnifiedSong } from '../../../../types';
 import { getTrackSourceKey, getTrackSourceLabel, getTrackSwappedFromLabel, getTrackUnplayableLabel, TRACK_SWAPPED_MARK, isTrackShownUnplayable, readTrackSourcesVersion, subscribeTrackSources, trackSourceHue } from '../../../../services/foliaPlaylist/trackSourceState';
@@ -1745,29 +1744,6 @@ export const GridView: React.FC<GridViewProps> = ({
                 </button>
             )}
 
-            {/* Center Clickable Area */}
-            <div
-                onClick={() => {
-                    if (!hasCutInPanel) return;
-                    setShowCutInPanel(!showCutInPanel);
-                }}
-                className={`group/grid-title absolute left-1/2 top-5 -translate-x-1/2 z-[70] text-center flex flex-col items-center select-none transition-all px-5 py-2 rounded-2xl backdrop-blur-md ${hasCutInPanel ? 'cursor-pointer hover:scale-[1.01] active:scale-98' : ''}`}
-                style={{
-                    backgroundColor: 'color-mix(in srgb, var(--bg-color) 20%, transparent)',
-                    color: 'var(--text-primary)',
-                }}
-            >
-                <h2 className="text-lg font-bold tracking-tight flex items-center gap-1.5 justify-center">
-                    {infoCollection?.name || collectionName || title}
-                    {hasCutInPanel && <GridPanelToggleIndicator isOpen={showCutInPanel} />}
-                </h2>
-                {(infoCollection?.description || subtitle) && (
-                    <p className="mt-0.5 max-w-[min(40rem,calc(100vw-8rem))] text-xs leading-relaxed opacity-50 line-clamp-2 whitespace-normal break-words">
-                        {infoCollection?.description || subtitle}
-                    </p>
-                )}
-            </div>
-
             {/* Honeycomb Drag/Viewport Canvas Area */}
             <div
                 ref={containerRef}
@@ -1888,7 +1864,7 @@ export const GridView: React.FC<GridViewProps> = ({
                                     <img src={standIn.coverUrl} alt="" draggable={false} decoding="sync" className="absolute inset-0 h-full w-full object-cover" />
                                 )}
                             </div>
-                            {!fullBleedCover && <div className="absolute inset-x-1.5 bottom-[50px] h-16 pointer-events-none" style={{ backgroundImage: fullBleedScrim(isDaylight) }} />}
+                            {!fullBleedCover && <div className="absolute inset-x-1.5 bottom-[50px] h-[60%] pointer-events-none" style={{ backgroundImage: fullBleedScrim(false) }} />}
                             {fullBleedCover && <div className="absolute inset-0" style={{ backgroundImage: fullBleedScrim(isDaylight) }} />}
                             {/* The title that flies with the cover (the clicked card's; the
                                 collection's own where that card has none), where a card's
@@ -1898,7 +1874,7 @@ export const GridView: React.FC<GridViewProps> = ({
                                     {...{ [CARD_TITLE_ATTR]: '' }}
                                     className={fullBleedCover
                                         ? 'text-sm font-bold tracking-tight leading-snug line-clamp-3 whitespace-normal break-words'
-                                        : `text-[0.8rem] font-bold tracking-tight line-clamp-2 whitespace-normal break-words ${isDaylight ? 'text-zinc-900' : 'text-white'}`}
+                                        : 'text-[0.82rem] font-bold tracking-tight line-clamp-2 whitespace-normal break-words text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)]'}
                                 >
                                     {standIn.title ?? collectionName ?? title}
                                 </div>

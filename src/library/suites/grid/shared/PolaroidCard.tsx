@@ -281,20 +281,28 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                 <div className="relative w-full aspect-square rounded-lg overflow-hidden bg-zinc-200/60 dark:bg-zinc-800/60 shadow-inner shrink-0">
                     <PolaroidCardCover item={item} isUnavailable={isUnavailable} />
 
-                    {/* 歌名压在封面左下角，底下垫一层渐变，字才看得清 */}
-                    <div className="absolute inset-x-0 bottom-0 z-10 pointer-events-none" style={{ backgroundImage: fullBleedScrim(isDaylight) }} />
+                    {/* 歌名压在封面左下角，底下垫一层压在封面下半张的深色渐变：
+                        深浅封面都是白字，黑封面也读得清（渐变要给高度，只写 bottom-0 是零高，等于没垫）。 */}
+                    <div className="absolute inset-x-0 bottom-0 z-10 pointer-events-none" style={{
+                        backgroundImage: 'linear-gradient(180deg, rgb(0 0 0 / 0%) 0%, rgb(0 0 0 / 30%) 30%, rgb(0 0 0 / 70%) 62%, rgb(0 0 0 / 92%) 100%)',
+                        height: '66%',
+                    }} />
                     <div className="absolute inset-x-0 bottom-0 z-10 px-2 pb-1.5 pt-3 text-left">
                         <div className="group/song-title relative max-w-full">
                             <div
                                 {...{ [CARD_TITLE_ATTR]: '' }}
-                                className={`text-[0.8rem] font-bold tracking-tight leading-snug line-clamp-2 whitespace-normal break-words drop-shadow-sm ${isDaylight ? 'text-zinc-900' : 'text-white'}`}
+                                style={{ fontSize: Math.min(18, Math.max(12.5, cardWidth * 0.086)) }}
+                                className="font-bold tracking-tight leading-snug line-clamp-2 whitespace-normal break-words text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)]"
                             >
                                 {item.name}
                             </div>
                             {editMetadataButton}
                         </div>
                         {item.description && (
-                            <div className={`mt-0.5 text-[10px] font-medium line-clamp-1 whitespace-normal break-words ${isDaylight ? 'text-zinc-800/70' : 'text-white/70'}`}>
+                            <div
+                                style={{ fontSize: Math.min(11.5, Math.max(9, cardWidth * 0.058)) }}
+                                className="mt-0.5 font-medium line-clamp-1 whitespace-normal break-words text-white/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
+                            >
                                 <PolaroidCardArtists
                                     item={item}
                                     mode={mode}
