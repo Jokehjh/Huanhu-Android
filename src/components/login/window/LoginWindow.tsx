@@ -183,7 +183,18 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
                 <div style={colour} data-login-still={still || undefined} className={narrow ? 'flex flex-col gap-4' : (short ? 'pb-0 pt-3' : 'pb-1 pt-[70px]')}>
                     {narrow && <div className={`-mx-2 ${fades}`}>{column('row')}</div>}
                     <div className={narrow ? 'flex flex-col items-center gap-4' : 'flex gap-6'}>
-                        {tile}
+                        {/* 窄版面那一块画是横着居中的，位置不固定，波纹就以它自己的中心为圆心画：
+                            和宽版面一样是「等的时候从画往外走」的那几圈，只是圆心跟着画走。 */}
+                        {narrow ? (
+                            <div className="relative shrink-0">
+                                {rings && (
+                                    <svg aria-hidden className="login-rings login-fade pointer-events-none absolute overflow-visible" width="1" height="1" style={{ left: '50%', top: '50%' }}>
+                                        <circle r="104" /><circle r="104" /><circle r="104" />
+                                    </svg>
+                                )}
+                                {tile}
+                            </div>
+                        ) : tile}
                         <div className={`${narrow ? 'flex w-full min-w-0' : 'flex min-w-0 flex-1'} ${fades}`}>{message}</div>
                     </div>
                     {below}
