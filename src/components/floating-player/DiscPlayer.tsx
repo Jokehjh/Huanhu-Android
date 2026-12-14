@@ -8,6 +8,7 @@ import type { LyricData } from '../../types';
 import { usePlaybackStore, selectDisplayCoverUrl } from '../../stores/usePlaybackStore';
 import { selectWallLocate, useBottomDockStore } from '../../stores/useBottomDockStore';
 import { useSettingsModalStore } from '../../stores/useSettingsModalStore';
+import { useJokePlayerBarStore } from '../../stores/useJokePlayerBarStore';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
 import { playPlayerHandoff } from './playerHandoff';
 
@@ -81,6 +82,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const barRef = useRef<HTMLDivElement | null>(null);
 
     const wallLocate = useBottomDockStore(selectWallLocate);
+    // 设置 → 播放页 → 播放条：展开时居中。
+    const centerExpanded = useJokePlayerBarStore(state => state.centerExpanded);
     // 设置窗口铺满整屏时，这颗角上的封面只会压在面板上，直接不画。
     const settingsOpen = useSettingsModalStore(state => state.settingsModalState.isOpen);
     const coverUrl = usePlaybackStore(selectDisplayCoverUrl);
@@ -300,7 +303,14 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
 
     const cardWidth = Math.min(shortViewport ? 322 : CARD_MAX_WIDTH, Math.max(viewportWidth - 24, 180));
     // 容器右端永远贴着 right-3（12px），所以要挪到左边就是「视口宽 − 两侧 12px − 自己的宽」。
-    const slideX = side === 'left' ? -Math.max(viewportWidth - 24 - (open ? cardWidth : DISC_SIZE), 0) : 0;
+    // 「播放条居中展开」开着时，展开的那张卡不看圆盘停在哪一边，一律摆到视口正中；
+    // 收起回圆盘时还是走下面那条，回到握持的那一侧贴边。
+    const slideX = open && centerExpanded
+        ? 12 + cardWidth / 2 - viewportWidth / 2
+        : side === 'left'
+            ? -Math.max(viewportWidth - 24 - (open ? cardWidth : DISC_SIZE), 0)
+            : 0;
+    // 居中的卡片从圆盘那一侧张开（还是从手上那只圆盘长出来），所以原点仍按圆盘在的边给。
     const originX = side === 'left' ? '0% 100%' : '100% 100%';
 
     const coverSize = shortViewport ? 38 : 48;

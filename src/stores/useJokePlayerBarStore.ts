@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 // src/stores/useJokePlayerBarStore.ts
-// 底部播放条自己的三个数：整体缩放、额外宽度、空闲是否收起。存在本机，改动立刻生效。
+// 底部播放条自己的四个数：整体缩放、额外宽度、空闲是否收起、展开是否居中。存在本机，改动立刻生效。
 
 const STORAGE_KEY = 'joke_player_bar_prefs';
 
@@ -10,9 +10,9 @@ export const JOKE_BAR_SCALE_MAX = 1.15;
 export const JOKE_BAR_WIDTH_MIN = 0;
 export const JOKE_BAR_WIDTH_MAX = 96;
 
-type Prefs = { scale: number; widthExtra: number; autoHide: boolean };
+type Prefs = { scale: number; widthExtra: number; autoHide: boolean; centerExpanded: boolean };
 
-const DEFAULTS: Prefs = { scale: 1, widthExtra: 0, autoHide: true };
+const DEFAULTS: Prefs = { scale: 1, widthExtra: 0, autoHide: true, centerExpanded: false };
 
 const clampNumber = (value: unknown, min: number, max: number, fallback: number): number => {
     const parsed = Number(value);
@@ -30,6 +30,7 @@ const read = (): Prefs => {
             scale: clampNumber(parsed.scale, JOKE_BAR_SCALE_MIN, JOKE_BAR_SCALE_MAX, DEFAULTS.scale),
             widthExtra: clampNumber(parsed.widthExtra, JOKE_BAR_WIDTH_MIN, JOKE_BAR_WIDTH_MAX, DEFAULTS.widthExtra),
             autoHide: typeof parsed.autoHide === 'boolean' ? parsed.autoHide : DEFAULTS.autoHide,
+            centerExpanded: typeof parsed.centerExpanded === 'boolean' ? parsed.centerExpanded : DEFAULTS.centerExpanded,
         };
     } catch {
         return DEFAULTS;
@@ -48,7 +49,15 @@ type JokePlayerBarState = Prefs & {
     setScale: (value: number) => void;
     setWidthExtra: (value: number) => void;
     setAutoHide: (value: boolean) => void;
+    setCenterExpanded: (value: boolean) => void;
 };
+
+const snapshot = (state: Prefs): Prefs => ({
+    scale: state.scale,
+    widthExtra: state.widthExtra,
+    autoHide: state.autoHide,
+    centerExpanded: state.centerExpanded,
+});
 
 const initial = read();
 
@@ -58,17 +67,22 @@ export const useJokePlayerBarStore = create<JokePlayerBarState>((set, get) => ({
     setScale(value) {
         const scale = clampNumber(value, JOKE_BAR_SCALE_MIN, JOKE_BAR_SCALE_MAX, 1);
         set({ scale });
-        write({ scale, widthExtra: get().widthExtra, autoHide: get().autoHide });
+        write({ ...snapshot(get()), scale });
     },
 
     setWidthExtra(value) {
         const widthExtra = clampNumber(value, JOKE_BAR_WIDTH_MIN, JOKE_BAR_WIDTH_MAX, 0);
         set({ widthExtra });
-        write({ scale: get().scale, widthExtra, autoHide: get().autoHide });
+        write({ ...snapshot(get()), widthExtra });
     },
 
     setAutoHide(value) {
         set({ autoHide: value });
-        write({ scale: get().scale, widthExtra: get().widthExtra, autoHide: value });
+        write({ ...snapshot(get()), autoHide: value });
+    },
+
+    setCenterExpanded(value) {
+        set({ centerExpanded: value });
+        write({ ...snapshot(get()), centerExpanded: value });
     },
 }));

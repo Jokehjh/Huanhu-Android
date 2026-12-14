@@ -7,6 +7,7 @@ import { usePlaybackEntryViewStore } from '../../../../stores/usePlaybackEntryVi
 import { usePlaybackStore } from '../../../../stores/usePlaybackStore';
 import { setStatusMessage } from '../../../../stores/useStatusMessageStore';
 import { hasNowPlayingCardSong, useNowPlayingCardLayoutStore } from '../../../app/overlays/now-playing-toast/nowPlayingCardLayoutStore';
+import { useJokePlayerBarStore } from '../../../../stores/useJokePlayerBarStore';
 import { useStageSettingsStore } from '../../../../stores/useStageSettingsStore';
 import { ensureVideoLayerFileRestored, useVideoLayerSettingsStore, VIDEO_LAYER_OPACITY_BOUNDS } from '../../../../stores/useVideoLayerSettingsStore';
 import { Button, Group, PictureChoice, Reveal, Row, Segmented, Slider, TextField, Toggle, Value, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
@@ -18,6 +19,7 @@ import { EntryViewPicture } from './pictures';
 // wall (bravais): the card is always on the wall, whatever it says.
 
 const VIEW: SettingsGroupDef = { id: 'playbackEntryView', titleKey: 'options.settingsHeadingView' };
+const BAR: SettingsGroupDef = { id: 'playerBarSettings', titleKey: 'options.settingsHeadingPlayerBar' };
 const CARD: SettingsGroupDef = { id: 'stageTrackPill', titleKey: 'options.stageTrackPill' };
 const VIDEO: SettingsGroupDef = { id: 'videoLayerSettings', titleKey: 'options.videoLayerSettings' };
 
@@ -27,6 +29,7 @@ const O = {
     radioHideUpcoming: option(VIEW, 'latticeRadioHideUpcoming', 'options.latticeRadioHideUpcoming'),
     vignette: option(VIEW, 'latticeSettings', 'options.latticeVignette'),
     tint: option(VIEW, 'latticePosterTint', 'options.latticePosterTint'),
+    centerExpanded: option(BAR, 'playerBarCenterExpanded', 'options.playerBarCenterExpanded'),
     cardMode: option(CARD, 'stageTrackPillMode', 'options.stageTrackPillMode'),
     cardTimeout: option(CARD, 'stageTrackPillTimeout', 'options.stageTrackPillTimeout'),
     cardPosition: option(CARD, 'stageTrackPillReposition', 'options.stageTrackPillReposition'),
@@ -79,6 +82,8 @@ const PlayerPage: React.FC = () => {
         clearLocalFile: state.clearLocalFile,
         regrantLocalFile: state.regrantLocalFile,
     })));
+    const barCenterExpanded = useJokePlayerBarStore(state => state.centerExpanded);
+    const setBarCenterExpanded = useJokePlayerBarStore(state => state.setCenterExpanded);
     const canPositionCard = usePlaybackStore(hasNowPlayingCardSong);
     const requestCardPosition = useNowPlayingCardLayoutStore(state => state.requestPositioning);
 
@@ -132,6 +137,12 @@ const PlayerPage: React.FC = () => {
                 </Row>
                 <Row option={O.tint}>
                     <Toggle checked={lattice.tintEnabled} onChange={lattice.setTintEnabled} />
+                </Row>
+            </Group>
+
+            <Group def={BAR}>
+                <Row option={O.centerExpanded} hint={t('options.playerBarCenterExpandedDesc')}>
+                    <Toggle checked={barCenterExpanded} onChange={setBarCenterExpanded} />
                 </Row>
             </Group>
 
