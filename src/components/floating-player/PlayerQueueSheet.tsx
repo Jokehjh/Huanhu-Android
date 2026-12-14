@@ -2,11 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { List as VirtualList } from 'react-window';
-import { ListPlus, X } from 'lucide-react';
+import { ListPlus, Music, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { SongResult } from '../../types';
-import { getSongArtistLabel } from '../../services/onlineMusic/songMetadata';
+import { getSongArtistLabel, getSongCoverUrl } from '../../services/onlineMusic/songMetadata';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
+import { getSizedCoverUrl } from '../../utils/coverUrl';
 
 // src/components/floating-player/PlayerQueueSheet.tsx
 // 手机档播放卡上那颗「列表」按钮打开的播放队列：一张浮在播放条上方的玻璃面板，
@@ -25,33 +26,58 @@ type QueueRowData = {
     subText: string;
     isDaylight: boolean;
     labels: { playNext: string; remove: string };
+    rowH: number;
     onPlay: (song: SongResult, index: number) => void;
     onPlayNext: (index: number) => void;
     onRemove: (index: number) => void;
 };
 
-const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight, labels, onPlay, onPlayNext, onRemove }: any) => {
+const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight, labels, rowH, onPlay, onPlayNext, onRemove }: any) => {
     const song = queue[index] as SongResult | undefined;
     if (!song) return null;
     const key = getPlaybackSongKey(song);
     const isCurrent = key === currentKey;
     const artist = getSongArtistLabel(song);
+    const rawCover = getSongCoverUrl(song);
+    const cover = rawCover ? getSizedCoverUrl(rawCover, 96) : null;
+    const coverSize = rowH <= 56 ? 32 : 38;
     const iconColor = isDaylight ? 'rgba(20,20,20,0.5)' : 'var(--text-secondary)';
     // 正在唱的那一行：拿强调色兑一成底，标题和圆点也用强调色（照主人给的那张样子）。
     const accentFill = /^#[0-9a-f]{6}$/i.test(accent) ? `${accent}1f` : (isDaylight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.10)');
 
     return (
         <div style={style} className="px-2">
+            {/* 横屏那一窄条矮一档（56），竖屏照旧 64 */}
             <div
-                className="flex h-[60px] items-center gap-2 rounded-2xl px-2 transition-colors"
-                style={isCurrent ? { background: accentFill } : undefined}
+                className="flex items-center gap-2 rounded-2xl px-2 transition-colors"
+                style={{ height: rowH - 4, ...(isCurrent ? { background: accentFill } : null) }}
             >
-                {/* 正在播放的那一行左边亮一颗圆点，其余行留白，序号才不会跳来跳去 */}
+                {/* 正在播放的那一行左边亮一颗圆点 */}
                 <span className="flex w-2 shrink-0 justify-center">
                     {isCurrent && <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />}
                 </span>
-                <span className="w-6 shrink-0 text-right text-[11px] tabular-nums" style={{ color: subText }}>
-                    {index + 1}
+                {/* 封面顶掉原来的序号：这一行是哪一首，看脸比看数字快 */}
+                <span
+                    className="relative shrink-0 overflow-hidden rounded-xl"
+                    style={{
+                        width: coverSize,
+                        height: coverSize,
+                        background: isDaylight ? '#e7e2da' : 'rgba(255,255,255,0.10)',
+                    }}
+                >
+                    {cover ? (
+                        <img
+                            src={cover}
+                            alt=""
+                            decoding="async"
+                            draggable={false}
+                            loading="lazy"
+                            className="absolute inset-0 h-full w-full object-cover"
+                            onError={event => { event.currentTarget.style.visibility = 'hidden'; }}
+                        />
+                    ) : (
+                        <Music size={15} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-40" />
+                    )}
                 </span>
                 <button
                     type="button"
@@ -106,6 +132,10 @@ export type PlayerQueueSheetProps = {
     accent: string;
     /** 面板底边离视口底的距离（把播放卡的高度让出来）。 */
     bottomPx: number;
+    /** 横屏：面板收成一窄条，摆在播放卡左边那块空地上，不再整幅铺开。 */
+    landscape?: boolean;
+    /** 卡片在中间（「播放条居中展开」开着）：横屏也只能叠在它上方，不能和它抢同一块地。 */
+    stackAboveCard?: boolean;
     onPlay: (song: SongResult, index: number) => void;
     onPlayNext: (index: number) => void;
     onRemove: (index: number) => void;
@@ -119,16 +149,27 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     isDaylight,
     accent,
     bottomPx,
+    landscape = false,
+    stackAboveCard = false,
     onPlay,
     onPlayNext,
     onRemove,
 }) => {
     const { t } = useTranslation();
-    const [viewportHeight, setViewportHeight] = React.useState(() => (typeof window === 'undefined' ? 800 : window.innerHeight));
+    const [viewport, setViewport] = React.useState(() => ({
+        width: typeof window === 'undefined' ? 400 : window.innerWidth,
+        height: typeof window === 'undefined' ? 800 : window.innerHeight,
+    }));
     const listRef = useRef<any>(null);
+    // 横屏一律走窄条：宽高比一翻过来就换排版，不指望别的组件替我们判断。
+    const wide = landscape || viewport.width > viewport.height;
+    // 卡片居中展开时左边那块地正好压着它，横屏也还是照竖屏那样叠在卡片上方。
+    const narrow = wide && !stackAboveCard;
+    const rowHeight = wide ? 56 : ROW_H;
+
 
     useEffect(() => {
-        const sync = () => setViewportHeight(window.innerHeight);
+        const sync = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
         window.addEventListener('resize', sync);
         window.addEventListener('orientationchange', sync);
         return () => {
@@ -157,16 +198,27 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
         const frame = window.requestAnimationFrame(() => {
             const list = listRef.current;
             if (list && typeof list.scrollToRow === 'function') {
-                list.scrollToRow({ index: currentIndex, align: 'center', behavior: 'instant' });
+                // 横屏那一窄条只露四五行，硬把人往中间怼会切出半截行；让它贴到最近的整行。
+                list.scrollToRow({ index: currentIndex, align: narrow ? 'auto' : 'center', behavior: 'instant' });
             }
         });
         return () => window.cancelAnimationFrame(frame);
-    }, [open, currentSongKey, queue]);
+    }, [open, currentSongKey, queue, narrow]);
 
+    // 横屏：面板站在播放卡左边那块空地上（不放上面），能用的高度就是屏幕上边到下面留白这一段。
+    const sheetBottom = narrow ? 12 : bottomPx;
+    const availableAbove = Math.max(viewport.height - sheetBottom - 70, 120);
     const listHeight = useMemo(() => {
-        const room = Math.max(viewportHeight * MAX_VIEWPORT_RATIO, 200);
-        return Math.max(Math.min(queue.length * ROW_H, Math.round(room)) - 8, 60);
-    }, [queue.length, viewportHeight]);
+        const cap = narrow
+            ? Math.min(availableAbove, Math.round(viewport.height * 0.62))
+            : Math.min(availableAbove, Math.max(viewport.height * MAX_VIEWPORT_RATIO, 200));
+        // 只露整行：半截行挂在面板底边最难看出是能滚的。
+        const rows = Math.max(Math.floor((cap - 8) / rowHeight), 1);
+        return Math.max(Math.min(queue.length, rows) * rowHeight, 60);
+    }, [queue.length, viewport.height, availableAbove, narrow, rowHeight]);
+
+    // 横屏那一窄条：让开右边的播放卡，也留出左边 12px 的边距。
+    const landscapeWidth = Math.min(Math.round(viewport.width * 0.46), 430);
 
     const labels = useMemo(() => ({
         playNext: t('queue.playNext', { defaultValue: '下一首播放' }),
@@ -180,10 +232,11 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
         subText: isDaylight ? 'rgba(20,20,20,0.56)' : 'var(--text-secondary)',
         isDaylight,
         labels,
+        rowH: rowHeight,
         onPlay,
         onPlayNext,
         onRemove,
-    }), [queue, currentSongKey, accent, isDaylight, labels, onPlay, onPlayNext, onRemove]);
+    }), [queue, currentSongKey, accent, isDaylight, labels, rowHeight, onPlay, onPlayNext, onRemove]);
 
     const rowComponent = useCallback((props: any) => <QueueRow {...props} />, []);
 
@@ -202,12 +255,15 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
             {open && (
                 <motion.div
                     key="player-queue-sheet"
-                    className="pointer-events-auto fixed inset-x-3 z-[74] overflow-hidden rounded-[24px] border shadow-2xl"
+                    className={`pointer-events-auto fixed z-[74] overflow-hidden border shadow-2xl ${
+                        narrow ? 'left-3 right-auto rounded-[20px]' : 'inset-x-3 rounded-[24px]'
+                    }`}
                     style={{
                         ...glass,
                         borderColor: hairline,
                         color: textColor,
-                        bottom: `calc(${bottomPx}px + env(safe-area-inset-bottom))`,
+                        bottom: `calc(${sheetBottom}px + env(safe-area-inset-bottom))`,
+                        ...(narrow ? { width: landscapeWidth } : null),
                     }}
                     initial={{ opacity: 0, y: 16, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -216,8 +272,8 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                     role="dialog"
                     aria-label={t('queue.title', { defaultValue: '播放队列' })}
                 >
-                    <div className="flex items-center gap-2 px-4 pb-1.5 pt-3">
-                        <div className="min-w-0 flex-1 truncate text-[15px] font-semibold">
+                    <div className={`flex items-center gap-2 ${wide ? 'px-3 pb-1 pt-2' : 'px-4 pb-1.5 pt-3'}`}>
+                        <div className={`min-w-0 flex-1 truncate font-semibold ${wide ? 'text-[14px]' : 'text-[15px]'}`}>
                             {t('queue.title', { defaultValue: '播放队列' })}
                             <span className="ml-1.5 text-[12px] font-normal tabular-nums" style={{ color: subText }}>
                                 {queue.length}
@@ -227,16 +283,19 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                             type="button"
                             whileTap={{ scale: 0.9 }}
                             onClick={onClose}
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                            className={`flex shrink-0 items-center justify-center rounded-full ${wide ? 'h-7 w-7' : 'h-8 w-8'}`}
                             style={{ background: softFill }}
                             aria-label={t('ui.close', { defaultValue: '关闭' })}
                             title={t('ui.close', { defaultValue: '关闭' })}
                         >
-                            <X size={16} />
+                            <X size={wide ? 14 : 16} />
                         </motion.button>
                     </div>
 
-                    <div className="px-1 pb-2">
+                    <div
+                        className={`px-1 ${wide ? 'pb-1.5' : 'pb-2'}`}
+                        style={{ maskImage: 'linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 8px), transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 8px), transparent 100%)' }}
+                    >
                         {queue.length === 0 ? (
                             <div className="flex h-24 items-center justify-center text-[13px]" style={{ color: subText }}>
                                 {t('queue.empty', { defaultValue: '播放列表为空' })}
@@ -246,7 +305,7 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                                 listRef={listRef}
                                 style={{ height: listHeight, width: '100%' }}
                                 rowCount={queue.length}
-                                rowHeight={ROW_H}
+                                rowHeight={rowHeight}
                                 rowProps={rowProps}
                                 rowComponent={rowComponent}
                                 className="overflow-x-hidden"

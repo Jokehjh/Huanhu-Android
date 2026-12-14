@@ -682,6 +682,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                 isDaylight={isDaylight}
                 accent={accentColor}
                 bottomPx={cardHeight + 24}
+                landscape={shortViewport}
+                stackAboveCard={centerExpanded}
                 onPlay={(song: SongResult) => onPlayQueueSong?.(song)}
                 onPlayNext={(index: number) => onPlayQueueSongNext?.(index)}
                 onRemove={(index: number) => onRemoveQueueSong?.(index)}
