@@ -13,6 +13,7 @@ import { getSizedCoverUrl } from '../../utils/coverUrl';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 import { playPlayerHandoff } from './playerHandoff';
 import PlayerQueueSheet from './PlayerQueueSheet';
+import GlassFlow, { GLASS_FLOW_CSS } from './GlassFlow';
 
 // src/components/floating-player/DiscPlayer.tsx
 // 手机上那只「唱片的角」：收起时只是右下角一颗圆封面，点它才长成一张小播放卡
@@ -44,6 +45,7 @@ export type DiscPlayerProps = {
     noTrackText?: string;
     /** 卡片上那颗「列表」按钮打开的播放队列：点一行就播它（不跳播放页）。 */
     onPlayQueueSong?: (song: any) => void;
+    /** 旧接口：队列行上那颗「下一首播放」已按主人要求删掉，保留字段只为不惊动老调用方。 */
     onPlayQueueSongNext?: (index: number) => void;
     onRemoveQueueSong?: (index: number) => void;
     /** 当前主题的强调色：队列面板里正在唱的那一行用它。 */
@@ -82,7 +84,6 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     trackNavigation = null,
     noTrackText = 'No Track',
     onPlayQueueSong,
-    onPlayQueueSongNext,
     onRemoveQueueSong,
     accentColor = 'var(--text-primary)',
 }) => {
@@ -360,21 +361,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
 
     const surface = (
         <>
-            {/* 玻璃里的水光：两团软光点各走各的弧，慢慢错开，看着像有一层水在玻璃后面淌。
-                只动 transform（合成层里跑），没有 filter，卡片上的模糊和取词不受影响。 */}
-            <style>{`
-                .hh-glass-flow { position: absolute; inset: -40%; pointer-events: none; overflow: hidden; }
-                /* 斜着扫过去的一道水光 */
-                .hh-glass-flow::before { content: ''; position: absolute; inset: 0; }
-                /* 两团软光点，慢一档，和扫光错开 */
-                .hh-glass-flow::after { content: ''; position: absolute; inset: 0; }
-                .hh-glass-flow--light::before { background: linear-gradient(104deg, transparent 34%, rgba(255,255,255,0.34) 46%, rgba(255,255,255,0.12) 53%, transparent 64%); animation: hh-sheen 7.5s ease-in-out infinite; }
-                .hh-glass-flow--dark::before { background: linear-gradient(104deg, transparent 34%, rgba(255,255,255,0.13) 46%, rgba(255,255,255,0.05) 53%, transparent 64%); animation: hh-sheen 7.5s ease-in-out infinite; }
-                .hh-glass-flow--light::after { background: radial-gradient(36% 44% at 30% 26%, rgba(255,255,255,0.42), transparent 70%), radial-gradient(32% 38% at 72% 74%, rgba(255,255,255,0.28), transparent 72%); animation: hh-flow-a 11s ease-in-out infinite alternate; }
-                .hh-glass-flow--dark::after { background: radial-gradient(36% 44% at 30% 26%, rgba(255,255,255,0.14), transparent 70%), radial-gradient(32% 38% at 72% 74%, rgba(255,255,255,0.09), transparent 72%); animation: hh-flow-a 11s ease-in-out infinite alternate; }
-                @keyframes hh-sheen { 0% { transform: translate3d(-38%, 0, 0); } 55% { transform: translate3d(6%, 0, 0); } 100% { transform: translate3d(38%, 0, 0); } }
-                @keyframes hh-flow-a { 0% { transform: translate3d(-6%, -8%, 0) scale(1.1); } 100% { transform: translate3d(8%, 10%, 0) scale(1.26); } }
-            `}</style>
+            <style>{GLASS_FLOW_CSS}</style>
             {/* 卡片张开时，点卡片以外的地方收回圆盘 */}
             <AnimatePresence>
                 {open && (
@@ -454,7 +441,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                             }}
                         >
                             {/* 玻璃里那层慢慢流的水光：只动 transform，不重绘，安卓 WebView 也扛得住 */}
-                            <span aria-hidden className={`hh-glass-flow ${isDaylight ? 'hh-glass-flow--light' : 'hh-glass-flow--dark'}`} />
+                            <GlassFlow isDaylight={isDaylight} />
                             <div className="relative z-[1] flex flex-col">
                             {/* 进度：两头钟点，中间一条能拖的细线 */}
                             <div className={`flex items-center gap-2 ${cardPadX} ${shortViewport ? 'pt-2' : 'pt-2.5'}`}>
@@ -685,8 +672,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                 landscape={shortViewport}
                 stackAboveCard={centerExpanded}
                 reservedRightPx={cardWidth + 32}
+                cardSide={side}
                 onPlay={(song: SongResult) => onPlayQueueSong?.(song)}
-                onPlayNext={(index: number) => onPlayQueueSongNext?.(index)}
                 onRemove={(index: number) => onRemoveQueueSong?.(index)}
             />
         </>

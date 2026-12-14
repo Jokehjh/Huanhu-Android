@@ -2,12 +2,13 @@ import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { List as VirtualList } from 'react-window';
-import { ListPlus, Music, X } from 'lucide-react';
+import { Music, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { SongResult } from '../../types';
 import { getSongArtistLabel, getSongCoverUrl } from '../../services/onlineMusic/songMetadata';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
+import GlassFlow, { GLASS_FLOW_CSS } from './GlassFlow';
 
 // src/components/floating-player/PlayerQueueSheet.tsx
 // 手机档播放卡上那颗「列表」按钮打开的播放队列：一张浮在播放条上方的玻璃面板，
@@ -25,14 +26,13 @@ type QueueRowData = {
     accent: string;
     subText: string;
     isDaylight: boolean;
-    labels: { playNext: string; remove: string };
+    labels: { remove: string };
     rowH: number;
     onPlay: (song: SongResult, index: number) => void;
-    onPlayNext: (index: number) => void;
     onRemove: (index: number) => void;
 };
 
-const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight, labels, rowH, onPlay, onPlayNext, onRemove }: any) => {
+const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight, labels, rowH, onPlay, onRemove }: any) => {
     const song = queue[index] as SongResult | undefined;
     if (!song) return null;
     const key = getPlaybackSongKey(song);
@@ -95,18 +95,6 @@ const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight
                         {artist || '\u00A0'}
                     </div>
                 </button>
-                {!isCurrent && (
-                    <button
-                        type="button"
-                        onClick={() => onPlayNext(index)}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-                        style={{ color: iconColor }}
-                        aria-label={labels.playNext}
-                        title={labels.playNext}
-                    >
-                        <ListPlus size={16} />
-                    </button>
-                )}
                 <button
                     type="button"
                     disabled={isCurrent}
@@ -123,6 +111,12 @@ const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight
     );
 };
 
+// 面板列表不要滚动条（Chrome/WebView 与 Firefox 各一套写法）
+const QUEUE_SCROLL_CSS = `
+.hh-queue-scroll, .hh-queue-scroll * { scrollbar-width: none; -ms-overflow-style: none; }
+.hh-queue-scroll::-webkit-scrollbar, .hh-queue-scroll *::-webkit-scrollbar { width: 0; height: 0; display: none; }
+`;
+
 export type PlayerQueueSheetProps = {
     open: boolean;
     onClose: () => void;
@@ -136,38 +130,13 @@ export type PlayerQueueSheetProps = {
     landscape?: boolean;
     /** 卡片在中间（「播放条居中展开」开着）：横屏也只能叠在它上方，不能和它抢同一块地。 */
     stackAboveCard?: boolean;
-    /** 横屏时右边被播放卡占掉的宽度：面板靠到卡片边上，中间不留一条空缝。 */
+    /** 横屏时播放卡占掉的宽度：面板靠到卡片边上，中间不留一条空缝。 */
     reservedRightPx?: number;
+    /** 播放卡在哪一侧：面板永远站在它的对面，卡片挪到左边时面板就贴右边。 */
+    cardSide?: 'left' | 'right';
     onPlay: (song: SongResult, index: number) => void;
-    onPlayNext: (index: number) => void;
     onRemove: (index: number) => void;
 };
-
-// 面板里那层「水」：一团白雾慢慢漂、一片强调色涟漪反向荡、一道扫光横着掠过。
-// 全是 transform/opacity 动画，走合成层，不给滚动列表添负担；系统关掉动效就整层静止。
-const QUEUE_FLOW_CSS = `
-@keyframes hhQueueDrift {
-    0% { transform: translate3d(-12%, -8%, 0) scale(1) rotate(0deg); }
-    50% { transform: translate3d(14%, 10%, 0) scale(1.16) rotate(6deg); }
-    100% { transform: translate3d(-12%, -8%, 0) scale(1) rotate(0deg); }
-}
-@keyframes hhQueueRipple {
-    0% { transform: translate3d(12%, 12%, 0) scale(0.88); opacity: 0.26; }
-    50% { transform: translate3d(-14%, -12%, 0) scale(1.24); opacity: 0.46; }
-    100% { transform: translate3d(12%, 12%, 0) scale(0.88); opacity: 0.26; }
-}
-@keyframes hhQueueSheen {
-    0%, 12% { transform: translate3d(-130%, 0, 0) rotate(10deg); }
-    62%, 100% { transform: translate3d(130%, 0, 0) rotate(10deg); }
-}
-@keyframes hhQueueWave {
-    0% { background-position: 220% 0; }
-    100% { background-position: -80% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .hh-queue-flow { animation: none !important; }
-}
-`;
 
 const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     open,
@@ -180,8 +149,8 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     landscape = false,
     stackAboveCard = false,
     reservedRightPx = 0,
+    cardSide = 'right',
     onPlay,
-    onPlayNext,
     onRemove,
 }) => {
     const { t } = useTranslation();
@@ -257,7 +226,6 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     );
 
     const labels = useMemo(() => ({
-        playNext: t('queue.playNext', { defaultValue: '下一首播放' }),
         remove: t('queue.remove', { defaultValue: '移除' }),
     }), [t]);
 
@@ -270,9 +238,8 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
         labels,
         rowH: rowHeight,
         onPlay,
-        onPlayNext,
         onRemove,
-    }), [queue, currentSongKey, accent, isDaylight, labels, rowHeight, onPlay, onPlayNext, onRemove]);
+    }), [queue, currentSongKey, accent, isDaylight, labels, rowHeight, onPlay, onRemove]);
 
     const rowComponent = useCallback((props: any) => <QueueRow {...props} />, []);
 
@@ -300,10 +267,14 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                         borderColor: hairline,
                         color: textColor,
                         bottom: `calc(${sheetBottom}px + env(safe-area-inset-bottom))`,
-                        ...(narrow ? { width: landscapeWidth, right: reservedRightPx, left: 'auto' } : null),
-                        boxShadow: isDaylight
-                            ? '0 24px 60px rgba(20,28,40,0.20), inset 0 1px 0 rgba(255,255,255,0.55)'
-                            : '0 24px 60px rgba(0,0,0,0.46), inset 0 1px 0 rgba(255,255,255,0.10)',
+                        ...(narrow
+                            ? {
+                                width: landscapeWidth,
+                                ...(cardSide === 'left'
+                                    ? { left: reservedRightPx, right: 'auto' }
+                                    : { right: reservedRightPx, left: 'auto' }),
+                            }
+                            : null),
                     }}
                     initial={{ opacity: 0, y: 16, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -312,63 +283,12 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                     role="dialog"
                     aria-label={t('queue.title', { defaultValue: '播放队列' })}
                 >
-                    <style>{QUEUE_FLOW_CSS}</style>
-                    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-                        <span
-                            className="hh-queue-flow"
-                            style={{
-                                position: 'absolute',
-                                left: '-20%',
-                                top: '-45%',
-                                width: '95%',
-                                height: '170%',
-                                borderRadius: '9999px',
-                                background: `radial-gradient(closest-side, rgba(255,255,255,${isDaylight ? 0.62 : 0.20}), rgba(255,255,255,${isDaylight ? 0.14 : 0.06}) 58%, transparent 78%)`,
-                                filter: 'blur(18px)',
-                                animation: 'hhQueueDrift 16s ease-in-out infinite',
-                            }}
-                        />
-                        <span
-                            className="hh-queue-flow"
-                            style={{
-                                position: 'absolute',
-                                right: '-25%',
-                                top: '-30%',
-                                width: '85%',
-                                height: '150%',
-                                borderRadius: '9999px',
-                                background: `radial-gradient(closest-side, ${/^#[0-9a-f]{6}$/i.test(accent) ? `${accent}3d` : 'rgba(120,170,200,0.22)'}, transparent 76%)`,
-                                filter: 'blur(22px)',
-                                animation: 'hhQueueRipple 13s ease-in-out infinite',
-                            }}
-                        />
-                        <span
-                            className="hh-queue-flow"
-                            style={{
-                                position: 'absolute',
-                                left: 0,
-                                top: '-20%',
-                                width: '55%',
-                                height: '140%',
-                                background: `linear-gradient(90deg, transparent 0%, rgba(255,255,255,${isDaylight ? 0.44 : 0.12}) 50%, transparent 100%)`,
-                                filter: 'blur(10px)',
-                                animation: 'hhQueueSheen 11s ease-in-out infinite',
-                            }}
-                        />
-                        {/* 细长的水纹：两道浅亮带一直往右淌，慢得刚好能看出在动 */}
-                        <span
-                            className="hh-queue-flow"
-                            style={{
-                                position: 'absolute',
-                                inset: '-20% -40%',
-                                backgroundImage: `linear-gradient(102deg, transparent 0 26%, rgba(255,255,255,${isDaylight ? 0.22 : 0.08}) 36%, transparent 46% 56%, rgba(255,255,255,${isDaylight ? 0.14 : 0.05}) 62%, transparent 74% 100%)`,
-                                backgroundSize: '240% 100%',
-                                backgroundRepeat: 'no-repeat',
-                                animation: 'hhQueueWave 21s linear infinite',
-                            }}
-                        />
-                    </div>
-                    <div className="relative">
+                    <style>{GLASS_FLOW_CSS}</style>
+                    {/* 滚动条按主人要求藏掉：那条灰杠挂在面板右边太难看了 */}
+                    <style>{QUEUE_SCROLL_CSS}</style>
+                    {/* 和播放卡同一套水流：扫光 + 两团软光点，两块玻璃才像同一种料 */}
+                    <GlassFlow isDaylight={isDaylight} />
+                    <div className="relative z-[1]">
                         <div className={`flex items-center gap-2 ${wide ? 'px-3 pb-1 pt-2' : 'px-4 pb-1.5 pt-3'}`}>
                             <div className={`min-w-0 flex-1 truncate font-semibold ${wide ? 'text-[14px]' : 'text-[15px]'}`}>
                                 {t('queue.title', { defaultValue: '播放队列' })}
@@ -390,7 +310,7 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                         </div>
 
                         <div
-                            className={`px-1 ${wide ? 'pb-1.5' : 'pb-2'}`}
+                            className={`hh-queue-scroll px-1 ${wide ? 'pb-1.5' : 'pb-2'}`}
                             style={{ maskImage: 'linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 8px), transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 8px), transparent 100%)' }}
                         >
                             {queue.length === 0 ? (
