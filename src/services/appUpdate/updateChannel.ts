@@ -25,7 +25,11 @@ export type UpdateManifest = {
     mirrors?: string[];
     /** 安装包的 SHA-256，下完在原生侧核对，防止镜像被换包。 */
     sha256?: string;
-    /** 这一版改了什么，一条一行。 */
+    /**
+     * 这一版改了什么，一条一行。
+     * 写法固定成「新增 / 修复 / 优化 + 具体功能」，是给用户看的话；
+     * 别把开发过程里的原话、内部代号、域名贴进来。
+     */
     notes?: string[];
     /** 发版时间，ISO 字符串，只用于展示。 */
     publishedAt?: string;
