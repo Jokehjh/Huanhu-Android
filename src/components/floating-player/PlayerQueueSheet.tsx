@@ -2,12 +2,17 @@ import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { List as VirtualList } from 'react-window';
-import { Music, X } from 'lucide-react';
+import { Heart, Music, Star, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { SongResult } from '../../types';
 import { getSongArtistLabel, getSongCoverUrl } from '../../services/onlineMusic/songMetadata';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
+import { omni } from '../../services/onlineMusic/omni';
+import { useOnlineProviderAccountStore } from '../../stores/useOnlineProviderAccountStore';
+import { useFoliaPlaylistsStore } from '../../stores/useFoliaPlaylistsStore';
+import { toggleFoliaSongFavorite } from '../../services/foliaPlaylist/foliaPlaylistService';
+import { useAddToPlaylistStore } from '../../stores/useAddToPlaylistStore';
 import { glassSurface } from './GlassFlow';
 
 // src/components/floating-player/PlayerQueueSheet.tsx
@@ -26,13 +31,17 @@ type QueueRowData = {
     accent: string;
     subText: string;
     isDaylight: boolean;
-    labels: { remove: string };
+    labels: { remove: string; like: string; unlike: string; star: string };
     rowH: number;
     onPlay: (song: SongResult, index: number) => void;
     onRemove: (index: number) => void;
+    onLike: (song: SongResult) => void;
+    onStar: (song: SongResult) => void;
+    likedOf: (song: SongResult) => boolean;
+    labels: { remove: string; like: string; unlike: string; star: string };
 };
 
-const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight, labels, rowH, onPlay, onRemove }: any) => {
+const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight, labels, rowH, onPlay, onRemove, onLike, onStar, likedOf }: any) => {
     const song = queue[index] as SongResult | undefined;
     if (!song) return null;
     const key = getPlaybackSongKey(song);
@@ -41,6 +50,10 @@ const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight
     const rawCover = getSongCoverUrl(song);
     const cover = rawCover ? getSizedCoverUrl(rawCover, 96) : null;
     const coverSize = rowH <= 56 ? 32 : 38;
+    // 两颗动作按钮跟着行高缩：横屏窄条给 26，竖屏 30，图标再小一号
+    const actionSize = rowH <= 56 ? 26 : 30;
+    const actionIcon = rowH <= 56 ? 14 : 15;
+    const liked = likedOf(song);
     const iconColor = isDaylight ? 'rgba(20,20,20,0.5)' : 'var(--text-secondary)';
     // 正在唱的那一行：拿强调色兑一成底，标题和圆点也用强调色（照主人给的那张样子）。
     const accentFill = /^#[0-9a-f]{6}$/i.test(accent) ? `${accent}1f` : (isDaylight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.10)');
@@ -96,6 +109,40 @@ const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight
                         {artist || '\u00A0'}
                     </div>
                 </div>
+                {/* 喜欢：按下去把这一首收进「喜欢的音乐」，已经喜欢的红心是实心的 */}
+                <button
+                    type="button"
+                    onClick={event => { event.stopPropagation(); onLike(song); }}
+                    className="flex shrink-0 items-center justify-center rounded-[10px]"
+                    style={{
+                        width: actionSize,
+                        height: actionSize,
+                        background: isDaylight ? 'rgba(0,0,0,0.055)' : 'rgba(255,255,255,0.10)',
+                        color: liked ? '#e0396b' : iconColor,
+                        scale: 1,
+                    }}
+                    aria-label={liked ? labels.unlike : labels.like}
+                    title={liked ? labels.unlike : labels.like}
+                >
+                    <Heart size={actionIcon} fill={liked ? 'currentColor' : 'none'} strokeWidth={liked ? 0 : 1.9} />
+                </button>
+                {/* 收藏：点开收藏到歌单（哪几张歌单、要不要新建，都在那个面板里选） */}
+                <button
+                    type="button"
+                    onClick={event => { event.stopPropagation(); onStar(song); }}
+                    className="flex shrink-0 items-center justify-center rounded-[10px]"
+                    style={{
+                        width: actionSize,
+                        height: actionSize,
+                        background: isDaylight ? 'rgba(0,0,0,0.055)' : 'rgba(255,255,255,0.10)',
+                        color: iconColor,
+                        scale: 1,
+                    }}
+                    aria-label={labels.star}
+                    title={labels.star}
+                >
+                    <Star size={actionIcon} strokeWidth={1.9} />
+                </button>
                 <button
                     type="button"
                     disabled={isCurrent}
@@ -226,8 +273,30 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
         240,
     );
 
+    // 喜欢状态：在线歌读账号缓存（omni 那边按音源存），Folia 管的歌读「我喜欢的音乐」里的键。
+    // 订阅账号表与歌单表，按一下红心这里就会重画。
+    const accounts = useOnlineProviderAccountStore(state => state.accounts);
+    const favoriteKeys = useFoliaPlaylistsStore(state => state.favoriteKeys);
+    const likedOf = useCallback((song: SongResult) => {
+        if (omni.canLikeSong(song)) return accounts && omni.isSongLiked(song);
+        return favoriteKeys.has(getPlaybackSongKey(song));
+    }, [accounts, favoriteKeys]);
+    const onLike = useCallback((song: SongResult) => {
+        if (omni.canLikeSong(song)) {
+            void omni.toggleSongLike(song);
+            return;
+        }
+        // 账号没有收藏能力的音源、以及本地歌：红心记在 Folia 的「我喜欢的音乐」里。
+        void toggleFoliaSongFavorite(song);
+    }, []);
+    const onStar = useCallback((song: SongResult) => {
+        useAddToPlaylistStore.getState().open([song]);
+    }, []);
     const labels = useMemo(() => ({
         remove: t('queue.remove', { defaultValue: '移除' }),
+        like: t('player.like', { defaultValue: '喜欢' }),
+        unlike: t('player.unlike', { defaultValue: '取消喜欢' }),
+        star: t('queue.addToPlaylist', { defaultValue: '收藏到歌单' }),
     }), [t]);
 
     const rowProps = useMemo<QueueRowData>(() => ({
@@ -240,7 +309,10 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
         rowH: rowHeight,
         onPlay,
         onRemove,
-    }), [queue, currentSongKey, accent, isDaylight, labels, rowHeight, onPlay, onRemove]);
+        onLike,
+        onStar,
+        likedOf,
+    }), [queue, currentSongKey, accent, isDaylight, labels, rowHeight, onPlay, onRemove, onLike, onStar, likedOf]);
 
     const rowComponent = useCallback((props: any) => <QueueRow {...props} />, []);
 
