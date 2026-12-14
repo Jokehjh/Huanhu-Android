@@ -8978,16 +8978,6 @@ export default {
       "failed": "That did not work; the runtime log says why."
     }
   },
-  "jokeBar": {
-    "layout": "Size and width",
-    "behavior": "Auto hide",
-    "size": "Bar size",
-    "sizeDesc": "Scales the whole bottom bar, text and buttons together.",
-    "width": "Bar width",
-    "widthDesc": "Extra width on top of the default; 0 keeps the original width.",
-    "autoHide": "Hide when idle",
-    "autoHideDesc": "Tucks the bottom bar away after 5 seconds; tap anywhere to bring it back."
-  },
   "about": {
     "basic": "Basic information",
     "legal": "Licence and notices",

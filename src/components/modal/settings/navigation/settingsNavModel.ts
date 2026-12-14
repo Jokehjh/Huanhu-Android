@@ -19,7 +19,6 @@ export type SettingsSectionId =
     | 'remote'
     | 'mods'
     | 'developer'
-    | 'jokeBar'
     | 'about';
 
 export interface SettingsNavItem {
@@ -57,7 +56,7 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
         id: 'interface',
         labelKey: 'options.settingsGroupInterface',
         sections: [
-            // 外观、播放条、主页与歌单合成一页：都只是「界面长什么样」（屿灵的排版：左侧少而清楚，右侧一路卡片）。
+            // 外观、主页与歌单合成一页：都只是「界面长什么样」（屿灵的排版：左侧少而清楚，右侧一路卡片）。
             { id: 'appearance', icon: Contrast, labelKey: 'options.settingsPageLookAndHome' },
             // 播放页与动画性能合成一页：看播放页的时候才谈得上帧率和动效。
             { id: 'player', icon: MonitorPlay, labelKey: 'options.settingsPagePlayer' },

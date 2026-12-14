@@ -8976,16 +8976,6 @@ export default {
       "failed": "操作没有完成，详情见运行日志。"
     }
   },
-  "jokeBar": {
-    "layout": "尺寸与位置",
-    "behavior": "自动隐藏",
-    "size": "播放条大小",
-    "sizeDesc": "整体缩放底部播放条，文字和按钮一起变。",
-    "width": "播放条宽度",
-    "widthDesc": "在默认宽度上再放宽多少，0 就是原来的宽度。",
-    "autoHide": "空闲自动隐藏",
-    "autoHideDesc": "5 秒没有操作就收起底部播放条，轻触屏幕任意位置再唤回。"
-  },
   "about": {
     "basic": "基本信息",
     "legal": "许可证与声明",
