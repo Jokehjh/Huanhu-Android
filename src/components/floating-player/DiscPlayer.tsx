@@ -13,7 +13,7 @@ import { getSizedCoverUrl } from '../../utils/coverUrl';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 import { playPlayerHandoff } from './playerHandoff';
 import PlayerQueueSheet from './PlayerQueueSheet';
-import GlassFlow, { GLASS_FLOW_CSS } from './GlassFlow';
+import GlassFlow, { GLASS_FLOW_CSS, glassSurface } from './GlassFlow';
 
 // src/components/floating-player/DiscPlayer.tsx
 // 手机上那只「唱片的角」：收起时只是右下角一颗圆封面，点它才长成一张小播放卡
@@ -327,19 +327,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const hairline = isDaylight ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.12)';
     const softFill = isDaylight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.10)';
 
-    // 磨砂：半透明底 + 背景重模糊，底下的卡片会糊着透出来。
-    const glassStyle: React.CSSProperties = isDaylight
-        ? {
-            // 再透一档：底子从 56% 降到 38%，靠 blur 32 + saturate 把底下的封面糊开，字仍由实色保证。
-            background: 'rgba(255,255,255,0.38)',
-            backdropFilter: 'blur(32px) saturate(190%)',
-            WebkitBackdropFilter: 'blur(32px) saturate(190%)',
-        }
-        : {
-            background: 'rgba(22,22,24,0.34)',
-            backdropFilter: 'blur(32px) saturate(170%)',
-            WebkitBackdropFilter: 'blur(32px) saturate(170%)',
-        };
+    // 磨砂：底料和播放队列面板共用一份（GlassFlow 里那个 glassSurface）。
+    const glassStyle = glassSurface(isDaylight);
 
     if (isHidden || settingsOpen) return null;
 

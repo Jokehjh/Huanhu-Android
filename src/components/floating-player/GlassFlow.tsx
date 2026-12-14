@@ -19,6 +19,24 @@ export const GLASS_FLOW_CSS = `
 @keyframes hh-flow-a { 0% { transform: translate3d(-6%, -8%, 0) scale(1.1); } 100% { transform: translate3d(8%, 10%, 0) scale(1.26); } }
 `;
 
+/**
+ * 玻璃底料：播放卡和播放队列面板都从这儿取，别各写一份。
+ * 底色走一点点冷调（不是纯白），靠近底边那半张播放条的样子；
+ * 底下再亮的地方也不会被糊成一整块白纸。
+ */
+export const glassSurface = (isDaylight: boolean): React.CSSProperties => (isDaylight
+    ? {
+        // 底料自己带一层淡淡的冷调：底下是白墙也不会糊成一整块暖白，靠住播放条那个玻璃色。
+        background: 'linear-gradient(160deg, rgba(228,234,250,0.44) 0%, rgba(203,216,245,0.42) 100%)',
+        backdropFilter: 'blur(32px) saturate(190%)',
+        WebkitBackdropFilter: 'blur(32px) saturate(190%)',
+    }
+    : {
+        background: 'linear-gradient(160deg, rgba(34,37,48,0.46) 0%, rgba(17,19,26,0.44) 100%)',
+        backdropFilter: 'blur(32px) saturate(170%)',
+        WebkitBackdropFilter: 'blur(32px) saturate(170%)',
+    });
+
 type GlassFlowProps = {
     isDaylight: boolean;
     className?: string;

@@ -8,12 +8,12 @@ import type { SongResult } from '../../types';
 import { getSongArtistLabel, getSongCoverUrl } from '../../services/onlineMusic/songMetadata';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
-import GlassFlow, { GLASS_FLOW_CSS } from './GlassFlow';
+import GlassFlow, { GLASS_FLOW_CSS, glassSurface } from './GlassFlow';
 
 // src/components/floating-player/PlayerQueueSheet.tsx
-// 手机档播放卡上那颗「列表」按钮打开的播放队列：一张浮在播放条上方的玻璃面板，
-// 标题是「播放队列 · N 首」，中间是整条队列（序号、歌名、歌手），每一行都能点来播，
-// 右边两颗是「下一首播放」和「移除」，正在唱的那一行用强调色和一颗圆点标出来。
+// 手机档播放卡上那颗「列表」按钮打开的播放队列：一张和播放卡同料的玻璃面板，
+// 标题是「播放队列 · N 首」，中间是整条队列（封面、歌名、歌手），每一行都能点来播，
+// 右边一颗 × 从队列里移除，正在唱的那一行用强调色和一颗圆点标出来。
 // 队列可能很长，所以列表走 react-window，只画看得见的那几行。
 
 const ROW_H = 64;
@@ -47,8 +47,14 @@ const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight
 
     return (
         <div style={style} className="px-2">
-            {/* 横屏那一窄条矮一档（56），竖屏照旧 64 */}
-            <div
+            {/* 横屏那一窄条矮一档（56），竖屏照旧 64。
+                按压反馈挂在整行上：封面、歌名、艺人、右边那颗 × 一起缩，不再只有文字在动。 */}
+            <motion.div
+                role="option"
+                aria-selected={isCurrent}
+                onClick={() => onPlay(song, index)}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 520, damping: 32, mass: 0.6 }}
                 className="flex items-center gap-2 rounded-2xl px-2 transition-colors"
                 style={{ height: rowH - 4, ...(isCurrent ? { background: accentFill } : null) }}
             >
@@ -79,12 +85,7 @@ const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight
                         <Music size={15} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-40" />
                     )}
                 </span>
-                <button
-                    type="button"
-                    onClick={() => onPlay(song, index)}
-                    className="min-w-0 flex-1 text-left"
-                    aria-current={isCurrent ? 'true' : undefined}
-                >
+                <div className="min-w-0 flex-1 text-left">
                     <div
                         className="truncate text-[15px] font-medium leading-[20px]"
                         style={{ color: isCurrent ? accent : undefined }}
@@ -94,19 +95,19 @@ const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight
                     <div className="mt-0.5 truncate text-[12px] leading-4" style={{ color: subText }}>
                         {artist || '\u00A0'}
                     </div>
-                </button>
+                </div>
                 <button
                     type="button"
                     disabled={isCurrent}
-                    onClick={() => onRemove(index)}
+                    onClick={event => { event.stopPropagation(); onRemove(index); }}
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full disabled:opacity-25"
-                    style={{ color: iconColor }}
+                    style={{ color: iconColor, scale: 1 }}
                     aria-label={labels.remove}
                     title={labels.remove}
                 >
                     <X size={17} />
                 </button>
-            </div>
+            </motion.div>
         </div>
     );
 };
@@ -249,10 +250,8 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     const subText = rowProps.subText;
     const hairline = isDaylight ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.12)';
     const softFill = isDaylight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.10)';
-    // 和右边那张播放卡同一套磨砂：半透明底 + blur 32 + saturate，透出来的底色也一致。
-    const glass: React.CSSProperties = isDaylight
-        ? { background: 'rgba(255,255,255,0.38)', backdropFilter: 'blur(32px) saturate(190%)', WebkitBackdropFilter: 'blur(32px) saturate(190%)' }
-        : { background: 'rgba(22,22,24,0.34)', backdropFilter: 'blur(32px) saturate(170%)', WebkitBackdropFilter: 'blur(32px) saturate(170%)' };
+    // 底料直接从 GlassFlow 拿：和播放卡是同一份定义，改一处两边一起变。
+    const glass = glassSurface(isDaylight);
 
     return createPortal(
         <AnimatePresence>
