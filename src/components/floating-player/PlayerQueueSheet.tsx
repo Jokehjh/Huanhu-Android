@@ -8,7 +8,7 @@ import type { SongResult } from '../../types';
 import { getSongArtistLabel, getSongCoverUrl } from '../../services/onlineMusic/songMetadata';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
-import GlassFlow, { GLASS_FLOW_CSS, glassSurface } from './GlassFlow';
+import { glassSurface } from './GlassFlow';
 
 // src/components/floating-player/PlayerQueueSheet.tsx
 // 手机档播放卡上那颗「列表」按钮打开的播放队列：一张和播放卡同料的玻璃面板，
@@ -254,7 +254,11 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     const glass = glassSurface(isDaylight);
 
     return createPortal(
-        <AnimatePresence>
+        <>
+            {/* 滚动条按主人要求藏掉：那条灰杠挂在面板右边太难看了。
+                放在 AnimatePresence 外面，只在播放器挂载时插一次，开合面板不再重算样式。 */}
+            <style>{QUEUE_SCROLL_CSS}</style>
+            <AnimatePresence>
             {open && (
                 <motion.div
                     key="player-queue-sheet"
@@ -263,6 +267,8 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                     }`}
                     style={{
                         ...glass,
+                        willChange: 'opacity',
+                        transform: 'translateZ(0)',
                         borderColor: hairline,
                         color: textColor,
                         bottom: `calc(${sheetBottom}px + env(safe-area-inset-bottom))`,
@@ -275,18 +281,15 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                             }
                             : null),
                     }}
-                    initial={{ opacity: 0, y: 16, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 16, scale: 0.96 }}
-                    transition={{ type: 'spring', stiffness: 380, damping: 34, mass: 0.9 }}
+                    /* 只做淡入淡出：这块面板带 backdrop-filter，只要出现位移或缩放，
+                       每一帧都得重算整片模糊，安卓上看着就是在抽搐。不动位置、不用 spring。 */
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.18, ease: 'easeOut' }}
                     role="dialog"
                     aria-label={t('queue.title', { defaultValue: '播放队列' })}
                 >
-                    <style>{GLASS_FLOW_CSS}</style>
-                    {/* 滚动条按主人要求藏掉：那条灰杠挂在面板右边太难看了 */}
-                    <style>{QUEUE_SCROLL_CSS}</style>
-                    {/* 和播放卡同一套水流：扫光 + 两团软光点，两块玻璃才像同一种料 */}
-                    <GlassFlow isDaylight={isDaylight} />
                     <div className="relative z-[1]">
                         <div className={`flex items-center gap-2 ${wide ? 'px-3 pb-1 pt-2' : 'px-4 pb-1.5 pt-3'}`}>
                             <div className={`min-w-0 flex-1 truncate font-semibold ${wide ? 'text-[14px]' : 'text-[15px]'}`}>
@@ -331,7 +334,8 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                     </div>
                 </motion.div>
             )}
-        </AnimatePresence>,
+            </AnimatePresence>
+        </>,
         document.body,
     );
 };

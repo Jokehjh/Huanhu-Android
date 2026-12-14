@@ -13,7 +13,7 @@ import { getSizedCoverUrl } from '../../utils/coverUrl';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 import { playPlayerHandoff } from './playerHandoff';
 import PlayerQueueSheet from './PlayerQueueSheet';
-import GlassFlow, { GLASS_FLOW_CSS, glassSurface } from './GlassFlow';
+import { glassSurface } from './GlassFlow';
 
 // src/components/floating-player/DiscPlayer.tsx
 // 手机上那只「唱片的角」：收起时只是右下角一颗圆封面，点它才长成一张小播放卡
@@ -327,7 +327,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const hairline = isDaylight ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.12)';
     const softFill = isDaylight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.10)';
 
-    // 磨砂：底料和播放队列面板共用一份（GlassFlow 里那个 glassSurface）。
+    // 磨砂：底料和播放队列面板共用一份（GlassFlow 里的 glassSurface）。
     const glassStyle = glassSurface(isDaylight);
 
     if (isHidden || settingsOpen) return null;
@@ -350,7 +350,6 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
 
     const surface = (
         <>
-            <style>{GLASS_FLOW_CSS}</style>
             {/* 卡片张开时，点卡片以外的地方收回圆盘 */}
             <AnimatePresence>
                 {open && (
@@ -430,7 +429,6 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                             }}
                         >
                             {/* 玻璃里那层慢慢流的水光：只动 transform，不重绘，安卓 WebView 也扛得住 */}
-                            <GlassFlow isDaylight={isDaylight} />
                             <div className="relative z-[1] flex flex-col">
                             {/* 进度：两头钟点，中间一条能拖的细线 */}
                             <div className={`flex items-center gap-2 ${cardPadX} ${shortViewport ? 'pt-2' : 'pt-2.5'}`}>
