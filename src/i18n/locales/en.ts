@@ -8988,6 +8988,8 @@ export default {
     "buildTypeValue": "Personal build, based on Folia",
     "community": "Community",
     "communityDesc": "QQ group number, copy it on the right; questions and reports are welcome there.",
+    "officialChannel": "Official channel",
+    "officialChannelDesc": "QQ channel ID, copy it on the right, or search it in QQ to join.",
     "packageName": "Package",
     "license": "Licence",
     "licenseValue": "AGPL-3.0",

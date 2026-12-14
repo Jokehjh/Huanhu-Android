@@ -8,7 +8,7 @@
     "email": "chthollyphile@users.noreply.github.com"
   },
   "private": true,
-  "version": "0.3.58",
+  "version": "0.3.59",
   "license": "AGPL-3.0",
   "type": "module",
   "main": "electron/main.cjs",
@@ -297,7 +297,6 @@
     "fflate": "^0.8.3",
     "file-type": "^21.3.4",
     "googlevideo": "4.1.1",
-    "gsap": "^3.15.1",
     "koffi": "^3.3.1",
     "kugoumusicapi": "https://github.com/MakcRe/KuGouMusicApi/archive/refs/tags/v1.6.0.tar.gz",
     "music-metadata": "^11.16.1",

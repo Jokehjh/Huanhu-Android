@@ -10,8 +10,7 @@ import { useAudioSettingsStore } from '../../../../stores/useAudioSettingsStore'
 import { useAutomixSettingsStore } from '../../../../stores/useAutomixSettingsStore';
 import { useDesktopSettingsStore } from '../../../../stores/useDesktopSettingsStore';
 import { runsOnWindows } from '../../../../utils/platform';
-import { Button, Chips, Group, Reveal, Row, Segmented, Slider, Status, Toggle, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
-import AudioOutputDeviceRow from './AudioOutputDeviceRow';
+import { Chips, Group, Reveal, Row, Segmented, Slider, Status, Toggle, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 import HifiSettings, { HIFI_OPTIONS } from './hifi/HifiSettings';
 import { useSettingsPage } from './settingsPageContext';
 
@@ -28,11 +27,9 @@ const O = {
     transition: option(TRANSITION, 'transitionEnable', 'options.transitionEnable'),
     mode: option(TRANSITION, 'transitionMode', 'options.transitionMode'),
     crossfadeMax: option(TRANSITION, 'crossfadeMaxSeconds', 'options.crossfadeMaxSeconds'),
-    performance: option(TRANSITION, 'transitionPerformance', 'options.transitionPerformance'),
     animation: option(TRANSITION, 'transitionAnimation', 'options.transitionAnimation'),
     animationRing: option(TRANSITION, 'transitionAnimationRing', 'options.transitionAnimationRing'),
     animationCard: option(TRANSITION, 'transitionAnimationCard', 'options.transitionAnimationCard'),
-    outputDevice: option(SOUND, 'audioOutputDevice', 'options.audioOutputDevice'),
     replayGain: option(SOUND, 'replayGainSettings', 'options.replayGainMode'),
     fade: option(SOUND, 'playbackFade', 'options.playbackFade'),
     transcode: option(SOUND, 'transcodeFallback', 'options.transcodeFallback', { electronOnly: true }),
@@ -56,30 +53,26 @@ const previewCue = (renderer: TransitionRenderer) => (
 const PlaybackPage: React.FC = () => {
     const { t } = useTranslation();
     const { isElectron, viewProps } = useSettingsPage();
-    const { replayGainMode, onReplayGainModeChange, onAudioOutputDeviceChange } = viewProps.playback;
+    const { replayGainMode, onReplayGainModeChange } = viewProps.playback;
     const { voiceInputPause } = viewProps.lab;
     const automix = useAutomixSettingsStore(useShallow(state => ({
         enabled: state.automixEnabled,
         mode: state.transitionMode,
         crossfadeMaxSec: state.crossfadeMaxSec,
-        performance: state.transitionPerformance,
         animationRing: state.transitionAnimation,
         animationCard: state.transitionAnimationCard,
         setEnabled: state.handleToggleAutomix,
         setMode: state.handleSetTransitionMode,
         setCrossfadeMaxSec: state.handleSetCrossfadeMaxSec,
-        setPerformance: state.handleToggleTransitionPerformance,
         setAnimationRing: state.handleToggleTransitionAnimation,
         setAnimationCard: state.handleToggleTransitionAnimationCard,
     })));
     const audio = useAudioSettingsStore(useShallow(state => ({
-        mediaCache: state.enableMediaCache,
         fade: state.playbackFadeEnabled,
         transcode: state.enableTranscodeFallback,
         queueBehavior: state.queueAddBehavior,
         autoSkipUnplayable: state.autoSkipUnplayable,
         shuffleRoundNoRepeat: state.shuffleRoundNoRepeat,
-        setMediaCache: state.handleToggleMediaCache,
         setFade: state.handleTogglePlaybackFade,
         setTranscode: state.handleToggleTranscodeFallback,
         setQueueBehavior: state.handleSetQueueAddBehavior,
@@ -95,13 +88,6 @@ const PlaybackPage: React.FC = () => {
     const analysable = canAnalyseTracks();
     const capabilities = transitionCapabilities();
     const usesAutomix = automix.mode === 'automix';
-    // Automix without a full engine says why in place of what Automix does.
-    const modeHint = !usesAutomix
-        ? t('options.transitionCrossfadeDesc')
-        : !analysable || capabilities.full
-            ? t('options.transitionAutomixDesc')
-            : t(capabilities.desktop ? 'options.transitionEngineNeedsModels' : 'options.transitionEngineLiteDesc');
-
     // Switching a drawing on plays it once at once; otherwise it would wait for the next long blend.
     const animationChip = (def: SettingsOptionDef, renderer: TransitionRenderer, checked: boolean, set: (enabled: boolean) => void) => ({
         id: def.id,
@@ -121,7 +107,7 @@ const PlaybackPage: React.FC = () => {
                     <Toggle checked={automix.enabled} onChange={automix.setEnabled} />
                 </Row>
                 <Reveal when={automix.enabled}>
-                    <Row sub option={O.mode} hint={modeHint}>
+                    <Row sub option={O.mode}>
                         {/* The mode that runs is not always the chosen one: Automix that cannot
                             measure a track runs as a crossfade, and without the models as the
                             lighter engine. */}
@@ -154,22 +140,6 @@ const PlaybackPage: React.FC = () => {
                     </Reveal>
                     <Reveal when={usesAutomix}>
                         {!analysable && <Row sub notice={t('options.transitionAutomixUnavailable')} />}
-                        <Reveal when={analysable && !audio.mediaCache}>
-                            <Row sub notice={t('options.transitionAutomixNeedsCache')}>
-                                <Button onClick={() => audio.setMediaCache(true)}>{t('options.transitionAutomixEnableCache')}</Button>
-                            </Row>
-                        </Reveal>
-                        {/* Kept in view when the app cannot separate a track: the reason is under the label. */}
-                        <Row
-                            sub
-                            option={O.performance}
-                            hint={t(capabilities.stems
-                                ? 'options.transitionPerformanceDesc'
-                                : capabilities.desktop ? 'options.transitionPerformanceNeedsModel' : 'options.transitionPerformanceNeedsStems')}
-                            disabled={!capabilities.stems}
-                        >
-                            <Toggle checked={automix.performance && capabilities.stems} onChange={automix.setPerformance} />
-                        </Row>
                         <Row
                             sub
                             option={O.animation}
@@ -194,7 +164,6 @@ const PlaybackPage: React.FC = () => {
             </Group>
 
             <Group def={SOUND}>
-                <AudioOutputDeviceRow option={O.outputDevice} onDeviceChange={onAudioOutputDeviceChange} />
                 <Row option={O.replayGain} note={t('options.replayGainModeDesc')}>
                     <Segmented
                         value={replayGainMode}

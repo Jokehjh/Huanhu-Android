@@ -8986,6 +8986,8 @@ export default {
     "buildTypeValue": "个人自建版 · 基于 Folia 二次开发",
     "community": "交流群",
     "communityDesc": "QQ 群号，点右侧可复制；群里可以提问和反馈问题。",
+    "officialChannel": "官方频道",
+    "officialChannelDesc": "QQ 频道号，点右侧可复制；也可以在 QQ 里直接搜这个频道号加入。",
     "packageName": "包名",
     "license": "开源许可证",
     "licenseValue": "AGPL-3.0",
