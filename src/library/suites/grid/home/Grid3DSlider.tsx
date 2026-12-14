@@ -89,6 +89,9 @@ export const getGrid3DSliderSummaryText = (
 
 // 歌单卡画成一张黑胶唱片：在线歌单、Folia 歌单、本地歌单是 'playlist'，网易云那张「音乐云盘」是 'cloud'
 // ——都是「一堆歌」的集合卡。专辑、歌手、文件夹、电台卡仍是一张封面。
+// 唱片形态只跟着书架开关走：shelf3d 关掉时这一页就是方形封面卡（现在主人要的就是这个）。
+// 想再切回唱片，在 Grid3D.tsx 的那处调用上把 shelf3d 打开即可，下面的唱片分支不用动。
+const VINYL_SHELF_ONLY = true;
 const VINYL_CARD_TYPES = new Set(['playlist', 'cloud']);
 const isVinylCard = (item: Pick<Grid3DSliderItem, 'type'>): boolean => (
     typeof item.type === 'string' && VINYL_CARD_TYPES.has(item.type)
@@ -1099,7 +1102,7 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                                             )}
                                             <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent opacity-0 hover:opacity-100 transition-opacity" />
                                         </div>
-                                    ) : isVinylCard(item) ? (
+                                    ) : isVinylCard(item) && (!VINYL_SHELF_ONLY || shelf3d) ? (
                                         // 整张卡就是那张圆唱片：没有方框、没有底板，盘面直接落在页面背景上，
                                         // 圆的边缘带一圈亮边和一层淡影。封面缩进中心圆标，歌单名和副标浮在封面上
                                         // （压在圆标里，不占到盘面上）。这一块**不挂**「卡框」标记：按转场契约，
