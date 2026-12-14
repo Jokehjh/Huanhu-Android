@@ -136,10 +136,38 @@ export type PlayerQueueSheetProps = {
     landscape?: boolean;
     /** 卡片在中间（「播放条居中展开」开着）：横屏也只能叠在它上方，不能和它抢同一块地。 */
     stackAboveCard?: boolean;
+    /** 横屏时右边被播放卡占掉的宽度：面板靠到卡片边上，中间不留一条空缝。 */
+    reservedRightPx?: number;
     onPlay: (song: SongResult, index: number) => void;
     onPlayNext: (index: number) => void;
     onRemove: (index: number) => void;
 };
+
+// 面板里那层「水」：一团白雾慢慢漂、一片强调色涟漪反向荡、一道扫光横着掠过。
+// 全是 transform/opacity 动画，走合成层，不给滚动列表添负担；系统关掉动效就整层静止。
+const QUEUE_FLOW_CSS = `
+@keyframes hhQueueDrift {
+    0% { transform: translate3d(-12%, -8%, 0) scale(1) rotate(0deg); }
+    50% { transform: translate3d(14%, 10%, 0) scale(1.16) rotate(6deg); }
+    100% { transform: translate3d(-12%, -8%, 0) scale(1) rotate(0deg); }
+}
+@keyframes hhQueueRipple {
+    0% { transform: translate3d(12%, 12%, 0) scale(0.88); opacity: 0.26; }
+    50% { transform: translate3d(-14%, -12%, 0) scale(1.24); opacity: 0.46; }
+    100% { transform: translate3d(12%, 12%, 0) scale(0.88); opacity: 0.26; }
+}
+@keyframes hhQueueSheen {
+    0%, 12% { transform: translate3d(-130%, 0, 0) rotate(10deg); }
+    62%, 100% { transform: translate3d(130%, 0, 0) rotate(10deg); }
+}
+@keyframes hhQueueWave {
+    0% { background-position: 220% 0; }
+    100% { background-position: -80% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hh-queue-flow { animation: none !important; }
+}
+`;
 
 const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     open,
@@ -151,6 +179,7 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     bottomPx,
     landscape = false,
     stackAboveCard = false,
+    reservedRightPx = 0,
     onPlay,
     onPlayNext,
     onRemove,
@@ -210,15 +239,22 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     const availableAbove = Math.max(viewport.height - sheetBottom - 70, 120);
     const listHeight = useMemo(() => {
         const cap = narrow
-            ? Math.min(availableAbove, Math.round(viewport.height * 0.62))
+            ? Math.min(availableAbove, Math.round(viewport.height * 0.74))
             : Math.min(availableAbove, Math.max(viewport.height * MAX_VIEWPORT_RATIO, 200));
         // 只露整行：半截行挂在面板底边最难看出是能滚的。
         const rows = Math.max(Math.floor((cap - 8) / rowHeight), 1);
         return Math.max(Math.min(queue.length, rows) * rowHeight, 60);
     }, [queue.length, viewport.height, availableAbove, narrow, rowHeight]);
 
-    // 横屏那一窄条：让开右边的播放卡，也留出左边 12px 的边距。
-    const landscapeWidth = Math.min(Math.round(viewport.width * 0.46), 430);
+    // 横屏那一窄条：右边贴着播放卡（让出 20px），左边至少留 12px，别在屏幕中间留一条空缝。
+    const landscapeWidth = Math.max(
+        Math.min(
+            Math.round(viewport.width * 0.46),
+            460,
+            viewport.width - reservedRightPx - 12,
+        ),
+        240,
+    );
 
     const labels = useMemo(() => ({
         playNext: t('queue.playNext', { defaultValue: '下一首播放' }),
@@ -246,9 +282,10 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     const subText = rowProps.subText;
     const hairline = isDaylight ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.12)';
     const softFill = isDaylight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.10)';
+    // 和右边那张播放卡同一套磨砂：半透明底 + blur 32 + saturate，透出来的底色也一致。
     const glass: React.CSSProperties = isDaylight
-        ? { background: 'rgba(255,255,255,0.52)', backdropFilter: 'blur(32px) saturate(190%)', WebkitBackdropFilter: 'blur(32px) saturate(190%)' }
-        : { background: 'rgba(22,22,24,0.46)', backdropFilter: 'blur(32px) saturate(170%)', WebkitBackdropFilter: 'blur(32px) saturate(170%)' };
+        ? { background: 'rgba(255,255,255,0.38)', backdropFilter: 'blur(32px) saturate(190%)', WebkitBackdropFilter: 'blur(32px) saturate(190%)' }
+        : { background: 'rgba(22,22,24,0.34)', backdropFilter: 'blur(32px) saturate(170%)', WebkitBackdropFilter: 'blur(32px) saturate(170%)' };
 
     return createPortal(
         <AnimatePresence>
@@ -256,14 +293,17 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                 <motion.div
                     key="player-queue-sheet"
                     className={`pointer-events-auto fixed z-[74] overflow-hidden border shadow-2xl ${
-                        narrow ? 'left-3 right-auto rounded-[20px]' : 'inset-x-3 rounded-[24px]'
+                        narrow ? 'rounded-[20px]' : 'inset-x-3 rounded-[24px]'
                     }`}
                     style={{
                         ...glass,
                         borderColor: hairline,
                         color: textColor,
                         bottom: `calc(${sheetBottom}px + env(safe-area-inset-bottom))`,
-                        ...(narrow ? { width: landscapeWidth } : null),
+                        ...(narrow ? { width: landscapeWidth, right: reservedRightPx, left: 'auto' } : null),
+                        boxShadow: isDaylight
+                            ? '0 24px 60px rgba(20,28,40,0.20), inset 0 1px 0 rgba(255,255,255,0.55)'
+                            : '0 24px 60px rgba(0,0,0,0.46), inset 0 1px 0 rgba(255,255,255,0.10)',
                     }}
                     initial={{ opacity: 0, y: 16, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -272,45 +312,103 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                     role="dialog"
                     aria-label={t('queue.title', { defaultValue: '播放队列' })}
                 >
-                    <div className={`flex items-center gap-2 ${wide ? 'px-3 pb-1 pt-2' : 'px-4 pb-1.5 pt-3'}`}>
-                        <div className={`min-w-0 flex-1 truncate font-semibold ${wide ? 'text-[14px]' : 'text-[15px]'}`}>
-                            {t('queue.title', { defaultValue: '播放队列' })}
-                            <span className="ml-1.5 text-[12px] font-normal tabular-nums" style={{ color: subText }}>
-                                {queue.length}
-                            </span>
-                        </div>
-                        <motion.button
-                            type="button"
-                            whileTap={{ scale: 0.9 }}
-                            onClick={onClose}
-                            className={`flex shrink-0 items-center justify-center rounded-full ${wide ? 'h-7 w-7' : 'h-8 w-8'}`}
-                            style={{ background: softFill }}
-                            aria-label={t('ui.close', { defaultValue: '关闭' })}
-                            title={t('ui.close', { defaultValue: '关闭' })}
-                        >
-                            <X size={wide ? 14 : 16} />
-                        </motion.button>
+                    <style>{QUEUE_FLOW_CSS}</style>
+                    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+                        <span
+                            className="hh-queue-flow"
+                            style={{
+                                position: 'absolute',
+                                left: '-20%',
+                                top: '-45%',
+                                width: '95%',
+                                height: '170%',
+                                borderRadius: '9999px',
+                                background: `radial-gradient(closest-side, rgba(255,255,255,${isDaylight ? 0.62 : 0.20}), rgba(255,255,255,${isDaylight ? 0.14 : 0.06}) 58%, transparent 78%)`,
+                                filter: 'blur(18px)',
+                                animation: 'hhQueueDrift 16s ease-in-out infinite',
+                            }}
+                        />
+                        <span
+                            className="hh-queue-flow"
+                            style={{
+                                position: 'absolute',
+                                right: '-25%',
+                                top: '-30%',
+                                width: '85%',
+                                height: '150%',
+                                borderRadius: '9999px',
+                                background: `radial-gradient(closest-side, ${/^#[0-9a-f]{6}$/i.test(accent) ? `${accent}3d` : 'rgba(120,170,200,0.22)'}, transparent 76%)`,
+                                filter: 'blur(22px)',
+                                animation: 'hhQueueRipple 13s ease-in-out infinite',
+                            }}
+                        />
+                        <span
+                            className="hh-queue-flow"
+                            style={{
+                                position: 'absolute',
+                                left: 0,
+                                top: '-20%',
+                                width: '55%',
+                                height: '140%',
+                                background: `linear-gradient(90deg, transparent 0%, rgba(255,255,255,${isDaylight ? 0.44 : 0.12}) 50%, transparent 100%)`,
+                                filter: 'blur(10px)',
+                                animation: 'hhQueueSheen 11s ease-in-out infinite',
+                            }}
+                        />
+                        {/* 细长的水纹：两道浅亮带一直往右淌，慢得刚好能看出在动 */}
+                        <span
+                            className="hh-queue-flow"
+                            style={{
+                                position: 'absolute',
+                                inset: '-20% -40%',
+                                backgroundImage: `linear-gradient(102deg, transparent 0 26%, rgba(255,255,255,${isDaylight ? 0.22 : 0.08}) 36%, transparent 46% 56%, rgba(255,255,255,${isDaylight ? 0.14 : 0.05}) 62%, transparent 74% 100%)`,
+                                backgroundSize: '240% 100%',
+                                backgroundRepeat: 'no-repeat',
+                                animation: 'hhQueueWave 21s linear infinite',
+                            }}
+                        />
                     </div>
-
-                    <div
-                        className={`px-1 ${wide ? 'pb-1.5' : 'pb-2'}`}
-                        style={{ maskImage: 'linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 8px), transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 8px), transparent 100%)' }}
-                    >
-                        {queue.length === 0 ? (
-                            <div className="flex h-24 items-center justify-center text-[13px]" style={{ color: subText }}>
-                                {t('queue.empty', { defaultValue: '播放列表为空' })}
+                    <div className="relative">
+                        <div className={`flex items-center gap-2 ${wide ? 'px-3 pb-1 pt-2' : 'px-4 pb-1.5 pt-3'}`}>
+                            <div className={`min-w-0 flex-1 truncate font-semibold ${wide ? 'text-[14px]' : 'text-[15px]'}`}>
+                                {t('queue.title', { defaultValue: '播放队列' })}
+                                <span className="ml-1.5 text-[12px] font-normal tabular-nums" style={{ color: subText }}>
+                                    {queue.length}
+                                </span>
                             </div>
-                        ) : (
-                            <VirtualList
-                                listRef={listRef}
-                                style={{ height: listHeight, width: '100%' }}
-                                rowCount={queue.length}
-                                rowHeight={rowHeight}
-                                rowProps={rowProps}
-                                rowComponent={rowComponent}
-                                className="overflow-x-hidden"
-                            />
-                        )}
+                            <motion.button
+                                type="button"
+                                whileTap={{ scale: 0.9 }}
+                                onClick={onClose}
+                                className={`flex shrink-0 items-center justify-center rounded-full ${wide ? 'h-7 w-7' : 'h-8 w-8'}`}
+                                style={{ background: softFill }}
+                                aria-label={t('ui.close', { defaultValue: '关闭' })}
+                                title={t('ui.close', { defaultValue: '关闭' })}
+                            >
+                                <X size={wide ? 14 : 16} />
+                            </motion.button>
+                        </div>
+
+                        <div
+                            className={`px-1 ${wide ? 'pb-1.5' : 'pb-2'}`}
+                            style={{ maskImage: 'linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 8px), transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 8px), transparent 100%)' }}
+                        >
+                            {queue.length === 0 ? (
+                                <div className="flex h-24 items-center justify-center text-[13px]" style={{ color: subText }}>
+                                    {t('queue.empty', { defaultValue: '播放列表为空' })}
+                                </div>
+                            ) : (
+                                <VirtualList
+                                    listRef={listRef}
+                                    style={{ height: listHeight, width: '100%' }}
+                                    rowCount={queue.length}
+                                    rowHeight={rowHeight}
+                                    rowProps={rowProps}
+                                    rowComponent={rowComponent}
+                                    className="overflow-x-hidden"
+                                />
+                            )}
+                        </div>
                     </div>
                 </motion.div>
             )}
