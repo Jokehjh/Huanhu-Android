@@ -767,6 +767,8 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                         tabsLabel={onlineTabsLabel}
                         // 「全部」那个地图入口在这一行里是多余的：只要几个类型页，别再多一个点了没反应的胶囊项。
                         hideMapEntry
+                        // 「歌单」页走 3D 唱片书架：静止时整排斜插，点一张飞到正中展平，再点进入
+                        shelf3d
                     />
                 ) : homeViewTab === 'local' ? (
                     <div className="w-full h-full flex-1">

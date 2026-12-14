@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { Disc } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatGridMapFolderTitle } from '../../../../utils/gridMapFolderPath';
@@ -36,6 +37,13 @@ interface Grid3DSliderProps {
     hasFloatingPlayer?: boolean;
     /** 卡与卡之间的空隙（px）；缺省 GRID3D_CARD_GAP。首页 Folia 的标签页签给得更宽（用户定，和歌单区分开）。 */
     cardGap?: number;
+    /**
+     * 3D 唱片书架模式（首页「歌单」页用）。
+     * 静止时整排像书一样斜插着：rotateY(-50) rotateX(10) rotateZ(-5)、压暗、轻微虚化；
+     * 点一张 → 它飞到正中展平放大（back.out 回弹），其余转得更侧、缩小、往后推；
+     * 再点这张 = 打开（沿用原来的两次点击），点空白 / 滚轮 / 拖动 / Esc = 收回书架。
+     */
+    shelf3d?: boolean;
 }
 
 const compactDescription = (description?: string, maxLength = 72) => {
@@ -102,6 +110,22 @@ const VINYL_DISC_STYLE: React.CSSProperties = {
     backgroundRepeat: 'no-repeat',
     boxShadow: VINYL_SHADOW_LARGE,
 };
+
+// ── 3D 书架四态 ─────────────────────────────────────────────────────────────
+// 只写 transform 分量和滤镜，交给 GSAP 逐项补间：写死整串 matrix 的话，两条动画互相打断会跳变。
+// rest：像书一样斜插在架上；hover：往正里掰一点、往前推 20px；active：飞到正中展平放大；
+// pushed：被挤开的那些转得更侧、缩小、往后推 200px（translateZ 靠外层 perspective 才看得见）。
+const SHELF_POSE = {
+    rest: { rotateX: 10, rotateY: -50, rotateZ: -5, z: 0, scale: 1, opacity: 0.6, blur: 2, brightness: 0.8 },
+    // 架子正中那张稍微站起来一点、别压太暗：一排里要有个主角，和原来中间亮两边淡的层次一致
+    restFocus: { rotateX: 8, rotateY: -40, rotateZ: -4, z: 12, scale: 1.04, opacity: 0.9, blur: 0.6, brightness: 0.96 },
+    hover: { rotateX: 7, rotateY: -40, rotateZ: -3.5, z: 20, scale: 1.03, opacity: 0.82, blur: 1.2, brightness: 0.94 },
+    active: { rotateX: 0, rotateY: 0, rotateZ: 0, z: 0, scale: 1.2, opacity: 1, blur: 0, brightness: 1 },
+    // 被挤开的那些：转得更侧、往后推。缩放不要给太狠——外层滚动逻辑本来就按距离缩了一层，
+    // 两层乘起来会把人缩成一条细缝。
+    pushed: { rotateX: 12, rotateY: -54, rotateZ: -6, z: -180, scale: 0.86, opacity: 0.55, blur: 2.4, brightness: 0.75 },
+} as const;
+type ShelfPoseKey = keyof typeof SHELF_POSE;
 
 const DISCRETE_WHEEL_PIXEL_THRESHOLD = 40;
 const DISCRETE_WHEEL_DISTANCE_MULTIPLIER = 3;
@@ -252,6 +276,7 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
     isDaylight,
     hasFloatingPlayer = false,
     cardGap = GRID3D_CARD_GAP,
+    shelf3d = false,
 }) => {
     const { t } = useTranslation();
     const grid3dCardStyle = useHomeLayoutSettingsStore(state => state.grid3dCardStyle);
@@ -281,6 +306,11 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
     const dragDistanceRef = useRef(0);
     const lastDragScrollRef = useRef(0);
     const lastDragTimeRef = useRef(0);
+
+    // 书架展开的是哪一张（null = 合上）。用「点中的索引」而不是「当前居中索引」：
+    // 点击后滚动还在路上，被点的那张就已经开始飞了，观感才连贯。
+    const [shelfActiveIndex, setShelfActiveIndex] = useState<number | null>(null);
+    const shelfOpen = shelfActiveIndex !== null;
 
     const [containerSize, setContainerSize] = useState(() => {
         if (typeof window === 'undefined') {
@@ -369,6 +399,61 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
     const safeFocusedIndex = clampFocusedIndex(focusedIndex, items.length);
     const itemsSignature = useMemo(() => getGrid3DItemsSignature(items), [items]);
 
+    // ── 3D 书架：GSAP 只动内层「姿态层」，外层 index 盒子的滚动位移/缩放还在原逻辑里，两边不抢 transform ──
+    const applyShelfPose = useCallback((node: HTMLElement, pose: ShelfPoseKey, immediate: boolean) => {
+        const p = SHELF_POSE[pose];
+        gsap.to(node, {
+            rotateX: p.rotateX,
+            rotateY: p.rotateY,
+            rotateZ: p.rotateZ,
+            z: p.z,
+            scale: p.scale,
+            opacity: p.opacity,
+            filter: `blur(${p.blur}px) brightness(${p.brightness})`,
+            duration: immediate ? 0 : pose === 'active' ? 0.8 : 0.6,
+            // 只有飞出来那张给回弹，背景那些用平滑减速，否则整片一起弹会显得廉价
+            ease: pose === 'active' ? 'back.out(1.5)' : 'power2.out',
+            overwrite: 'auto', // hover / 展开 / 收回 的 tween 会互相打断，不设这个会抖出残影
+            force3D: true,
+            transformOrigin: '50% 50%',
+        });
+    }, []);
+
+    // 展开态变化时重排：中间那张 active，其余 pushed；收起时全部回书架
+    useEffect(() => {
+        if (!shelf3d) return;
+        const container = scrollContainerRef.current;
+        if (!container) return;
+        const nodes = container.querySelectorAll<HTMLElement>('[data-shelf-pose]');
+        nodes.forEach(node => {
+            const index = Number(node.dataset.shelfPose);
+            const pose: ShelfPoseKey = shelfActiveIndex !== null
+                ? index === shelfActiveIndex ? 'active' : 'pushed'
+                : index === safeFocusedIndex ? 'restFocus' : 'rest';
+            applyShelfPose(node, pose, reduceMicroMotion);
+        });
+    }, [shelf3d, shelfActiveIndex, safeFocusedIndex, applyShelfPose, reduceMicroMotion, itemsSignature]);
+
+    // 换数据源、切页签、收起书架模式时，状态归位
+    useEffect(() => {
+        setShelfActiveIndex(null);
+    }, [itemsSignature, shelf3d]);
+
+    // 点空白收书架：target 必须是容器/空轨本身，点到卡片上（target 是卡）不算
+    const handleShelfBlankClick = (event: React.MouseEvent) => {
+        if (!shelf3d) return;
+        if (event.target === event.currentTarget) setShelfActiveIndex(null);
+    };
+
+    // 悬停：只有书架静止时才响应，避免和展开动画抢同一批属性
+    const handleShelfHover = useCallback((index: number, entering: boolean) => {
+        if (!shelf3d || shelfOpen || dragDistanceRef.current >= 8) return;
+        const node = scrollContainerRef.current?.querySelector<HTMLElement>(`[data-shelf-pose="${index}"]`);
+        if (!node) return;
+        const back: ShelfPoseKey = index === safeFocusedIndex ? 'restFocus' : 'rest';
+        applyShelfPose(node, entering ? 'hover' : back, false);
+    }, [shelf3d, shelfOpen, safeFocusedIndex, applyShelfPose]);
+
     const loadedIndices = useMemo(() => {
         const indexes = new Set<number>();
         const start = Math.max(0, safeFocusedIndex - 12);
@@ -413,12 +498,14 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
             const z = Math.max(1, Math.round(10 - 9 * tValue));
 
             el.style.transform = `scale(${scale}) translateY(${y}px)`;
-            el.style.opacity = String(opacity);
+            // 书架模式下明暗交给姿态层（rest/hover/active/pushed 各有一套透明度）：
+            // 这里再按距离压一次，远处那几张会淡到看不见，架子就散了。
+            if (!shelf3d) el.style.opacity = String(opacity);
             el.style.zIndex = String(z);
         }
 
         return closestIndex;
-    }, [cardPitch, coverSize, edgePadding, grid3dCardStyle, items.length]);
+    }, [cardPitch, coverSize, edgePadding, grid3dCardStyle, items.length, shelf3d]);
 
     const reportFocusedIndex = useCallback((index: number) => {
         const nextIndex = clampFocusedIndex(index, items.length);
@@ -695,6 +782,8 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
         const x = event.pageX - scrollContainerRef.current.offsetLeft;
         const walk = (x - startXRef.current) * 1.5;
         dragDistanceRef.current = Math.abs(walk);
+        // 拖起来了就说明是在翻架子，不是在点卡：把展开状态收掉
+        if (shelf3d && dragDistanceRef.current >= 8) setShelfActiveIndex(null);
 
         scrollContainerRef.current.scrollLeft = scrollLeftRef.current - walk;
         const nowScroll = scrollContainerRef.current.scrollLeft;
@@ -728,6 +817,11 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                 return;
             }
 
+            if (event.key === 'Escape' && shelf3d) {
+                setShelfActiveIndex(null);
+                return;
+            }
+
             if (event.key === 'Enter') {
                 if (event.repeat || items.length === 0) return;
                 event.preventDefault();
@@ -749,7 +843,7 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isInteractive, items, onSelect, safeFocusedIndex, scrollToIndex]);
+    }, [isInteractive, items, onSelect, safeFocusedIndex, scrollToIndex, shelf3d]);
 
     useEffect(() => {
         const container = scrollContainerRef.current;
@@ -757,6 +851,9 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
 
         const handleWheelEvent = (event: WheelEvent) => {
             event.preventDefault();
+
+            // 滚轮 = 用户要翻架子，先把展开的那张收回去
+            if (shelf3d) setShelfActiveIndex(null);
 
             // 用户滚轮主动接管滚动，解除程序化抑制并打断惯性滚动。
             clearProgrammaticScrollState();
@@ -815,6 +912,7 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                 data-grid3d-slider
                 tabIndex={-1}
                 onScroll={handleScroll}
+                onClick={handleShelfBlankClick}
                 onMouseDown={handleMouseDown}
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUpOrLeave}
@@ -824,7 +922,7 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                 }`}
                 style={{ scrollbarWidth: 'none', ...(vinylDrop > 0 ? { paddingTop: `calc(6rem + ${vinylDrop * 2}px)` } : null) }}
             >
-                <div className="flex" style={{ paddingInline: edgePadding }}>
+                <div className="flex" style={{ paddingInline: edgePadding }} onClick={handleShelfBlankClick}>
                     {isLoading ? (
                         Array.from({ length: 5 }).map((_, index) => (
                             <div key={`skeleton-${index}`} className="shrink-0 pointer-events-none select-none">
@@ -872,16 +970,44 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                                     key={item.id}
                                     data-grid3d-index={index}
                                     className="shrink-0 cursor-pointer pointer-events-auto select-none"
-                                    style={{ marginRight: index < items.length - 1 ? cardGap : 0 }}
+                                    style={{
+                                        marginRight: index < items.length - 1 ? cardGap : 0,
+                                        // 书架模式下每张卡自带透视：盘面 translateZ 才有纵深，且各卡灭点一致
+                                        ...(shelf3d ? { perspective: '1200px' } : null),
+                                    }}
+                                    onPointerEnter={() => handleShelfHover(index, true)}
+                                    onPointerLeave={() => handleShelfHover(index, false)}
                                     onClick={() => {
                                         if (!isInteractive || dragDistanceRef.current >= 8) return;
-                                        if (isFocused) {
+                                        if (!shelf3d) {
+                                            if (isFocused) {
+                                                onSelect(item, index);
+                                            } else {
+                                                scrollToIndex(index);
+                                            }
+                                            return;
+                                        }
+                                        // 书架：点一张 = 它飞到正中展开；已经在正中且展开时再点 = 打开歌单
+                                        // （沿用这个页面原来的两次点击：先聚焦、再进入）
+                                        if (shelfActiveIndex === index) {
                                             onSelect(item, index);
                                         } else {
-                                            scrollToIndex(index);
+                                            if (!isFocused) scrollToIndex(index);
+                                            setShelfActiveIndex(index);
                                         }
                                     }}
                                 	>
+                                    {/* 姿态层：GSAP 只动这个盒子（rotateX/Y/Z + scale + z + 滤镜），
+                                        外层 index 盒子的滚动位移/缩放仍归滚动逻辑，两边不抢 transform。 */}
+                                    <div
+                                        data-shelf-pose={shelf3d ? index : undefined}
+                                        style={{
+                                            width: coverSize,
+                                            height: coverSize,
+                                            transformStyle: 'preserve-3d',
+                                            willChange: shelf3d ? 'transform, opacity, filter' : undefined,
+                                        }}
+                                    >
                                     {grid3dCardStyle === 'image' ? (
                                         <div
                                             className={`aspect-square rounded-2xl overflow-hidden relative border border-white/10 ${
@@ -991,6 +1117,7 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                                             </div>
                                         </div>
                                     )}
+                                    </div>
                                 </div>
                             );
                         })}

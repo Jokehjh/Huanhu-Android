@@ -58,6 +58,8 @@ interface DesktopGrid3DSurfaceProps {
     hideMapEntry?: boolean;
     /** 卡与卡之间的空隙（px），缺省照滑轨自己的。 */
     cardGap?: number;
+    /** 传下去开启 3D 书架交互（首页「歌单」列表用） */
+    shelf3d?: boolean;
 }
 
 export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
@@ -85,6 +87,7 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
     ponderControls,
     gridMapPonderScope,
     cardGap,
+    shelf3d = false,
 }) => {
     // GridMap 就是网格里「打开着的目录」（core 的目录会话 store 记着打开的是哪个，见 useLibraryDirectorySessionStore）：
     // 打开地图 = openDirectory，关掉地图 = closeDirectory（退场动画结束之后：地图还在淡出，筛选结果不能先跳回全部；
@@ -214,6 +217,7 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
                 isDaylight={isDaylight}
                 hasFloatingPlayer={hasFloatingPlayer}
                 cardGap={cardGap}
+                shelf3d={shelf3d}
             />
 
             <AnimatePresence onExitComplete={handleGridMapExitComplete}>
