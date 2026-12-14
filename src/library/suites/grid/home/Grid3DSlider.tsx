@@ -3,6 +3,7 @@ import { Disc } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatGridMapFolderTitle } from '../../../../utils/gridMapFolderPath';
 import { getSizedCoverUrl } from '../../../../utils/coverUrl';
+import vinylRecordArt from '../../../../assets/vinyl/record.webp';
 import { useHomeLayoutSettingsStore } from '../../../../stores/useHomeLayoutSettingsStore';
 import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 import { hasBlockingWindow } from '../../../../utils/keyboardTargets';
@@ -81,20 +82,13 @@ export const getGrid3DSliderSummaryText = (
 // 歌单卡画成一张黑胶唱片（在线歌单、Folia 歌单、本地歌单都是 type 'playlist'）；专辑/歌手/文件夹卡仍是一张封面。
 const isVinylCard = (item: Pick<Grid3DSliderItem, 'type'>): boolean => item.type === 'playlist';
 
-// 盘面：左上高光 + 两套细密同心纹 + 中心略亮的黑底，最外一道 1px 亮边，底下压一层淡影。
-// 纹路间距跟着卡的大小走（卡小的时候别让纹路变粗），所以这里按 coverSize 算一次。
-const vinylDiscStyle = (coverSize: number): React.CSSProperties => {
-    const fine = Math.max(0.6, coverSize * 0.0083);
-    const coarse = Math.max(1.4, coverSize * 0.026);
-    return {
-        backgroundImage: [
-            'radial-gradient(circle at 34% 26%, rgba(255,255,255,0.15), rgba(255,255,255,0.03) 28%, rgba(255,255,255,0) 48%)',
-            `repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.055) 0 ${fine.toFixed(2)}px, rgba(0,0,0,0) ${fine.toFixed(2)}px ${(fine * 3.4).toFixed(2)}px)`,
-            `repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.028) 0 ${(fine * 0.5).toFixed(2)}px, rgba(0,0,0,0) ${(fine * 0.5).toFixed(2)}px ${coarse.toFixed(2)}px)`,
-            'radial-gradient(circle at 50% 50%, #1d1d1f 0%, #101012 42%, #050506 74%, #030304 100%)',
-        ].join(', '),
-        boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.14), inset 0 0 22px rgba(255,255,255,0.035), 0 20px 44px rgba(0,0,0,0.62)',
-    };
+// 盘面：一张按参考实物做出来的黑胶纹理（细密同心纹 + 右上/左下两瓣缎面光泽 + 标签外的静音区 +
+// 边缘细亮唇），比用 CSS 叠同心渐变干净，也不会有摩尔纹。阴影按“光从左上打下来”偏右下。
+const VINYL_DISC_STYLE: React.CSSProperties = {
+    backgroundImage: `url(${vinylRecordArt})`,
+    backgroundSize: '100% 100%',
+    backgroundRepeat: 'no-repeat',
+    boxShadow: '2px 12px 20px rgba(0,0,0,0.30), 10px 30px 44px -14px rgba(0,0,0,0.42)',
 };
 
 const DISCRETE_WHEEL_PIXEL_THRESHOLD = 40;
@@ -872,39 +866,36 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                                             <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent opacity-0 hover:opacity-100 transition-opacity" />
                                         </div>
                                     ) : isVinylCard(item) ? (
-                                        // 歌单卡是一张黑胶唱片：盘面（同心纹 + 边缘高光）铺满卡，封面缩进中心圆标，
-                                        // 名字和副标压在盘面左下角——字也在唱片圈里。深浅两套主题共用这一张深盘，
-                                        // 所以字用纯白 + 一层很淡的投影，不铺压暗的渐变（会把盘面纹路糊掉）。
+                                        // 整张卡就是那张圆唱片：没有方框、没有底板，盘面直接落在页面背景上，
+                                        // 圆的边缘带一圈亮边和一层淡影。封面缩成中心圆标，歌单名和副标
+                                        // 印在圆标下方的盘面上（横排居中、收窄，不出圈）。深浅主题共用这张深盘，
+                                        // 所以字用纯白 + 一层淡投影，不铺压暗的渐变（会把纹路糊掉）。
                                         <div
                                             {...{ [MORPH_FRAME_ATTR]: '' }}
-                                            className="relative aspect-square overflow-hidden rounded-2xl bg-[#151517] shadow-lg hover:shadow-2xl"
+                                            className="relative aspect-square"
                                             style={{ width: coverSize, height: coverSize }}
                                         >
-                                            {/* 盘面：比卡小一圈，露出圆的边缘和它的投影。 */}
-                                            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                                                <div className="relative rounded-full" style={{ width: '93%', height: '93%', ...vinylDiscStyle(coverSize) }}>
-                                                    {/* 中心圆标：封面裁成圆，压在盘心。 */}
-                                                    <div
-                                                        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full"
-                                                        style={{ width: '37%', height: '37%', boxShadow: '0 0 0 1.5px rgba(255,255,255,0.22), 0 10px 22px rgba(0,0,0,0.55)' }}
-                                                    >
-                                                        {item.coverUrl && loadedIndices.has(index) ? (
-                                                            <img
-                                                                src={getSizedCoverUrl(item.coverUrl, Math.max(96, Math.round(coverSize * 0.37)))}
-                                                                alt={typeof displayName === 'string' ? displayName : ''}
-                                                                loading="lazy"
-                                                                decoding="async"
-                                                                className="h-full w-full object-cover pointer-events-none select-none"
-                                                            />
-                                                        ) : (
-                                                            <div className="flex h-full w-full items-center justify-center bg-zinc-800/60">
-                                                                <Disc size={20} className="opacity-40" />
-                                                            </div>
-                                                        )}
+                                            <div className="pointer-events-none absolute inset-0 rounded-full" style={VINYL_DISC_STYLE} />
+                                            {/* 中心圆标：封面裁成圆，压在盘心。 */}
+                                            <div
+                                                className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full"
+                                                style={{ width: '40%', height: '40%', boxShadow: '0 0 0 1px rgba(0,0,0,0.55), 0 4px 10px rgba(0,0,0,0.5)' }}
+                                            >
+                                                {item.coverUrl && loadedIndices.has(index) ? (
+                                                    <img
+                                                        src={getSizedCoverUrl(item.coverUrl, Math.max(96, Math.round(coverSize * 0.4)))}
+                                                        alt={typeof displayName === 'string' ? displayName : ''}
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        className="h-full w-full object-cover pointer-events-none select-none"
+                                                    />
+                                                ) : (
+                                                    <div className="flex h-full w-full items-center justify-center bg-zinc-800/60">
+                                                        <Disc size={20} className="opacity-40" />
                                                     </div>
-                                                </div>
+                                                )}
                                             </div>
-                                            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex min-w-0 flex-col gap-0.5 px-3 pb-2.5">
+                                            <div className="pointer-events-none absolute left-1/2 top-[72%] flex w-[74%] -translate-x-1/2 flex-col items-center gap-0.5 text-center">
                                                 <h3
                                                     {...{ [CARD_TITLE_ATTR]: '' }}
                                                     className="max-w-full truncate text-sm font-bold tracking-tight text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]"
