@@ -35,14 +35,24 @@ export type UpdateCheck =
     | { ok: true; manifest: UpdateManifest; current: number; newer: boolean }
     | { ok: false; error: 'unsupported' | 'network' | 'malformed' };
 
-/** 按顺序试的清单地址：站点优先，仓库的 latest 发布兜底。 */
+/**
+ * 清单地址：全部并行拉，取版本号最高的那一份。
+ *
+ * 头三个是 jsDelivr 的各种入口（含国内加速域名）——GitHub Pages 和 github.com 在国内大概率
+ * 整条不通，jsDelivr 的加速域名是唯一稳的那个，所以排前面；ghfast 这类 GitHub 反代再兜一层；
+ * 官网和仓库发布放最后，它们只在能出国的时候才有用。
+ */
 const SOURCES = [
-    'https://jokehjh.github.io/huanhu-site/update.json',
+    'https://cdn.jsdmirror.com/gh/Jokehjh/huanhu-site@main/update.json',
+    'https://jsd.onmicrosoft.cn/gh/Jokehjh/huanhu-site@main/update.json',
+    'https://fastly.jsdelivr.net/gh/Jokehjh/huanhu-site@main/update.json',
     'https://cdn.jsdelivr.net/gh/Jokehjh/huanhu-site@main/update.json',
+    'https://ghfast.top/https://raw.githubusercontent.com/Jokehjh/huanhu-site/main/update.json',
+    'https://jokehjh.github.io/huanhu-site/update.json',
     'https://github.com/Jokehjh/Huanhu-Android/releases/latest/download/update.json',
 ];
 
-const FETCH_TIMEOUT_MS = 12000;
+const FETCH_TIMEOUT_MS = 9000;
 
 type ApkUpdaterApi = {
     getInstalledVersion: () => Promise<{ version?: { code?: number; name?: string } }>;
