@@ -4,14 +4,15 @@ import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, 
 import { Crosshair, List, Music, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PlayerState } from '../../types';
-import type { LyricData } from '../../types';
-import { usePlaybackStore, selectDisplayCoverUrl } from '../../stores/usePlaybackStore';
+import type { LyricData, SongResult } from '../../types';
+import { usePlaybackStore, selectDisplayCoverUrl, selectDisplaySong } from '../../stores/usePlaybackStore';
 import { selectWallLocate, useBottomDockStore } from '../../stores/useBottomDockStore';
 import { useSettingsModalStore } from '../../stores/useSettingsModalStore';
 import { useJokePlayerBarStore } from '../../stores/useJokePlayerBarStore';
-import { openCommandPaletteCommand } from '../../stores/useAppViewStore';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
+import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 import { playPlayerHandoff } from './playerHandoff';
+import PlayerQueueSheet from './PlayerQueueSheet';
 
 // src/components/floating-player/DiscPlayer.tsx
 // 手机上那只「唱片的角」：收起时只是右下角一颗圆封面，点它才长成一张小播放卡
@@ -41,6 +42,12 @@ export type DiscPlayerProps = {
     onNavigateToPlayer: () => void;
     trackNavigation?: TrackNavigationLike;
     noTrackText?: string;
+    /** 卡片上那颗「列表」按钮打开的播放队列：点一行就播它（不跳播放页）。 */
+    onPlayQueueSong?: (song: any) => void;
+    onPlayQueueSongNext?: (index: number) => void;
+    onRemoveQueueSong?: (index: number) => void;
+    /** 当前主题的强调色：队列面板里正在唱的那一行用它。 */
+    accentColor?: string;
 };
 
 const formatClock = (seconds: number): string => {
@@ -74,6 +81,10 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     onNavigateToPlayer,
     trackNavigation = null,
     noTrackText = 'No Track',
+    onPlayQueueSong,
+    onPlayQueueSongNext,
+    onRemoveQueueSong,
+    accentColor = 'var(--text-primary)',
 }) => {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
@@ -81,10 +92,17 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const [scrubbing, setScrubbing] = useState(false);
     const [lyricIndex, setLyricIndex] = useState(-1);
     const barRef = useRef<HTMLDivElement | null>(null);
+    // 卡片上那颗「列表」按钮打开的播放队列面板，以及它底下要留出来的卡片高度。
+    const [queueOpen, setQueueOpen] = useState(false);
+    const [cardHeight, setCardHeight] = useState(150);
+    const cardRef = useRef<HTMLDivElement | null>(null);
 
     const wallLocate = useBottomDockStore(selectWallLocate);
     // 队列列表：Personal FM 里队列命令是藏起来的（只有电台自己的下一首算数），跟着一起藏。
     const isFmMode = usePlaybackStore(state => state.isFmMode);
+    const playQueue = usePlaybackStore(state => state.playQueue);
+    const displaySong = usePlaybackStore(selectDisplaySong);
+    const currentSongKey = displaySong ? getPlaybackSongKey(displaySong) : null;
     // 设置 → 播放页 → 播放条：展开时居中。
     const centerExpanded = useJokePlayerBarStore(state => state.centerExpanded);
     // 设置窗口铺满整屏时，这颗角上的封面只会压在面板上，直接不画。
@@ -283,6 +301,26 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
         };
     }, []);
 
+    // 卡片收回圆盘（下拉、点外面、Esc、换边）时，上面的队列面板一起收。
+    useEffect(() => {
+        if (!open) setQueueOpen(false);
+    }, [open]);
+
+    // 卡片的高度会因为换行、系统字号、横竖屏而变：张开着的时候跟着量一次，面板才不多压住卡片。
+    useEffect(() => {
+        if (!open || !queueOpen) return;
+        const measure = () => {
+            const height = cardRef.current?.offsetHeight;
+            if (height) setCardHeight(height);
+        };
+        measure();
+        const element = cardRef.current;
+        if (!element || typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, [open, queueOpen]);
+
     const textColor = isDaylight ? '#141414' : 'var(--text-primary)';
     const subText = isDaylight ? 'rgba(20,20,20,0.56)' : 'var(--text-secondary)';
     const hairline = isDaylight ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.12)';
@@ -393,6 +431,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                     {open ? (
                         <motion.div
                             key="card"
+                            ref={cardRef}
                             className="pointer-events-auto overflow-hidden rounded-[24px] border shadow-2xl"
                             style={{
                                 ...glassStyle,
@@ -484,16 +523,29 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                             </motion.button>
                                         )}
                                         {/* 播放队列：网格页右下角那颗「列表」按钮的功能搬进播放卡，
-                                            点开就是当前播放队列（命令面板的队列 surface），卡片先收起别压在上面。 */}
+                                            点开就是在卡片上方展开的播放队列面板（不是命令面板那种搜索框）。 */}
                                         {!isFmMode && (
                                             <motion.button
                                                 type="button"
                                                 whileTap={{ scale: 0.9 }}
-                                                onClick={() => { setOpen(false); openCommandPaletteCommand('queue'); }}
+                                                onClick={() => {
+                                                    if (queueOpen) {
+                                                        setQueueOpen(false);
+                                                        return;
+                                                    }
+                                                    const height = cardRef.current?.offsetHeight;
+                                                    if (height) setCardHeight(height);
+                                                    setQueueOpen(true);
+                                                }}
                                                 className="flex h-9 w-9 items-center justify-center rounded-full"
-                                                style={{ background: softFill }}
-                                                aria-label={t('panel.playlist', { defaultValue: '播放列表' })}
-                                                title={t('panel.playlist', { defaultValue: '播放列表' })}
+                                                style={{
+                                                    background: queueOpen
+                                                        ? (isDaylight ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.22)')
+                                                        : softFill,
+                                                }}
+                                                aria-label={t('queue.title', { defaultValue: '播放队列' })}
+                                                title={t('queue.title', { defaultValue: '播放队列' })}
+                                                aria-expanded={queueOpen}
                                             >
                                                 <List size={17} />
                                             </motion.button>
@@ -620,6 +672,20 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                 </AnimatePresence>
                 </motion.div>
             </div>
+
+            {/* 播放队列面板：浮在播放卡上方，卡片的上下沿都还看得见 */}
+            <PlayerQueueSheet
+                open={queueOpen && open && !isFmMode}
+                onClose={() => setQueueOpen(false)}
+                queue={playQueue}
+                currentSongKey={currentSongKey}
+                isDaylight={isDaylight}
+                accent={accentColor}
+                bottomPx={cardHeight + 24}
+                onPlay={(song: SongResult) => onPlayQueueSong?.(song)}
+                onPlayNext={(index: number) => onPlayQueueSongNext?.(index)}
+                onRemove={(index: number) => onRemoveQueueSong?.(index)}
+            />
         </>
     );
 

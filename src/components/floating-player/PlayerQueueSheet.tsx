@@ -1,0 +1,263 @@
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { List as VirtualList } from 'react-window';
+import { ListPlus, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import type { SongResult } from '../../types';
+import { getSongArtistLabel } from '../../services/onlineMusic/songMetadata';
+import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
+
+// src/components/floating-player/PlayerQueueSheet.tsx
+// 手机档播放卡上那颗「列表」按钮打开的播放队列：一张浮在播放条上方的玻璃面板，
+// 标题是「播放队列 · N 首」，中间是整条队列（序号、歌名、歌手），每一行都能点来播，
+// 右边两颗是「下一首播放」和「移除」，正在唱的那一行用强调色和一颗圆点标出来。
+// 队列可能很长，所以列表走 react-window，只画看得见的那几行。
+
+const ROW_H = 64;
+/** 面板最多占视口高度的比例：再高就把底下的播放条挤没了。 */
+const MAX_VIEWPORT_RATIO = 0.52;
+
+type QueueRowData = {
+    queue: SongResult[];
+    currentKey: string | null;
+    accent: string;
+    subText: string;
+    isDaylight: boolean;
+    labels: { playNext: string; remove: string };
+    onPlay: (song: SongResult, index: number) => void;
+    onPlayNext: (index: number) => void;
+    onRemove: (index: number) => void;
+};
+
+const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight, labels, onPlay, onPlayNext, onRemove }: any) => {
+    const song = queue[index] as SongResult | undefined;
+    if (!song) return null;
+    const key = getPlaybackSongKey(song);
+    const isCurrent = key === currentKey;
+    const artist = getSongArtistLabel(song);
+    const iconColor = isDaylight ? 'rgba(20,20,20,0.5)' : 'var(--text-secondary)';
+    // 正在唱的那一行：拿强调色兑一成底，标题和圆点也用强调色（照主人给的那张样子）。
+    const accentFill = /^#[0-9a-f]{6}$/i.test(accent) ? `${accent}1f` : (isDaylight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.10)');
+
+    return (
+        <div style={style} className="px-2">
+            <div
+                className="flex h-[60px] items-center gap-2 rounded-2xl px-2 transition-colors"
+                style={isCurrent ? { background: accentFill } : undefined}
+            >
+                {/* 正在播放的那一行左边亮一颗圆点，其余行留白，序号才不会跳来跳去 */}
+                <span className="flex w-2 shrink-0 justify-center">
+                    {isCurrent && <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />}
+                </span>
+                <span className="w-6 shrink-0 text-right text-[11px] tabular-nums" style={{ color: subText }}>
+                    {index + 1}
+                </span>
+                <button
+                    type="button"
+                    onClick={() => onPlay(song, index)}
+                    className="min-w-0 flex-1 text-left"
+                    aria-current={isCurrent ? 'true' : undefined}
+                >
+                    <div
+                        className="truncate text-[15px] font-medium leading-[20px]"
+                        style={{ color: isCurrent ? accent : undefined }}
+                    >
+                        {song.name}
+                    </div>
+                    <div className="mt-0.5 truncate text-[12px] leading-4" style={{ color: subText }}>
+                        {artist || '\u00A0'}
+                    </div>
+                </button>
+                {!isCurrent && (
+                    <button
+                        type="button"
+                        onClick={() => onPlayNext(index)}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                        style={{ color: iconColor }}
+                        aria-label={labels.playNext}
+                        title={labels.playNext}
+                    >
+                        <ListPlus size={16} />
+                    </button>
+                )}
+                <button
+                    type="button"
+                    disabled={isCurrent}
+                    onClick={() => onRemove(index)}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full disabled:opacity-25"
+                    style={{ color: iconColor }}
+                    aria-label={labels.remove}
+                    title={labels.remove}
+                >
+                    <X size={17} />
+                </button>
+            </div>
+        </div>
+    );
+};
+
+export type PlayerQueueSheetProps = {
+    open: boolean;
+    onClose: () => void;
+    queue: SongResult[];
+    currentSongKey: string | null;
+    isDaylight: boolean;
+    accent: string;
+    /** 面板底边离视口底的距离（把播放卡的高度让出来）。 */
+    bottomPx: number;
+    onPlay: (song: SongResult, index: number) => void;
+    onPlayNext: (index: number) => void;
+    onRemove: (index: number) => void;
+};
+
+const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
+    open,
+    onClose,
+    queue,
+    currentSongKey,
+    isDaylight,
+    accent,
+    bottomPx,
+    onPlay,
+    onPlayNext,
+    onRemove,
+}) => {
+    const { t } = useTranslation();
+    const [viewportHeight, setViewportHeight] = React.useState(() => (typeof window === 'undefined' ? 800 : window.innerHeight));
+    const listRef = useRef<any>(null);
+
+    useEffect(() => {
+        const sync = () => setViewportHeight(window.innerHeight);
+        window.addEventListener('resize', sync);
+        window.addEventListener('orientationchange', sync);
+        return () => {
+            window.removeEventListener('resize', sync);
+            window.removeEventListener('orientationchange', sync);
+        };
+    }, []);
+
+    // Esc 收起：和播放卡自己的 Esc 一致，先收最上面这一层。
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') onClose();
+        };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [open, onClose]);
+
+    // 打开时把正在唱的那一首滚到中间。
+    useEffect(() => {
+        if (!open) return;
+        const currentIndex = currentSongKey
+            ? queue.findIndex(song => getPlaybackSongKey(song) === currentSongKey)
+            : -1;
+        if (currentIndex < 0) return;
+        const frame = window.requestAnimationFrame(() => {
+            const list = listRef.current;
+            if (list && typeof list.scrollToRow === 'function') {
+                list.scrollToRow({ index: currentIndex, align: 'center', behavior: 'instant' });
+            }
+        });
+        return () => window.cancelAnimationFrame(frame);
+    }, [open, currentSongKey, queue]);
+
+    const listHeight = useMemo(() => {
+        const room = Math.max(viewportHeight * MAX_VIEWPORT_RATIO, 200);
+        return Math.max(Math.min(queue.length * ROW_H, Math.round(room)) - 8, 60);
+    }, [queue.length, viewportHeight]);
+
+    const labels = useMemo(() => ({
+        playNext: t('queue.playNext', { defaultValue: '下一首播放' }),
+        remove: t('queue.remove', { defaultValue: '移除' }),
+    }), [t]);
+
+    const rowProps = useMemo<QueueRowData>(() => ({
+        queue,
+        currentKey: currentSongKey,
+        accent,
+        subText: isDaylight ? 'rgba(20,20,20,0.56)' : 'var(--text-secondary)',
+        isDaylight,
+        labels,
+        onPlay,
+        onPlayNext,
+        onRemove,
+    }), [queue, currentSongKey, accent, isDaylight, labels, onPlay, onPlayNext, onRemove]);
+
+    const rowComponent = useCallback((props: any) => <QueueRow {...props} />, []);
+
+    if (typeof document === 'undefined') return null;
+
+    const textColor = isDaylight ? '#141414' : 'var(--text-primary)';
+    const subText = rowProps.subText;
+    const hairline = isDaylight ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.12)';
+    const softFill = isDaylight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.10)';
+    const glass: React.CSSProperties = isDaylight
+        ? { background: 'rgba(255,255,255,0.52)', backdropFilter: 'blur(32px) saturate(190%)', WebkitBackdropFilter: 'blur(32px) saturate(190%)' }
+        : { background: 'rgba(22,22,24,0.46)', backdropFilter: 'blur(32px) saturate(170%)', WebkitBackdropFilter: 'blur(32px) saturate(170%)' };
+
+    return createPortal(
+        <AnimatePresence>
+            {open && (
+                <motion.div
+                    key="player-queue-sheet"
+                    className="pointer-events-auto fixed inset-x-3 z-[74] overflow-hidden rounded-[24px] border shadow-2xl"
+                    style={{
+                        ...glass,
+                        borderColor: hairline,
+                        color: textColor,
+                        bottom: `calc(${bottomPx}px + env(safe-area-inset-bottom))`,
+                    }}
+                    initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 16, scale: 0.96 }}
+                    transition={{ type: 'spring', stiffness: 380, damping: 34, mass: 0.9 }}
+                    role="dialog"
+                    aria-label={t('queue.title', { defaultValue: '播放队列' })}
+                >
+                    <div className="flex items-center gap-2 px-4 pb-1.5 pt-3">
+                        <div className="min-w-0 flex-1 truncate text-[15px] font-semibold">
+                            {t('queue.title', { defaultValue: '播放队列' })}
+                            <span className="ml-1.5 text-[12px] font-normal tabular-nums" style={{ color: subText }}>
+                                {queue.length}
+                            </span>
+                        </div>
+                        <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.9 }}
+                            onClick={onClose}
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                            style={{ background: softFill }}
+                            aria-label={t('ui.close', { defaultValue: '关闭' })}
+                            title={t('ui.close', { defaultValue: '关闭' })}
+                        >
+                            <X size={16} />
+                        </motion.button>
+                    </div>
+
+                    <div className="px-1 pb-2">
+                        {queue.length === 0 ? (
+                            <div className="flex h-24 items-center justify-center text-[13px]" style={{ color: subText }}>
+                                {t('queue.empty', { defaultValue: '播放列表为空' })}
+                            </div>
+                        ) : (
+                            <VirtualList
+                                listRef={listRef}
+                                style={{ height: listHeight, width: '100%' }}
+                                rowCount={queue.length}
+                                rowHeight={ROW_H}
+                                rowProps={rowProps}
+                                rowComponent={rowComponent}
+                                className="overflow-x-hidden"
+                            />
+                        )}
+                    </div>
+                </motion.div>
+            )}
+        </AnimatePresence>,
+        document.body,
+    );
+};
+
+export default PlayerQueueSheet;
