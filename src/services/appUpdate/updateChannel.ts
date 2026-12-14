@@ -123,11 +123,23 @@ const normalize = (raw: unknown): UpdateManifest | null => {
     const notes = Array.isArray(item.notes)
         ? item.notes.filter((line): line is string => typeof line === 'string' && line.trim().length > 0).slice(0, 12)
         : [];
+    // 备用地址与校验值必须跟着清单一起带上：以前这里只挑了 apk/size/notes，mirrors 和 sha256 被丢掉了，
+    // 于是下载只剩清单里那一个主地址，主地址连不上就报「下载失败」，也没有校验。
+    const mirrors = Array.isArray(item.mirrors)
+        ? item.mirrors
+            .map((entry) => httpsOrEmpty(entry))
+            .filter((entry): entry is string => Boolean(entry) && entry !== apk)
+            .filter((entry, index, all) => all.indexOf(entry) === index)
+            .slice(0, 6)
+        : [];
+    const sha = text(item.sha256).toLowerCase();
     return {
         version,
         versionCode: Math.round(versionCode),
         apk,
         size: Number.isFinite(size) && size > 0 ? Math.round(size) : 0,
+        mirrors,
+        sha256: /^[0-9a-f]{64}$/.test(sha) ? sha : undefined,
         notes,
         publishedAt: text(item.publishedAt) || undefined,
     };

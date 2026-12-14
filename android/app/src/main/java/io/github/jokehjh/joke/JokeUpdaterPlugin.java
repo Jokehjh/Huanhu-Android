@@ -155,43 +155,52 @@ public class JokeUpdaterPlugin extends Plugin {
         Exception failure = null;
         // 先用一小段量一下每个地址的速度，快的先下：主站慢的时候不用干等。
         List<String> ordered = orderBySpeed(candidates);
-        for (int index = 0; index < ordered.size(); index++) {
-            if (cancelled) break;
-            String candidate = ordered.get(index);
-            try {
-                // 让最快的几个源一起扛：第一个是本次候选，其余按测速顺序排它后面。
-                List<String> laneSources = new ArrayList<>();
-                laneSources.add(candidate);
-                for (String other : ordered) {
-                    if (!other.equals(candidate)) laneSources.add(other);
+        // 两轮：第一轮把最快的几个源拼成分段下载（并发、跨源）；第二轮一个源一条流下到底。
+        // 有的反代对 Range 请求回整包（200），拼段会把字节写到错的位置，校验会失败——
+        // 那一轮失败后自动退到单流，不会因为一个不守规矩的源就整次更新失败。
+        for (int phase = 0; phase < 2; phase++) {
+            for (int index = 0; index < ordered.size(); index++) {
+                if (cancelled) {
+                    call.reject("cancelled");
+                    return;
                 }
-                long written = downloadOnce(laneSources, temp, lanes);
-                if (cancelled) throw new IllegalStateException("cancelled");
-                PackageInfo info = archiveInfo(temp);
-                if (info == null) throw new IllegalStateException("not an apk");
-                if (!info.packageName.equals(getContext().getPackageName())) {
-                    throw new IllegalStateException("package mismatch " + info.packageName);
+                String candidate = ordered.get(index);
+                List<String> sources = new ArrayList<>();
+                sources.add(candidate);
+                if (phase == 0) {
+                    for (String other : ordered) {
+                        if (!other.equals(candidate)) sources.add(other);
+                    }
                 }
-                // 清单里带着 sha256：对不上就说明中间被换过包（或下坏了），不交给安装器。
-                if (!expectedSha.isEmpty() && !expectedSha.equals(sha256(temp))) {
-                    throw new IllegalStateException("checksum mismatch");
+                try {
+                    long written = downloadOnce(sources, temp, phase == 0 ? lanes : 1);
+                    if (cancelled) throw new IllegalStateException("cancelled");
+                    PackageInfo info = archiveInfo(temp);
+                    if (info == null) throw new IllegalStateException("not an apk");
+                    if (!info.packageName.equals(getContext().getPackageName())) {
+                        throw new IllegalStateException("package mismatch " + info.packageName);
+                    }
+                    // 清单里带着 sha256：对不上就说明中间被换过包（或下坏了），不交给安装器。
+                    if (!expectedSha.isEmpty() && !expectedSha.equals(sha256(temp))) {
+                        throw new IllegalStateException("checksum mismatch");
+                    }
+                    //noinspection ResultOfMethodCallIgnored
+                    if (target.exists()) target.delete();
+                    if (!temp.renameTo(target)) throw new IllegalStateException("rename failed");
+                    emitProgress(1.0, written, written);
+                    JSObject result = new JSObject();
+                    result.put("path", target.getAbsolutePath());
+                    result.put("size", written);
+                    result.put("versionCode", info.getLongVersionCode());
+                    result.put("versionName", info.versionName == null ? "" : info.versionName);
+                    result.put("source", candidate);
+                    call.resolve(result);
+                    return;
+                } catch (Exception error) {
+                    failure = error;
+                    //noinspection ResultOfMethodCallIgnored
+                    if (temp.exists()) temp.delete();
                 }
-                //noinspection ResultOfMethodCallIgnored
-                if (target.exists()) target.delete();
-                if (!temp.renameTo(target)) throw new IllegalStateException("rename failed");
-                emitProgress(1.0, written, written);
-                JSObject result = new JSObject();
-                result.put("path", target.getAbsolutePath());
-                result.put("size", written);
-                result.put("versionCode", info.getLongVersionCode());
-                result.put("versionName", info.versionName == null ? "" : info.versionName);
-                result.put("source", candidate);
-                call.resolve(result);
-                return;
-            } catch (Exception error) {
-                failure = error;
-                //noinspection ResultOfMethodCallIgnored
-                if (temp.exists()) temp.delete();
             }
         }
         call.reject(failure == null ? "cancelled" : (failure.getMessage() == null ? failure.toString() : failure.getMessage()));
@@ -218,10 +227,28 @@ public class JokeUpdaterPlugin extends Plugin {
             probe.disconnect();
             activeConnection = null;
         }
-        if (total > 2L * 1024 * 1024 && ranged && lanes > 1) {
+        if (total > 2L * 1024 * 1024 && lanes > 1 && (ranged || supportsRange(url))) {
             return downloadLanes(sources, temp, total, lanes);
         }
         return downloadStream(url, temp, total);
+    }
+
+    /**
+     * 真发一个 1 字节的 Range 请求，看回的是不是 206。
+     *
+     * ghfast 这类反代不给 Accept-Ranges 头，但 Range 是认的；只看头会白白退成单流，慢好几倍。
+     */
+    private boolean supportsRange(String url) {
+        HttpURLConnection connection = null;
+        try {
+            connection = open(url, 0, 0);
+            int code = connection.getResponseCode();
+            return code == 206;
+        } catch (Exception ignored) {
+            return false;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
     }
 
     /** 一条流下到底（服务端不支持 Range 时的兜底）。 */
@@ -334,7 +361,9 @@ public class JokeUpdaterPlugin extends Plugin {
                     connection = open(url, cursor, to);
                     registry.add(connection);
                     int code = connection.getResponseCode();
-                    if (code != 206 && code != 200) throw new IllegalStateException("http " + code);
+                    // 只认 206：有的反代对 Range 请求回 200 加整包，那样从 from 开始顺序读会写到错的位置，
+                    // 拼出来的包是坏的（校验必失败）。这种源直接换下一个。
+                    if (code != 206) throw new IllegalStateException("http " + code);
                     try (RandomAccessFile partFile = new RandomAccessFile(temp, "rw");
                          InputStream in = connection.getInputStream()) {
                         partFile.seek(cursor);
