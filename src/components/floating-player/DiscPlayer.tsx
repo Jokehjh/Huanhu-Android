@@ -212,8 +212,15 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     }, [open]);
 
     // 换了歌就退回圆盘：一张卡停在半空指着一首已经播完的歌没有意义。
+    // 例外是卡片上那两颗上一首/下一首：它们按下时记一笔「这次换歌是我按的」，换歌之后卡片留着。
     const songKey = currentSong ? currentSong.name : '';
+    const holdOpenUntilRef = useRef(0);
+    const holdCardOpen = useCallback((run: () => void) => {
+        holdOpenUntilRef.current = performance.now() + 1500;
+        run();
+    }, []);
     useEffect(() => {
+        if (performance.now() < holdOpenUntilRef.current) return;
         setOpen(false);
     }, [songKey]);
 
@@ -487,7 +494,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                         type="button"
                                         whileTap={trackNavigation?.canPrev ? { scale: 0.86 } : undefined}
                                         disabled={!trackNavigation?.canPrev || controlsDisabled}
-                                        onClick={() => trackNavigation?.onPrev()}
+                                        onClick={() => holdCardOpen(() => trackNavigation?.onPrev())}
                                         className="flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-30"
                                         aria-label={t('ui.previousTrack', { defaultValue: '上一首' })}
                                     >
@@ -510,7 +517,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                         type="button"
                                         whileTap={trackNavigation?.canNext ? { scale: 0.86 } : undefined}
                                         disabled={!trackNavigation?.canNext || controlsDisabled}
-                                        onClick={() => trackNavigation?.onNext()}
+                                        onClick={() => holdCardOpen(() => trackNavigation?.onNext())}
                                         className="flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-30"
                                         aria-label={t('ui.nextTrack', { defaultValue: '下一首' })}
                                     >
