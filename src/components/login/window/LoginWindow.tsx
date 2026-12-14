@@ -4,7 +4,7 @@ import type { OnlineProviderId } from '../../../types/onlineMusic';
 import { KIT_EASE, KIT_MOTION, useKitReducedMotion } from '../../modal/settings/kit/motion';
 import Sheet from '../../shared/Sheet';
 import type { LoginOrigin } from '../loginWindowStore';
-import { PlatformMark, platformMarkOf } from '../PlatformMark';
+import { PlatformMark, platformMarkOf, platformMarkTintOf } from '../PlatformMark';
 import '../login.css';
 
 // src/components/login/window/LoginWindow.tsx
@@ -131,7 +131,12 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
     const still = useKitReducedMotion();
     const mark = providerId ? platformMarkOf(providerId, providerLabel) : null;
     // 这个平台的颜色，和画在它上面的字的颜色。
-    const colour = { '--login-pc': mark?.color ?? 'var(--st-t3)', '--login-on-pc': mark?.onColor ?? 'var(--st-win)' } as React.CSSProperties;
+    const colour = {
+        '--login-pc': mark?.color ?? 'var(--st-t3)',
+        '--login-on-pc': mark?.onColor ?? 'var(--st-win)',
+        // 窗口上那片淡色晕染：取图标上那块底色（QQ 音乐的黄），不取声明里的品牌色。
+        '--login-glow': mark && providerId ? platformMarkTintOf(providerId, mark.color) : 'var(--st-t3)',
+    } as React.CSSProperties;
     // 窗口从按下去的那一边出来：走那段距离的三成。
     const from = useMemo(() => (origin && !still ? { x: (origin.x - window.innerWidth / 2) * 0.3, y: (origin.y - window.innerHeight / 2) * 0.3 } : null), [origin, still]);
     const arrival = useMarkArrival(isOpen, still ? null : origin, providerId, providerLabel);
@@ -166,11 +171,15 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
                 )}
                 underlay={mark && (
                     <div className="absolute inset-0" style={colour} data-login-still={still || undefined}>
-                        <div
-                            key={providerId}
-                            className="login-fade absolute inset-0"
-                            style={{ background: 'radial-gradient(62% 120% at 100% 0%, color-mix(in srgb, var(--login-pc) 17%, transparent), transparent 72%)' }}
-                        />
+                        {/* 窄版面里平台那一排就贴在窗口顶上，从右上角晕开的这一片正好压在那排页签底下，
+                            选中那一条的底色跟着它一起变，看着像脏了。窄版面不铺。 */}
+                        {!narrow && (
+                            <div
+                                key={providerId}
+                                className="login-fade absolute inset-0"
+                                style={{ background: 'radial-gradient(56% 86% at 100% 0%, color-mix(in srgb, var(--login-glow) 14%, transparent), transparent 68%)' }}
+                            />
+                        )}
                         {rings && !narrow && (
                             <svg className="login-rings login-fade absolute overflow-visible" width="1" height="1" style={{ left: TILE_CENTER.x, top: TILE_CENTER.y }}>
                                 <circle r="104" /><circle r="104" /><circle r="104" />

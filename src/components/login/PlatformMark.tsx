@@ -26,6 +26,19 @@ export const platformMarkArtworkOf = (providerId: OnlineProviderId): string | nu
     PLATFORM_MARK_ART[providerId] ?? null
 );
 
+// 图上那块底色本身：窗口里那片跟着平台走的淡色晕染取这个，不取声明里的品牌色。
+// QQ 音乐声明的是绿，图是黄底，用它会在窗口上晕出一片和图标对不上的绿。
+const PLATFORM_MARK_TINT: Record<string, string> = {
+    kugou: '#1c83fb',
+    netease: '#ff4741',
+    qq: '#ffd400',
+};
+
+/** 晕染用的颜色：有图取图上那块底色，没图就取平台声明的颜色。 */
+export const platformMarkTintOf = (providerId: OnlineProviderId, fallback: string): string => (
+    PLATFORM_MARK_TINT[providerId] ?? fallback
+);
+
 /** 一个平台的记号的字和颜色，连同画在这种颜色上的字的颜色。 */
 export const platformMarkOf = (providerId: OnlineProviderId, label?: string) => {
     const mark = resolvePlatformMark(omni.getProviderMark(providerId), label ?? omni.getProviderLabel(providerId));
@@ -104,7 +117,13 @@ export const AccountPicture: React.FC<AccountPictureProps> = ({ user, size, prov
                 </span>
             )}
             {providerId && (
-                <span ref={cornerRef} className="absolute -bottom-[3px] -right-[3px] inline-flex rounded-full" style={{ boxShadow: EDGE }}>
+                // 有图的记号自己带圆底（蓝、红、黄都是实心圆），外面再套一圈就多出一道白边；
+                // 没图的字母记号才需要那一圈把它和照片分开。
+                <span
+                    ref={cornerRef}
+                    className="absolute -bottom-[3px] -right-[3px] inline-flex rounded-full"
+                    style={platformMarkArtworkOf(providerId) ? undefined : { boxShadow: EDGE }}
+                >
                     <PlatformMark providerId={providerId} size={corner} ranOut={ranOut} />
                 </span>
             )}
