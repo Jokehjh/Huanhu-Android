@@ -79,8 +79,12 @@ export const getGrid3DSliderSummaryText = (
     return summary && summary !== getGrid3DSliderSecondaryText(item) ? summary : '';
 };
 
-// 歌单卡画成一张黑胶唱片（在线歌单、Folia 歌单、本地歌单都是 type 'playlist'）；专辑/歌手/文件夹卡仍是一张封面。
-const isVinylCard = (item: Pick<Grid3DSliderItem, 'type'>): boolean => item.type === 'playlist';
+// 歌单卡画成一张黑胶唱片：在线歌单、Folia 歌单、本地歌单是 'playlist'，网易云那张「音乐云盘」是 'cloud'
+// ——都是「一堆歌」的集合卡。专辑、歌手、文件夹、电台卡仍是一张封面。
+const VINYL_CARD_TYPES = new Set(['playlist', 'cloud']);
+const isVinylCard = (item: Pick<Grid3DSliderItem, 'type'>): boolean => (
+    typeof item.type === 'string' && VINYL_CARD_TYPES.has(item.type)
+);
 
 // 盘面：一张按参考实物做出来的黑胶纹理（细密同心纹 + 右上/左下两瓣缎面光泽 + 标签外的静音区 +
 // 边缘细亮唇），比用 CSS 叠同心渐变干净，也不会有摩尔纹。阴影按“光从左上打下来”偏右下。
@@ -833,6 +837,9 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                             const displayName = getGrid3DSliderDisplayName(item);
                             const secondaryText = getGrid3DSliderSecondaryText(item);
                             const summaryText = getGrid3DSliderSummaryText(item);
+                            // 圆标里的字随卡大小走：小卡不至于挤成一团，大卡也不至于小得看不清。
+                            const labelTitleSize = Math.round(Math.min(14, Math.max(10, coverSize * 0.058)));
+                            const labelSubSize = Math.round(Math.min(11, Math.max(8, coverSize * 0.044)));
 
                             return (
                                 <div
@@ -867,54 +874,51 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                                         </div>
                                     ) : isVinylCard(item) ? (
                                         // 整张卡就是那张圆唱片：没有方框、没有底板，盘面直接落在页面背景上，
-                                        // 圆的边缘带一圈亮边和一层淡影。封面缩成中心圆标，歌单名和副标
-                                        // 印在圆标下方的盘面上（横排居中、收窄，不出圈）。深浅主题共用这张深盘，
-                                        // 所以字用纯白 + 一层淡投影，不铺压暗的渐变（会把纹路糊掉）。
+                                        // 圆的边缘带一圈亮边和一层淡影。封面缩进中心圆标，歌单名和副标浮在封面上
+                                        // （压在圆标里，不占到盘面上）。这一块**不挂**「卡框」标记：按转场契约，
+                                        // 只有真有一块带底色/描边的框才算 frame，唱片是张裸图，挂了转场会按方框飞。
                                         <div
-                                            {...{ [MORPH_FRAME_ATTR]: '' }}
                                             className="relative aspect-square"
                                             style={{ width: coverSize, height: coverSize }}
                                         >
                                             <div className="pointer-events-none absolute inset-0 rounded-full" style={VINYL_DISC_STYLE} />
-                                            {/* 中心圆标：封面裁成圆，压在盘心。 */}
+                                            {/* 中心圆标：封面裁成圆，压在盘心；名字与副标浮在这块封面上。 */}
                                             <div
                                                 className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full"
-                                                style={{ width: '40%', height: '40%', boxShadow: '0 0 0 1px rgba(0,0,0,0.55), 0 4px 10px rgba(0,0,0,0.5)' }}
+                                                style={{ width: '46%', height: '46%', boxShadow: '0 0 0 1px rgba(0,0,0,0.55), 0 4px 10px rgba(0,0,0,0.5)' }}
                                             >
                                                 {item.coverUrl && loadedIndices.has(index) ? (
                                                     <img
-                                                        src={getSizedCoverUrl(item.coverUrl, Math.max(96, Math.round(coverSize * 0.4)))}
+                                                        src={getSizedCoverUrl(item.coverUrl, Math.max(96, Math.round(coverSize * 0.46)))}
                                                         alt={typeof displayName === 'string' ? displayName : ''}
                                                         loading="lazy"
                                                         decoding="async"
-                                                        className="h-full w-full object-cover pointer-events-none select-none"
+                                                        className="absolute inset-0 h-full w-full object-cover pointer-events-none select-none"
                                                     />
                                                 ) : (
-                                                    <div className="flex h-full w-full items-center justify-center bg-zinc-800/60">
+                                                    <div className="absolute inset-0 flex items-center justify-center bg-zinc-800/60">
                                                         <Disc size={20} className="opacity-40" />
                                                     </div>
                                                 )}
-                                            </div>
-                                            <div className="pointer-events-none absolute left-1/2 top-[72%] flex w-[74%] -translate-x-1/2 flex-col items-center gap-0.5 text-center">
-                                                <h3
-                                                    {...{ [CARD_TITLE_ATTR]: '' }}
-                                                    className="max-w-full truncate text-sm font-bold tracking-tight text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]"
-                                                >
-                                                    {displayName}
-                                                </h3>
-                                                {secondaryText && (
-                                                    <p
-                                                        className={`max-w-full text-[11px] font-medium text-white/70 [text-shadow:0_1px_3px_rgba(0,0,0,0.9)] ${folderPath ? 'line-clamp-2 break-words' : 'truncate'}`}
-                                                        title={folderPath || undefined}
+                                                <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/72 via-black/32 to-transparent" />
+                                                <div className="absolute inset-x-0 bottom-0 flex min-w-0 flex-col items-center gap-[1px] px-[9%] pb-[8%] text-center">
+                                                    <h3
+                                                        {...{ [CARD_TITLE_ATTR]: '' }}
+                                                        className="max-w-full truncate font-bold tracking-tight text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]"
+                                                        style={{ fontSize: `${labelTitleSize}px`, lineHeight: 1.2 }}
                                                     >
-                                                        {secondaryText}
-                                                    </p>
-                                                )}
-                                                {summaryText && (
-                                                    <p className="line-clamp-2 text-[10px] leading-snug text-white/50 [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
-                                                        {summaryText}
-                                                    </p>
-                                                )}
+                                                        {displayName}
+                                                    </h3>
+                                                    {secondaryText && (
+                                                        <p
+                                                            className="max-w-full truncate font-medium text-white/80 [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]"
+                                                            style={{ fontSize: `${labelSubSize}px`, lineHeight: 1.2 }}
+                                                            title={folderPath || undefined}
+                                                        >
+                                                            {secondaryText}
+                                                        </p>
+                                                    )}
+                                                </div>
                                             </div>
                                         </div>
                                     ) : (
