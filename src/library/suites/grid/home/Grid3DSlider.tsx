@@ -88,11 +88,19 @@ const isVinylCard = (item: Pick<Grid3DSliderItem, 'type'>): boolean => (
 
 // 盘面：一张按参考实物做出来的黑胶纹理（细密同心纹 + 右上/左下两瓣缎面光泽 + 标签外的静音区 +
 // 边缘细亮唇），比用 CSS 叠同心渐变干净，也不会有摩尔纹。阴影按“光从左上打下来”偏右下。
+//
+// 影子只往卡外伸十几个像素，不再用原来那套 30/44 的大漫射：这一排是横向滚动的容器画的
+// （overflow-y: hidden），容器底边就是一条硬裁切线。横屏矮窗里这一排本来就顶满整条高度，
+// 大影子一伸出去就被齐着一条直线切掉，看着就是背景上凭空出现一道横缝（粗看像「割裂」）。
+// 切掉的本就是影子最外层最淡的一段，留着也认不出是影子；收进框内，圆的边就还是圆的。
+const VINYL_SHADOW_ROOM = 14;
+const VINYL_SHADOW_TIGHT = '2px 4px 8px rgba(0,0,0,0.26), 6px 8px 14px -8px rgba(0,0,0,0.34)';
+const VINYL_SHADOW_LARGE = '2px 12px 20px rgba(0,0,0,0.30), 10px 30px 44px -14px rgba(0,0,0,0.42)';
 const VINYL_DISC_STYLE: React.CSSProperties = {
     backgroundImage: `url(${vinylRecordArt})`,
     backgroundSize: '100% 100%',
     backgroundRepeat: 'no-repeat',
-    boxShadow: '2px 12px 20px rgba(0,0,0,0.30), 10px 30px 44px -14px rgba(0,0,0,0.42)',
+    boxShadow: VINYL_SHADOW_LARGE,
 };
 
 const DISCRETE_WHEEL_PIXEL_THRESHOLD = 40;
@@ -329,16 +337,34 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
         && containerSize.height >= (hasFloatingPlayer ? 780 : 720);
 
     // 横屏矮窗（手机横过来）：原来按 218 走，420 高的屏上封面几乎顶到上下两头，还压到顶部那排页签上。
-    // 这一档改按窗高收：宽永远比高多，封面收到窗高的四成，上下留得出空，页签那一带也空出来了。
+    // 这一档改成按框高反算：卡片要按聚焦那张的最大缩放、再加上影子，整块落在横向滚动容器的框内
+    // （容器底边是硬裁切线），并且预先留下「整排往下让」的那点余量，不然下移多少就在下面切一条直线。
     const isLandscapeShort = containerSize.height > 0
         && containerSize.height <= 560
         && containerSize.width > containerSize.height;
+    const cardPeakScale = grid3dCardStyle === 'image' ? 1.25 : 1.2;
+    const vinylDropWanted = Math.round(containerSize.height * 0.05);
     const coverSize = isLandscapeShort
-        ? Math.round(Math.min(196, Math.max(140, containerSize.height * 0.4)))
+        ? Math.round(Math.min(
+            196,
+            Math.max(118, (containerSize.height - 2 * (vinylDropWanted + VINYL_SHADOW_ROOM)) / cardPeakScale),
+        ))
         : useCompactMetrics
             ? (isDesktopWidth ? 208 : 192)
             : (isDesktopWidth ? (isUltraDesktop ? 360 : isLargeDesktop ? 312 : 218) : 224);
     const edgePadding = Math.max(0, (containerSize.width - coverSize) / 2);
+
+    // 横屏时这一排唱片比正中稍低一点更好看（原来贴着上面那排页签，下面空出一大截）。
+    // 具体让多少由「框里还剩多少空」定：卡片按最大缩放 + 影子全部塞进框内之后，剩下的才是可用的下移量。
+    const vinylRoom = isLandscapeShort
+        ? (containerSize.height - coverSize * cardPeakScale) / 2
+        : 0;
+    const vinylDrop = isLandscapeShort
+        ? Math.max(0, Math.min(vinylDropWanted, Math.floor(vinylRoom - VINYL_SHADOW_ROOM)))
+        : 0;
+    // 框里空得开就用原来那层大漫射（落地感强），框很紧就换薄影：容器底边会裁切，
+    // 大影子伸出去照样被切出一道线，这时薄影反而是干净的。
+    const useLargeCardShadow = !isLandscapeShort || vinylRoom >= 80;
 
     const safeFocusedIndex = clampFocusedIndex(focusedIndex, items.length);
     const itemsSignature = useMemo(() => getGrid3DItemsSignature(items), [items]);
@@ -796,7 +822,7 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                 className={`w-full flex items-center overflow-x-auto overflow-y-hidden py-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus:outline-none ${
                     isInteractive ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'
                 }`}
-                style={{ scrollbarWidth: 'none' }}
+                style={{ scrollbarWidth: 'none', ...(vinylDrop > 0 ? { paddingTop: `calc(6rem + ${vinylDrop * 2}px)` } : null) }}
             >
                 <div className="flex" style={{ paddingInline: edgePadding }}>
                     {isLoading ? (
@@ -858,10 +884,16 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                                 	>
                                     {grid3dCardStyle === 'image' ? (
                                         <div
-                                            className={`aspect-square rounded-2xl overflow-hidden shadow-2xl relative border border-white/10 ${
+                                            className={`aspect-square rounded-2xl overflow-hidden relative border border-white/10 ${
                                                 isFocused ? 'ring-2 ring-white/30' : ''
-                                            }`}
-                                            style={{ width: coverSize, height: coverSize }}
+                                            } ${useLargeCardShadow ? 'shadow-2xl' : ''}`}
+                                            style={{
+                                                width: coverSize,
+                                                height: coverSize,
+                                                // 横屏矮窗里方卡也只给一层薄影：容器的底边是硬裁切线，
+                                                // shadow-2xl 那种往下一伸六十多的影子照样会被切出一道直线。
+                                                ...(useLargeCardShadow ? null : { boxShadow: '0 4px 10px rgba(0,0,0,0.28)' }),
+                                            }}
                                         >
                                             {item.coverUrl && loadedIndices.has(index) ? (
                                                 <img src={getSizedCoverUrl(item.coverUrl, coverSize)} alt={typeof displayName === 'string' ? displayName : ''} loading="lazy" decoding="async" className="w-full h-full object-cover pointer-events-none select-none" />
@@ -881,7 +913,10 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                                             className="relative aspect-square"
                                             style={{ width: coverSize, height: coverSize }}
                                         >
-                                            <div className="pointer-events-none absolute inset-0 rounded-full" style={VINYL_DISC_STYLE} />
+                                            <div
+                                                className="pointer-events-none absolute inset-0 rounded-full"
+                                                style={{ ...VINYL_DISC_STYLE, boxShadow: useLargeCardShadow ? VINYL_SHADOW_LARGE : VINYL_SHADOW_TIGHT }}
+                                            />
                                             {/* 中心圆标：封面裁成圆，压在盘心；名字与副标浮在这块封面上。 */}
                                             <div
                                                 className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full"
