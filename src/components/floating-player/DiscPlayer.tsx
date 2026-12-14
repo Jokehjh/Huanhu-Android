@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'framer-motion';
-import { Crosshair, Music, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { Crosshair, List, Music, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PlayerState } from '../../types';
 import type { LyricData } from '../../types';
@@ -9,6 +9,7 @@ import { usePlaybackStore, selectDisplayCoverUrl } from '../../stores/usePlaybac
 import { selectWallLocate, useBottomDockStore } from '../../stores/useBottomDockStore';
 import { useSettingsModalStore } from '../../stores/useSettingsModalStore';
 import { useJokePlayerBarStore } from '../../stores/useJokePlayerBarStore';
+import { openCommandPaletteCommand } from '../../stores/useAppViewStore';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
 import { playPlayerHandoff } from './playerHandoff';
 
@@ -82,6 +83,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const barRef = useRef<HTMLDivElement | null>(null);
 
     const wallLocate = useBottomDockStore(selectWallLocate);
+    // 队列列表：Personal FM 里队列命令是藏起来的（只有电台自己的下一首算数），跟着一起藏。
+    const isFmMode = usePlaybackStore(state => state.isFmMode);
     // 设置 → 播放页 → 播放条：展开时居中。
     const centerExpanded = useJokePlayerBarStore(state => state.centerExpanded);
     // 设置窗口铺满整屏时，这颗角上的封面只会压在面板上，直接不画。
@@ -465,18 +468,37 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                     <div className="mt-0.5 truncate text-[12px] leading-4" style={{ color: subText }}>{artistLine || '\u00A0'}</div>
                                 </div>
 
-                                {wallLocate && (
-                                    <motion.button
-                                        type="button"
-                                        whileTap={{ scale: 0.9 }}
-                                        onClick={() => { setOpen(false); wallLocate.run(); }}
-                                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-                                        style={{ background: softFill }}
-                                        aria-label={wallLocate.title}
-                                        title={wallLocate.title}
-                                    >
-                                        <Crosshair size={15} />
-                                    </motion.button>
+                                {(wallLocate || !isFmMode) && (
+                                    <div className="flex shrink-0 items-center gap-1.5">
+                                        {wallLocate && (
+                                            <motion.button
+                                                type="button"
+                                                whileTap={{ scale: 0.9 }}
+                                                onClick={() => { setOpen(false); wallLocate.run(); }}
+                                                className="flex h-8 w-8 items-center justify-center rounded-full"
+                                                style={{ background: softFill }}
+                                                aria-label={wallLocate.title}
+                                                title={wallLocate.title}
+                                            >
+                                                <Crosshair size={15} />
+                                            </motion.button>
+                                        )}
+                                        {/* 播放队列：网格页右下角那颗「列表」按钮的功能搬进播放卡，
+                                            点开就是当前播放队列（命令面板的队列 surface），卡片先收起别压在上面。 */}
+                                        {!isFmMode && (
+                                            <motion.button
+                                                type="button"
+                                                whileTap={{ scale: 0.9 }}
+                                                onClick={() => { setOpen(false); openCommandPaletteCommand('queue'); }}
+                                                className="flex h-9 w-9 items-center justify-center rounded-full"
+                                                style={{ background: softFill }}
+                                                aria-label={t('panel.playlist', { defaultValue: '播放列表' })}
+                                                title={t('panel.playlist', { defaultValue: '播放列表' })}
+                                            >
+                                                <List size={17} />
+                                            </motion.button>
+                                        )}
+                                    </div>
                                 )}
                             </div>
 
