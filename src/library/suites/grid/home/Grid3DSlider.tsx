@@ -78,6 +78,25 @@ export const getGrid3DSliderSummaryText = (
     return summary && summary !== getGrid3DSliderSecondaryText(item) ? summary : '';
 };
 
+// 歌单卡画成一张黑胶唱片（在线歌单、Folia 歌单、本地歌单都是 type 'playlist'）；专辑/歌手/文件夹卡仍是一张封面。
+const isVinylCard = (item: Pick<Grid3DSliderItem, 'type'>): boolean => item.type === 'playlist';
+
+// 盘面：左上高光 + 两套细密同心纹 + 中心略亮的黑底，最外一道 1px 亮边，底下压一层淡影。
+// 纹路间距跟着卡的大小走（卡小的时候别让纹路变粗），所以这里按 coverSize 算一次。
+const vinylDiscStyle = (coverSize: number): React.CSSProperties => {
+    const fine = Math.max(0.6, coverSize * 0.0083);
+    const coarse = Math.max(1.4, coverSize * 0.026);
+    return {
+        backgroundImage: [
+            'radial-gradient(circle at 34% 26%, rgba(255,255,255,0.15), rgba(255,255,255,0.03) 28%, rgba(255,255,255,0) 48%)',
+            `repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.055) 0 ${fine.toFixed(2)}px, rgba(0,0,0,0) ${fine.toFixed(2)}px ${(fine * 3.4).toFixed(2)}px)`,
+            `repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.028) 0 ${(fine * 0.5).toFixed(2)}px, rgba(0,0,0,0) ${(fine * 0.5).toFixed(2)}px ${coarse.toFixed(2)}px)`,
+            'radial-gradient(circle at 50% 50%, #1d1d1f 0%, #101012 42%, #050506 74%, #030304 100%)',
+        ].join(', '),
+        boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.14), inset 0 0 22px rgba(255,255,255,0.035), 0 20px 44px rgba(0,0,0,0.62)',
+    };
+};
+
 const DISCRETE_WHEEL_PIXEL_THRESHOLD = 40;
 const DISCRETE_WHEEL_DISTANCE_MULTIPLIER = 3;
 const GRID3D_CARD_GAP = 48;
@@ -851,6 +870,61 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                                                 </div>
                                             )}
                                             <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent opacity-0 hover:opacity-100 transition-opacity" />
+                                        </div>
+                                    ) : isVinylCard(item) ? (
+                                        // 歌单卡是一张黑胶唱片：盘面（同心纹 + 边缘高光）铺满卡，封面缩进中心圆标，
+                                        // 名字和副标压在盘面左下角——字也在唱片圈里。深浅两套主题共用这一张深盘，
+                                        // 所以字用纯白 + 一层很淡的投影，不铺压暗的渐变（会把盘面纹路糊掉）。
+                                        <div
+                                            {...{ [MORPH_FRAME_ATTR]: '' }}
+                                            className="relative aspect-square overflow-hidden rounded-2xl bg-[#151517] shadow-lg hover:shadow-2xl"
+                                            style={{ width: coverSize, height: coverSize }}
+                                        >
+                                            {/* 盘面：比卡小一圈，露出圆的边缘和它的投影。 */}
+                                            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                                                <div className="relative rounded-full" style={{ width: '93%', height: '93%', ...vinylDiscStyle(coverSize) }}>
+                                                    {/* 中心圆标：封面裁成圆，压在盘心。 */}
+                                                    <div
+                                                        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full"
+                                                        style={{ width: '37%', height: '37%', boxShadow: '0 0 0 1.5px rgba(255,255,255,0.22), 0 10px 22px rgba(0,0,0,0.55)' }}
+                                                    >
+                                                        {item.coverUrl && loadedIndices.has(index) ? (
+                                                            <img
+                                                                src={getSizedCoverUrl(item.coverUrl, Math.max(96, Math.round(coverSize * 0.37)))}
+                                                                alt={typeof displayName === 'string' ? displayName : ''}
+                                                                loading="lazy"
+                                                                decoding="async"
+                                                                className="h-full w-full object-cover pointer-events-none select-none"
+                                                            />
+                                                        ) : (
+                                                            <div className="flex h-full w-full items-center justify-center bg-zinc-800/60">
+                                                                <Disc size={20} className="opacity-40" />
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex min-w-0 flex-col gap-0.5 px-3 pb-2.5">
+                                                <h3
+                                                    {...{ [CARD_TITLE_ATTR]: '' }}
+                                                    className="max-w-full truncate text-sm font-bold tracking-tight text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]"
+                                                >
+                                                    {displayName}
+                                                </h3>
+                                                {secondaryText && (
+                                                    <p
+                                                        className={`max-w-full text-[11px] font-medium text-white/70 [text-shadow:0_1px_3px_rgba(0,0,0,0.9)] ${folderPath ? 'line-clamp-2 break-words' : 'truncate'}`}
+                                                        title={folderPath || undefined}
+                                                    >
+                                                        {secondaryText}
+                                                    </p>
+                                                )}
+                                                {summaryText && (
+                                                    <p className="line-clamp-2 text-[10px] leading-snug text-white/50 [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
+                                                        {summaryText}
+                                                    </p>
+                                                )}
+                                            </div>
                                         </div>
                                     ) : (
                                         // 一张就是那一块封面，外面那圈白卡（内边距 + 白底 + 描边）去掉了：
