@@ -83,6 +83,8 @@ export const GridViewTabs: React.FC<GridViewTabsProps> = ({ tabs, isDaylight, on
                                 title={tab.title ?? (showLabel ? undefined : label)}
                                 data-grid-view-tab={tab.id}
                                 disabled={tab.disabled}
+                                // 按下去整颗缩一下：切页签是这一排最常点的动作，没有回应就像没点着。
+                                whileTap={calm ? undefined : { scale: 0.93 }}
                                 onClick={() => {
                                     if (!tab.active) tab.onClick();
                                 }}

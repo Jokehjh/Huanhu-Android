@@ -697,6 +697,19 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                 {isOnlineTab && !showOnlineList && (
                     <OnlineGridTabsRow tabs={homeTabsRow} isDaylight={isDaylight} label={onlineTabsLabel} compact={isCompact} />
                 )}
+                {/* 换页签（歌单 / 推荐 / 专辑 / 幻湖 / 本地）时整块内容淡入并轻轻上浮：
+                    原来是一帧之内整面换掉，从幻湖点回歌单像被人硬切了一下。
+                    只做进场、不做退场（退场要把上一张卡片墙留在 DOM 里多渲染一帧，
+                    这台机器上那一下反而更卡），而且只淡不位移：卡片里有毛玻璃，
+                    一挪位置 Android 就要重算整片模糊，淡入是最省的。 */}
+                <motion.div
+                    key={homeViewTab}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.24, ease: 'easeOut' }}
+                    style={{ willChange: 'opacity' }}
+                    className="flex w-full flex-1 min-h-0 flex-col items-center justify-center"
+                >
                 {homeViewTab === 'folia' ? (
                     // Folia 组：聚合歌单的卡片（不设二级页签）；新建、排序、导入、打开速记簿在右上角。
                     <div className="w-full h-full flex-1" data-testid="home-folia">
@@ -825,6 +838,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                         />
                     </div>
                 )}
+                </motion.div>
             </div>
 
             {/* The active account and the way back to the player; the sign-in window opens from it. */}

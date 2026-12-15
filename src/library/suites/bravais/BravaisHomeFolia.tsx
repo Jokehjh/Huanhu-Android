@@ -14,6 +14,7 @@ import type { LibraryHomeActionsController, LibraryHomeListState } from '../../c
 import type { LibraryDeclaredActions } from '../../core/suite/suite.contract';
 import { resolveFoliaHomeActions, type FoliaHomeActionId } from '../../core/home/foliaHomeModel';
 import { useLibraryHomeFolia } from '../../core/home/useLibraryHomeFolia';
+import { useFoliaPlaylistsStore } from '../../../stores/useFoliaPlaylistsStore';
 import { useLibraryHomeActions } from '../../core/home/useLibraryHomeActions';
 import { useLibraryHomeListRegistration } from '../../core/home/useLibraryHomeSurfaceRegistration';
 import type { BravaisSeamMenuItem } from './bravaisSeamModels';
@@ -49,9 +50,12 @@ export const BravaisHomeFolia: React.FC<{
 }> = ({ meta, playlists, localSongs, homeActions, onOpenGridView, ...common }) => {
     const { t } = useTranslation();
     const folia = useLibraryHomeFolia({ playlists, localSongs });
+    // 歌单异步读出：读完之前先给骨架，别先甩一句「还没有歌单」再换成卡片。
+    const playlistsLoaded = useFoliaPlaylistsStore(state => state.isLoaded);
     const section = useFoliaHomeSectionStore(state => state.section);
     const setSection = useFoliaHomeSectionStore(state => state.setSection);
     const onTags = section === 'tags';
+    const waitingPlaylists = !onTags && !playlistsLoaded;
     const tagCards = useSongNoteTagCards(onTags);
     const sections = useMemo<BravaisHomeSection[]>(() => FOLIA_HOME_SECTIONS.map(entry => ({
         key: entry.key,
@@ -79,7 +83,7 @@ export const BravaisHomeFolia: React.FC<{
             hiddenScope: common.hiddenScope,
             sections: sections.map(entry => ({ id: entry.key, label: entry.label, active: entry.active })),
             items: onTags ? tagCards : folia.cards,
-            isLoading: false,
+            isLoading: waitingPlaylists,
             actions: foliaActions.map(action => ({ id: action.id, label: t(action.labelKey), disabled: action.disabled })),
             batchSelectionType: null,
         }),
@@ -126,8 +130,8 @@ export const BravaisHomeFolia: React.FC<{
                 source="local"
                 section={onTags ? 'folia-tags' : 'folia'}
                 items={onTags ? tagCards : folia.cards}
-                isLoading={false}
-                emptyMessage={t(onTags ? 'home.foliaTagsEmpty' : 'home.foliaEmpty')}
+                isLoading={waitingPlaylists}
+                emptyMessage={waitingPlaylists ? undefined : t(onTags ? 'home.foliaTagsEmpty' : 'home.foliaEmpty')}
                 meta={meta}
                 sections={sections}
                 onSelectSection={selectSection}

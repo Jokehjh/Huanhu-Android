@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Map as MapIcon } from 'lucide-react';
 import { useIsBottomLayoutCompact } from '../../../../stores/useBottomDockStore';
 import GridMap, { type GridMapBatchConfig } from '../directory/GridMap';
@@ -183,16 +183,18 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
                                 trailing={actions.length > 0 ? (
                                     <div data-ponder={ponderControls} className="pointer-events-auto flex items-center gap-1">
                                         {actions.map(action => (
-                                            <button
+                                            <motion.button
                                                 key={action.id}
                                                 onClick={action.onClick}
                                                 disabled={action.disabled}
                                                 title={action.title ?? action.label}
                                                 aria-label={action.label}
+                                                whileTap={{ scale: 0.88 }}
+                                                transition={{ type: 'spring', stiffness: 520, damping: 26, mass: 0.6 }}
                                                 className={`grid h-6 w-7 place-items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${action.active ? chrome.strongText : chrome.softText}`}
                                             >
                                                 {action.icon}
-                                            </button>
+                                            </motion.button>
                                         ))}
                                     </div>
                                 ) : undefined}
@@ -220,18 +222,20 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
                         {actions.length > 0 && (
                             <div data-ponder={ponderControls} className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
                                 {actions.map(action => (
-                                    <button
+                                    <motion.button
                                         key={action.id}
                                         onClick={action.onClick}
                                         disabled={action.disabled}
                                         title={action.title}
+                                        whileTap={{ scale: 0.94 }}
+                                        transition={{ type: 'spring', stiffness: 520, damping: 28, mass: 0.6 }}
                                         className={`flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium backdrop-blur-md transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${chrome.pill} ${
                                             action.active ? chrome.strongText : chrome.softText
                                         }`}
                                     >
                                         {action.icon}
                                         <span className="whitespace-nowrap">{action.label}</span>
-                                    </button>
+                                    </motion.button>
                                 ))}
                             </div>
                         )}

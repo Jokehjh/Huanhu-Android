@@ -14,6 +14,7 @@ import { useLibraryHomeFolia } from '../../../core/home/useLibraryHomeFolia';
 import { useLibraryHomeActions } from '../../../core/home/useLibraryHomeActions';
 import { useLibraryHomeListRegistration } from '../../../core/home/useLibraryHomeSurfaceRegistration';
 import { FOLIA_HOME_SECTIONS, isFoliaHomeSection, useFoliaHomeSectionStore, type FoliaHomeSection } from '../../../core/home/foliaHomeSection';
+import { useFoliaPlaylistsStore } from '../../../../stores/useFoliaPlaylistsStore';
 import { openSongNoteTag } from '../../../../components/song-notes/songNoteNavigation';
 import { songNoteTagOfCard, useSongNoteTagCards } from '../../../../components/song-notes/useSongNoteTagCards';
 
@@ -72,9 +73,13 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
 }) => {
     const { t } = useTranslation();
     const folia = useLibraryHomeFolia({ playlists, localSongs });
+    // 歌单是异步读出来的：刚点进幻湖那一下 playlists 还是空的。以前这里直接把「还没有歌单」画出来，
+    // 半秒后卡片一到又换掉，看着就是「先卡一下空态再出歌单」。读完之前交给骨架，不提前说空话。
+    const playlistsLoaded = useFoliaPlaylistsStore(state => state.isLoaded);
     const section = useFoliaHomeSectionStore(state => state.section);
     const setSection = useFoliaHomeSectionStore(state => state.setSection);
     const onTags = section === 'tags';
+    const waitingPlaylists = !onTags && !playlistsLoaded;
     const tagCards = useSongNoteTagCards(onTags);
     // 标签页签自己的焦点位置（不和歌单的混在一起）。
     const [tagIndex, setTagIndex] = useState(0);
@@ -113,7 +118,7 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
             hiddenScope: 'local',
             sections: FOLIA_HOME_SECTIONS.map(entry => ({ id: entry.key, label: t(entry.labelKey), active: entry.key === section })),
             items,
-            isLoading: false,
+            isLoading: waitingPlaylists,
             actions: foliaActions.map(action => ({ id: action.id, label: t(action.labelKey), disabled: action.disabled })),
             batchSelectionType: null,
         }),
@@ -153,7 +158,8 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
                 tabsLabel={t('home.foliaTab')}
                 actions={actions}
                 cardGap={onTags ? TAG_CARD_GAP : undefined}
-                emptyMessage={t(onTags ? 'home.foliaTagsEmpty' : 'home.foliaEmpty')}
+                isLoading={waitingPlaylists}
+                emptyMessage={waitingPlaylists ? undefined : t(onTags ? 'home.foliaTagsEmpty' : 'home.foliaEmpty')}
                 theme={theme}
                 isDaylight={isDaylight}
                 isInteractive={isInteractive}
