@@ -13,6 +13,7 @@ import TextInputDialog from '../shared/TextInputDialog';
 import { useFoliaPlaylistDialogStore } from './foliaPlaylistDialogStore';
 import { FoliaPlaylistExportDialog, FoliaPlaylistImportDialog } from './FoliaPlaylistFileDialogs';
 import FoliaTransferDialog from './FoliaTransferDialog';
+import FoliaPlaylistManageDialog from './FoliaPlaylistManageDialog';
 
 // src/components/folia-playlists/FoliaPlaylistDialogsHost.tsx
 // Folia 页的两个对话框：新建歌单（只要一个名字，建出来是空的）、调整歌单顺序（歌单本身的先后，用排歌的那个编辑器，
@@ -95,6 +96,12 @@ const FoliaPlaylistDialogsHost: React.FC<Props> = (props) => {
                 }}
             />
             {dialog === 'reorder' && <ReorderPlaylists {...props} onClose={close} />}
+            <FoliaPlaylistManageDialog
+                isOpen={dialog === 'manage'}
+                playlists={props.playlists}
+                isDaylight={props.isDaylight}
+                onClose={close}
+            />
             {transfer && (
                 <FoliaTransferDialog
                     // 换了一张就是另一个对话框：名字、选择、进行中的状态都从头来。

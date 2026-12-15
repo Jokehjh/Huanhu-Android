@@ -1,6 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileUp, Hash, ListMusic, ListPlus, Loader2 } from 'lucide-react';
+import { Hash, ListMusic, ListPlus, SlidersHorizontal } from 'lucide-react';
 import DesktopGrid3DSurface, { type DesktopGrid3DAction } from './DesktopGrid3DSurface';
 import type { LocalSong, Theme } from '../../../../types';
 import type { FoliaPlaylistSummary } from '../../../../types/foliaPlaylist';
@@ -34,7 +34,8 @@ const TAG_CARD_GAP = 96;
 
 const ACTION_ICONS: Record<FoliaHomeActionId, React.ReactNode> = {
     'folia-new-playlist': <ListPlus size={13} />,
-    'folia-import-playlist': <FileUp size={13} />,
+    // 原来的「导入歌单」那一格换成了管理歌单（改名 / 删除自己建的那几张）。
+    'folia-manage-playlists': <SlidersHorizontal size={13} />,
 };
 
 interface FoliaGrid3DViewProps {
@@ -70,7 +71,6 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
     rowTabs,
 }) => {
     const { t } = useTranslation();
-    const playlistFileInputRef = useRef<HTMLInputElement>(null);
     const folia = useLibraryHomeFolia({ playlists, localSongs });
     const section = useFoliaHomeSectionStore(state => state.section);
     const setSection = useFoliaHomeSectionStore(state => state.setSection);
@@ -78,16 +78,15 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
     const tagCards = useSongNoteTagCards(onTags);
     // 标签页签自己的焦点位置（不和歌单的混在一起）。
     const [tagIndex, setTagIndex] = useState(0);
-    const { snapshot: actionState } = useLibraryHomeActions(homeActions);
+    useLibraryHomeActions(homeActions);
     const [localIndex, setLocalIndex] = useDebouncedFocusSync(focusedIndex, setFocusedIndex);
 
     const runAction = (id: string) => {
         if (id === 'folia-new-playlist') openFoliaPlaylistDialog('create');
-        else if (id === 'folia-import-playlist') playlistFileInputRef.current?.click();
+        else if (id === 'folia-manage-playlists') openFoliaPlaylistDialog('manage');
     };
-    // 标签页签只留「打开速记簿」（新建、排序、导入是歌单的事）。
-    const foliaActions = resolveFoliaHomeActions({ importingPlaylist: actionState.importingPlaylist })
-        .filter(() => !onTags);
+    // 标签页签没有自己的动作（新建歌单是歌单那一页的事）。
+    const foliaActions = resolveFoliaHomeActions().filter(() => !onTags);
     const sectionTabs: DesktopGrid3DAction[] = FOLIA_HOME_SECTIONS.map(entry => ({
         id: entry.key,
         label: t(entry.labelKey),
@@ -100,7 +99,7 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
     const actions: DesktopGrid3DAction[] = foliaActions.map(action => ({
         id: action.id,
         label: t(action.labelKey),
-        icon: action.pending ? <Loader2 size={13} className="animate-spin" /> : ACTION_ICONS[action.id],
+        icon: ACTION_ICONS[action.id],
         disabled: action.disabled,
         onClick: () => runAction(action.id),
         title: t(action.titleKey ?? action.labelKey),
@@ -129,23 +128,10 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
             runAction(id);
             return true;
         },
-        importPlaylistFile: async file => (await homeActions.importPlaylistFile(file)).ok,
     });
 
     return (
-        <>
-            <input
-                ref={playlistFileInputRef}
-                type="file"
-                accept=".m3u,.m3u8,.json,audio/x-mpegurl,application/vnd.apple.mpegurl,application/json"
-                className="hidden"
-                onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    event.target.value = '';
-                    if (file) void homeActions.importPlaylistFile(file);
-                }}
-            />
-            <DesktopGrid3DSurface
+        <DesktopGrid3DSurface
                 focusMemoryScope={JSON.stringify(onTags ? ['folia', 'tags'] : ['folia'])}
                 title={t(onTags ? 'home.foliaSectionTags' : 'home.foliaTitle')}
                 mapButtonLabel={t('home.allAlbums')}
@@ -175,8 +161,7 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
                 playlistVisibilityScope="local"
                 directoryKey={onTags ? `${directoryKey}:tags` : directoryKey}
                 declaredHomeActions={declaredHomeActions}
-            />
-        </>
+        />
     );
 };
 

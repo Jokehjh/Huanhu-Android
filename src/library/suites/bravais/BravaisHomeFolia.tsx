@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileMusic, ListPlus, type LucideIcon } from 'lucide-react';
+import { ListPlus, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import type { LocalLibraryGroup, LocalSong } from '../../../types';
 import type { FoliaPlaylistSummary } from '../../../types/foliaPlaylist';
 import { openFoliaPlaylistDialog } from '../../../components/folia-playlists/foliaPlaylistDialogStore';
@@ -32,7 +32,7 @@ import { quickPriority } from './bravaisSeamQuickCells';
 
 const ACTION_ICONS: Record<FoliaHomeActionId, LucideIcon> = {
     'folia-new-playlist': ListPlus,
-    'folia-import-playlist': FileMusic,
+    'folia-manage-playlists': SlidersHorizontal,
 };
 
 export const BravaisHomeFolia: React.FC<{
@@ -48,7 +48,6 @@ export const BravaisHomeFolia: React.FC<{
     localSongs: LocalSong[];
 }> = ({ meta, playlists, localSongs, homeActions, onOpenGridView, ...common }) => {
     const { t } = useTranslation();
-    const playlistFileInputRef = useRef<HTMLInputElement>(null);
     const folia = useLibraryHomeFolia({ playlists, localSongs });
     const section = useFoliaHomeSectionStore(state => state.section);
     const setSection = useFoliaHomeSectionStore(state => state.setSection);
@@ -62,15 +61,12 @@ export const BravaisHomeFolia: React.FC<{
     const selectSection = useCallback((key: string) => {
         if (isFoliaHomeSection(key)) setSection(key);
     }, [setSection]);
-    const { snapshot: actionState } = useLibraryHomeActions(homeActions);
-    const canImport = common.declaredActions.actions.includes('home-import-playlist');
-    // 标签页签没有自己的动作（新建、排序、导入是歌单的事）。
-    const foliaActions = resolveFoliaHomeActions({ importingPlaylist: actionState.importingPlaylist })
-        .filter(action => action.id !== 'folia-import-playlist' || canImport)
-        .filter(() => !onTags);
+    useLibraryHomeActions(homeActions);
+    // 标签页签没有自己的动作（新建歌单是歌单那一页的事）。
+    const foliaActions = resolveFoliaHomeActions().filter(() => !onTags);
     const runAction = (id: string) => {
         if (id === 'folia-new-playlist') openFoliaPlaylistDialog('create');
-        else if (id === 'folia-import-playlist') playlistFileInputRef.current?.click();
+        else if (id === 'folia-manage-playlists') openFoliaPlaylistDialog('manage');
     };
     const runActionRef = useRef(runAction);
     runActionRef.current = runAction;
@@ -98,7 +94,6 @@ export const BravaisHomeFolia: React.FC<{
             runAction(id);
             return true;
         },
-        importPlaylistFile: canImport ? async file => (await homeActions.importPlaylistFile(file)).ok : undefined,
     });
 
     const menuKey = foliaActions.map(action => `${action.id}:${action.labelKey}:${action.disabled}:${action.pending}`).join('|');
@@ -124,20 +119,7 @@ export const BravaisHomeFolia: React.FC<{
     }, []);
 
     return (
-        <>
-            <input
-                ref={playlistFileInputRef}
-                type="file"
-                accept=".m3u,.m3u8,.json,audio/x-mpegurl,application/vnd.apple.mpegurl,application/json"
-                hidden
-                data-bravais-playlist-file
-                onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    event.target.value = '';
-                    if (file) void homeActions.importPlaylistFile(file);
-                }}
-            />
-            <BravaisHomeDirectory
+        <BravaisHomeDirectory
                 {...common}
                 directoryKey={onTags ? `${common.directoryKey}:tags` : common.directoryKey}
                 layerKey="home:folia"
@@ -155,7 +137,6 @@ export const BravaisHomeFolia: React.FC<{
                 bounded={onTags}
                 shortcutCards={folia.cards}
             />
-        </>
     );
 };
 

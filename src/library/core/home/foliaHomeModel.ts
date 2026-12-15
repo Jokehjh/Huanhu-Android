@@ -41,21 +41,20 @@ export const buildFoliaHomeGroups = (
 };
 
 /** Folia 页右上角的动作。 */
-export type FoliaHomeActionId = 'folia-new-playlist' | 'folia-import-playlist';
+export type FoliaHomeActionId = 'folia-new-playlist' | 'folia-manage-playlists';
 
 /**
- * Folia 页的动作：新建歌单、导入 M3U（「调整歌单顺序」按主人要求去掉了）。
- * 导入进行中时导入那一项转圈并禁用。
+ * Folia 页的动作：新建歌单、管理歌单（自己建的那几张，在里面改名或删掉）。
+ * 原来的「导入歌单」与「调整歌单顺序」按主人要求去掉了，管理歌单就占了导入那一格。
+ * 新建只是打开一个命名对话框，不会碰已有歌单；删与改名都在管理歌单里，两件事分开。
  */
-export const resolveFoliaHomeActions = (
-    state: { importingPlaylist: boolean },
-): (LibraryHomeListAction & { id: FoliaHomeActionId })[] => [
+export const resolveFoliaHomeActions = (): (LibraryHomeListAction & { id: FoliaHomeActionId })[] => [
     { id: 'folia-new-playlist', labelKey: 'localMusic.createPlaylist', pending: false, disabled: false },
     {
-        id: 'folia-import-playlist',
-        labelKey: state.importingPlaylist ? 'localMusic.importingPlaylist' : 'localMusic.importPlaylist',
-        titleKey: 'localMusic.importPlaylist',
-        pending: state.importingPlaylist,
-        disabled: state.importingPlaylist,
+        id: 'folia-manage-playlists',
+        labelKey: 'home.foliaManageAction',
+        titleKey: 'home.foliaManageAction',
+        pending: false,
+        disabled: false,
     },
 ];

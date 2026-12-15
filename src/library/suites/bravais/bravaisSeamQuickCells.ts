@@ -85,7 +85,7 @@ const QUICK_ORDER: Readonly<Record<string, number>> = {
     'refresh-explore': 2,
     'home-import-playlist': 3,
     'home-folia-new-playlist': 1,
-    'home-folia-import-playlist': 2,
+    'home-folia-manage-playlists': 2,
     'home-folia-open-scratchpad': 3,
 };
 
