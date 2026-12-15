@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpDown, FileMusic, ListPlus, type LucideIcon } from 'lucide-react';
+import { FileMusic, ListPlus, type LucideIcon } from 'lucide-react';
 import type { LocalLibraryGroup, LocalSong } from '../../../types';
 import type { FoliaPlaylistSummary } from '../../../types/foliaPlaylist';
 import { openFoliaPlaylistDialog } from '../../../components/folia-playlists/foliaPlaylistDialogStore';
@@ -25,14 +25,13 @@ import { quickPriority } from './bravaisSeamQuickCells';
 // src/library/suites/bravais/BravaisHomeFolia.tsx
 // 首页 Folia 组的墙，两个二级页签（core/home/foliaHomeSection，网格与 Bravais 共用一个选择）：
 // - 歌单：聚合歌单（「我喜欢的音乐」在最前，缝里有它的直达入口），点开进集合层（和以前的本地歌单同一条路）。
-//   缝的工具格里：新建歌单、调整歌单顺序、导入歌单文件、打开速记簿（放不下的进「⋯」）；两个对话框由 FoliaPlaylistDialogsHost 画。
+//   缝的工具格里：新建歌单、导入歌单文件、打开速记簿（放不下的进「⋯」）；两个对话框由 FoliaPlaylistDialogsHost 画。
 // - 标签：速记簿「时刻」里打的标签，一个标签一张卡，点开去「时刻」展开整页的那一组。和歌单墙区分开（用户定）：
 //   一直是有限墙（不循环重复），卡与卡之间的空隙更宽（bravais.css 的 data-bravais-kind="tag"）。
 // 层的 key 都是 `home:folia`（换页签整面翻牌，同本地的几行）。
 
 const ACTION_ICONS: Record<FoliaHomeActionId, LucideIcon> = {
     'folia-new-playlist': ListPlus,
-    'folia-reorder-playlists': ArrowUpDown,
     'folia-import-playlist': FileMusic,
 };
 
@@ -66,12 +65,11 @@ export const BravaisHomeFolia: React.FC<{
     const { snapshot: actionState } = useLibraryHomeActions(homeActions);
     const canImport = common.declaredActions.actions.includes('home-import-playlist');
     // 标签页签没有自己的动作（新建、排序、导入是歌单的事）。
-    const foliaActions = resolveFoliaHomeActions({ reorderableCount: folia.reorderableCount, importingPlaylist: actionState.importingPlaylist })
+    const foliaActions = resolveFoliaHomeActions({ importingPlaylist: actionState.importingPlaylist })
         .filter(action => action.id !== 'folia-import-playlist' || canImport)
         .filter(() => !onTags);
     const runAction = (id: string) => {
         if (id === 'folia-new-playlist') openFoliaPlaylistDialog('create');
-        else if (id === 'folia-reorder-playlists') openFoliaPlaylistDialog('reorder');
         else if (id === 'folia-import-playlist') playlistFileInputRef.current?.click();
     };
     const runActionRef = useRef(runAction);

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { ChevronLeft, Map as MapIcon } from 'lucide-react';
+import { Map as MapIcon } from 'lucide-react';
+import { useIsBottomLayoutCompact } from '../../../../stores/useBottomDockStore';
 import GridMap, { type GridMapBatchConfig } from '../directory/GridMap';
 import { Theme } from '../../../../types';
 import { Grid3DSlider, Grid3DSliderItem } from './Grid3DSlider';
@@ -58,8 +59,6 @@ interface DesktopGrid3DSurfaceProps {
     hideMapEntry?: boolean;
     /** 卡与卡之间的空隙（px），缺省照滑轨自己的。 */
     cardGap?: number;
-    /** 那一行左端的一颗返回圆钮（紧凑档的 Folia 页用它回在线组；其它页不传）。 */
-    backAction?: { label: string; onClick: () => void } | null;
 }
 
 export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
@@ -87,7 +86,6 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
     ponderControls,
     gridMapPonderScope,
     cardGap,
-    backAction = null,
 }) => {
     // GridMap 就是网格里「打开着的目录」（core 的目录会话 store 记着打开的是哪个，见 useLibraryDirectorySessionStore）：
     // 打开地图 = openDirectory，关掉地图 = closeDirectory（退场动画结束之后：地图还在淡出，筛选结果不能先跳回全部；
@@ -126,6 +124,8 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
         closingDirectoryKeyRef.current = null;
         if (closedKey) useLibraryDirectorySessionStore.getState().closeDirectory(closedKey);
     }, []);
+    // 紧凑档（手机）：这一行换成一条横排，动作缩成圆钮，免得胶囊被右侧动作挤扁、两者叠在一起。
+    const compactChrome = useIsBottomLayoutCompact();
     const chrome = gridChromeClassesFor(isDaylight);
     const { hiddenIds: hiddenPlaylistIds, toggleHidden: togglePlaylistHidden } = useHiddenCollections(playlistVisibilityScope);
     const { focusedIndex, onFocusedIndexChange } = useHomeCardPosition(
@@ -166,25 +166,42 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
                 data-folia-grid-tabs-row
                 className="pointer-events-none absolute inset-x-0 top-2 z-10 [@media(orientation:landscape)_and_(max-height:600px)]:-translate-y-[92px]"
             >
-                <div className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 md:px-8">
-                    <div className="flex min-w-0 justify-start">
-                        {backAction && (
-                            <button
-                                type="button"
-                                onClick={(event) => {
-                                    event.currentTarget.blur();
-                                    backAction.onClick();
-                                }}
-                                title={backAction.label}
-                                aria-label={backAction.label}
-                                data-grid-back="true"
-                                // 横屏矮窗整行往上提了 92px（见上面那条注释），这颗钮跟着提就飞出屏幕了：在原地等它。
-                                className={`pointer-events-auto grid h-7 w-7 place-items-center rounded-full backdrop-blur-md transition-colors [@media(orientation:landscape)_and_(max-height:600px)]:translate-y-[92px] ${chrome.pill} ${chrome.softText}`}
-                            >
-                                <ChevronLeft size={15} />
-                            </button>
+                {compactChrome ? (
+                    // 紧凑档（手机）：整条居中——页签胶囊，右边接着「新建 / 导入」两颗圆钮（同一只胶囊，一条分隔线隔开）。
+                    // 原来三列网格（1fr auto 1fr）在手机上会被中间那只胶囊挤扁，右边的动作挤成两三行压到胶囊上；
+                    // 现在它们在同一只胶囊里，宽度不够就整体居中缩，不会再叠在一起，也不会顶到页头右上那颗齿轮。
+                    <div className="mx-auto flex w-full max-w-7xl justify-center px-4">
+                        {(!isLoading || tabs.length > 0) && (
+                            <GridViewTabs
+                                tabs={tabs}
+                                isDaylight={isDaylight}
+                                onOpenMap={isLoading || hideMapEntry ? undefined : openGridMap}
+                                mapLabel={mapButtonLabel}
+                                mapIcon={<MapIcon size={13} />}
+                                ponderId={ponderControls}
+                                label={tabsLabel}
+                                trailing={actions.length > 0 ? (
+                                    <div data-ponder={ponderControls} className="pointer-events-auto flex items-center gap-1">
+                                        {actions.map(action => (
+                                            <button
+                                                key={action.id}
+                                                onClick={action.onClick}
+                                                disabled={action.disabled}
+                                                title={action.title ?? action.label}
+                                                aria-label={action.label}
+                                                className={`grid h-6 w-7 place-items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${action.active ? chrome.strongText : chrome.softText}`}
+                                            >
+                                                {action.icon}
+                                            </button>
+                                        ))}
+                                    </div>
+                                ) : undefined}
+                            />
                         )}
                     </div>
+                ) : (
+                <div className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 md:px-8">
+                    <div />
                     <div className="flex justify-center">
                         {(!isLoading || tabs.length > 0) && (
                             <GridViewTabs
@@ -220,6 +237,7 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
                         )}
                     </div>
                 </div>
+                )}
             </div>
 
             <Grid3DSlider

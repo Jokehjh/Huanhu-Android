@@ -370,14 +370,6 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         }
         : null;
     const homeTabsRow = foliaPill ? [...onlineTabs, foliaPill] : onlineTabs;
-    // 幻湖页那一行左端放一颗返回圆钮：紧凑档从首页点进幻湖后，得有一条路回去（桌面档有一级胶囊，不需要）。
-    // 放在小胶囊外面（那一行的左列是空的），免得把胶囊撑长压到右上角的新建 / 排序 / 导入。
-    const foliaBackAction = isCompact && onlineGroup?.target
-        ? {
-            label: onlineGroup.label,
-            onClick: () => selectHomeTab(onlineGroup.target as LibraryHomeTabKey),
-        }
-        : null;
     const onlineTabsLabel = t('home.onlineTabsLabel', { source: onlineGroup?.label ?? '' });
 
     useGrid3DTabKeys({
@@ -721,7 +713,8 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                             hasFloatingPlayer={Boolean(currentTrack)}
                             onOpenGridView={onOpenGridView}
                             declaredHomeActions={declaredActions}
-                            backAction={foliaBackAction}
+                            // 紧凑档幻湖页也画首页那一排（歌单 / 推荐 / 专辑 / 幻湖），点「歌单」就回去。
+                            rowTabs={isCompact ? homeTabsRow : undefined}
                         />
                     </div>
                 ) : isOnlineTab && noOnlineSources ? (

@@ -41,17 +41,16 @@ export const buildFoliaHomeGroups = (
 };
 
 /** Folia 页右上角的动作。 */
-export type FoliaHomeActionId = 'folia-new-playlist' | 'folia-reorder-playlists' | 'folia-import-playlist';
+export type FoliaHomeActionId = 'folia-new-playlist' | 'folia-import-playlist';
 
 /**
- * Folia 页的动作：新建歌单、调整歌单顺序（除「我喜欢的音乐」外至少两张才有意义）、导入 M3U。
+ * Folia 页的动作：新建歌单、导入 M3U（「调整歌单顺序」按主人要求去掉了）。
  * 导入进行中时导入那一项转圈并禁用。
  */
 export const resolveFoliaHomeActions = (
-    state: { reorderableCount: number; importingPlaylist: boolean },
+    state: { importingPlaylist: boolean },
 ): (LibraryHomeListAction & { id: FoliaHomeActionId })[] => [
     { id: 'folia-new-playlist', labelKey: 'localMusic.createPlaylist', pending: false, disabled: false },
-    { id: 'folia-reorder-playlists', labelKey: 'home.foliaReorderPlaylists', pending: false, disabled: state.reorderableCount < 2 },
     {
         id: 'folia-import-playlist',
         labelKey: state.importingPlaylist ? 'localMusic.importingPlaylist' : 'localMusic.importPlaylist',
