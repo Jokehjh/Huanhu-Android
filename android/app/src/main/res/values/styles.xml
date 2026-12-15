@@ -12,13 +12,35 @@
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+        <!-- 窗口必须是普通全屏窗口：不是浮窗、不是半透明。半透明或浮窗会被系统当成「卡片」来画，
+             卡片外边就是那圈浅色描边。 -->
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowIsTranslucent">false</item>
         <item name="android:background">@null</item>
         <item name="android:windowBackground">@color/foliaWindowBackground</item>
+        <!-- 真正的全屏窗口：不占状态栏、不占导航栏，窗口直接铺到屏幕四边。 -->
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
     </style>
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:windowBackground">@color/foliaLaunchBackground</item>
+        <!-- 关键：不要系统的「启动预览窗口」（就是点图标后那块圆角卡片）。
+             系统画这张卡片时会在四周留 1–3px、四角切圆角，卡片外面的底色会从缝里透出来，
+             看起来就是屏幕上那圈白边；预览窗口越晚被正文替换，它停留得越久。
+             关掉之后，第一帧直接由本应用自己的深色窗口画满整屏，没有卡片、没有描边。 -->
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowIsTranslucent">false</item>
+        <!-- 真正的全屏窗口：不占状态栏、不占导航栏，窗口直接铺到屏幕四边。 -->
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
         <!-- 系统那层启动窗口结束之后交给正文主题：不写这一条，compat 会退回默认主题，闪一下亮底。 -->
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
         <item name="android:statusBarColor">@color/foliaLaunchBackground</item>

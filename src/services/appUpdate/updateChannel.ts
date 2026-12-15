@@ -409,13 +409,14 @@ export const downloadUpdate = async (
         await stopDownload();
         let listener: { remove: () => void } | null = null;
         try {
-            // 进度只增不减：底层万一换源/重试，界面也不会出现「100% 又跳回 1%」。
+            // 进度抖动挡掉（1% 以内的小回落不重算），但换源真的从头再下时如实显示，
+            // 不然界面会停在 100% 骗人。
             let shown = 0;
             listener = await native.addListener('downloadProgress', (event) => {
                 const value = Number(event?.progress);
                 if (!Number.isFinite(value)) return;
                 const next = Math.min(1, Math.max(0, value));
-                if (next <= shown) return;
+                if (next <= shown && shown - next < 0.01) return;
                 shown = next;
                 onProgress(next);
             });
@@ -429,13 +430,15 @@ export const downloadUpdate = async (
             const mirrorList = Array.from(new Set([...derived, ...(manifest.mirrors ?? [])]))
                 .filter((entry) => entry !== manifest.apk)
                 .slice(0, 8);
-            // 6 条连接并行取段，并且不同段走不同镜像：单个连接在 GitHub Pages 上常常只有一两百 KB/s，
-            // 把几份带宽叠起来才够用。
+            // 一条流下到底，不再切 8 段跨源拼包。
+            // 分段只在「单个连接被镜像限速」时才快，代价是一堆边界（某段被截短、某条被吊着、
+            // 换源后分段作废），主人遇到的「卡在 100%」就出在这些边界上。现在按屿灵那套走：
+            // 简单的一条流 + 断点续传 + 给足超时，速度交给「先量速挑最快的源」。
             const result = await native.download({
                 url: manifest.apk,
                 urls: mirrorList,
                 fileName,
-                lanes: 8,
+                lanes: 1,
                 sha256: manifest.sha256,
             });
             downloadedApkPath = result?.path || '';

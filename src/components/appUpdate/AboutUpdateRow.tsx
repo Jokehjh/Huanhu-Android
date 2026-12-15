@@ -148,9 +148,23 @@ export const AboutUpdateRow: React.FC = () => {
         setPhase({ kind: 'downloading', manifest, progress: 0 });
 
         let fullProgressTimer: number | undefined;
+        // 兜底看门狗：进度到了 99% 以上，45 秒还没把安装器拉起来，就断定这一笔卡住了，
+        // 主动停掉并把「用浏览器下载」露出来 —— 不能让主人对着 100% 干等。
+        let stallTimer: number | undefined;
+        const armStallTimer = () => {
+            if (stallTimer !== undefined) return;
+            stallTimer = window.setTimeout(async () => {
+                if (!mounted.current || seq !== downloadSeq.current || installStarted.current) return;
+                await stopDownload();
+                downloading.current = false;
+                if (!mounted.current || seq !== downloadSeq.current || installStarted.current) return;
+                setPhase({ kind: 'error', reason: 'download', manifest });
+            }, 45000);
+        };
         const result = await downloadUpdate(manifest, (value) => {
             if (!mounted.current || seq !== downloadSeq.current) return;
             setPhase((current) => (current.kind === 'downloading' ? { ...current, progress: value } : current));
+            if (value >= 0.99) armStallTimer();
 
             // 原生进度到 100% 后，下载 Promise 还可能在解析 APK。若文件已落盘且版本正确，
             // 不必继续等回调，直接进入安装流程；旧 Promise 稍后结束时用 installStarted 挡住。
@@ -165,6 +179,7 @@ export const AboutUpdateRow: React.FC = () => {
         });
 
         if (fullProgressTimer !== undefined) window.clearTimeout(fullProgressTimer);
+        if (stallTimer !== undefined) window.clearTimeout(stallTimer);
         downloading.current = false;
         if (!mounted.current || seq !== downloadSeq.current || installStarted.current) return;
 
@@ -204,7 +219,7 @@ export const AboutUpdateRow: React.FC = () => {
             case 'downloading':
                 return (
                     <Status tone="warn">
-                        {phase.progress >= 1
+                        {phase.progress >= 0.99
                             ? t('about.updateVerifying')
                             : t('about.updateDownloading', { percent: Math.round(phase.progress * 100) })}
                     </Status>
@@ -264,6 +279,14 @@ export const AboutUpdateRow: React.FC = () => {
                     {phase.kind === 'downloading' ? (
                         <div className="pt-2">
                             <Progress value={phase.progress}>{`${Math.round(phase.progress * 100)}%`}</Progress>
+                            {/* 进度条下面常备一条手工出路：应用内通道要是卡住，点这里直接交给系统下载器。 */}
+                            <button
+                                type="button"
+                                onClick={() => void openDownloadInBrowser(phase.manifest.apk)}
+                                className="pt-1.5 text-xs leading-[19px] text-[color:var(--st-t3)] underline-offset-2 hover:underline"
+                            >
+                                {t('about.updateTooSlow', { defaultValue: '太慢或卡住了？用浏览器下载' })}
+                            </button>
                         </div>
                     ) : null}
                     {stale && phase.kind === 'available' ? (

@@ -3,11 +3,15 @@ package io.github.jokehjh.joke;
 import android.content.ComponentCallbacks2;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebSettings;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.WebView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -65,6 +69,7 @@ public class MainActivity extends BridgeActivity {
             "onCreate"
         );
         installWebViewRendererGuard();
+        applyFullscreenWindow();
         WebView webView = getBridge().getWebView();
         WebSettings settings = webView.getSettings();
         settings.setMediaPlaybackRequiresUserGesture(false);
@@ -74,6 +79,14 @@ public class MainActivity extends BridgeActivity {
         // 这里把系统那层回弹关掉。
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setBackgroundColor(0xFF04121B);
+        // 窗口这一层也跟着刷成湖底深色：WebView 和窗口之间只要有一两个像素没画满，
+        // 露出来的就是系统默认的浅色，屏幕上就是那圈「白边」。
+        getWindow().setBackgroundDrawable(new ColorDrawable(0xFF04121B));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // 全屏时系统会在系统栏后面自动加一层浅色保护色，那层也会从边缘透出来。
+            getWindow().setStatusBarContrastEnforced(false);
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -96,10 +109,10 @@ public class MainActivity extends BridgeActivity {
         PhoneFitCutout.apply(this);
         restoreAdaptiveLayout(webView);
         // 启动时窗口焦点和系统栏状态还会变一次，只应用一遍会被后面的 inset 恢复覆盖。
-        webView.postDelayed(() -> restoreAdaptiveLayout(webView), 500);
-        webView.postDelayed(() -> restoreAdaptiveLayout(webView), 1500);
-        webView.postDelayed(() -> PhoneFitCutout.apply(this), 500);
-        webView.postDelayed(() -> PhoneFitCutout.apply(this), 1500);
+        // 但这里原来排了 500 / 1500 两组共四次重套，每一次都会重设系统栏显隐、
+        // 顺带把 WebView 的 inset 改一遍，页面就在进软件的头两秒连着抽。
+        // 收敛成一次：等焦点和系统栏都稳定下来之后补一次就够。
+        webView.postDelayed(() -> restoreAdaptiveLayout(webView), 600);
     }
 
     @Override
@@ -331,6 +344,43 @@ public class MainActivity extends BridgeActivity {
         if (webView != null) {
             webView.post(() -> restoreAdaptiveLayout(webView));
             webView.post(() -> PhoneFitCutout.apply(this));
+        }
+    }
+
+    /**
+     * 把窗口按「真全屏」来要：老式的 FLAG_FULLSCREEN + 四个 layout/hide 位，加上铺满挖孔区。
+     *
+     * 新版 edge-to-edge 接口（setDecorFitsSystemWindows）只是「内容不避让系统栏」，
+     * 窗口本身仍然算普通窗口；厂商 ROM 对这种窗口有可能按「卡片」来画（会留一圈描边、
+     * 四角切圆角）。FLAG_FULLSCREEN 是老接口，但它表达的是「这个窗口就要占满整块屏幕」，
+     * 厂商实现普遍认这一条，所以两套一起用，能把窗口真正顶到屏幕四边。
+     */
+    private void applyFullscreenWindow() {
+        try {
+            Window window = getWindow();
+            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                WindowManager.LayoutParams params = window.getAttributes();
+                // ALWAYS：连挖孔/刘海那块也归窗口，不再给系统留出安全区。
+                params.layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+                window.setAttributes(params);
+            }
+            View decor = window.getDecorView();
+            decor.setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            );
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.setStatusBarContrastEnforced(false);
+                window.setNavigationBarContrastEnforced(false);
+            }
+        } catch (Throwable error) {
+            android.util.Log.w("FoliaMainActivity", "apply fullscreen window failed", error);
         }
     }
 

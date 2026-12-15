@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.os.Build;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.DisplayCutout;
 import android.view.View;
@@ -32,7 +33,7 @@ import java.util.List;
  *
  * 所以这里做完整的一套：
  * 1. layoutInDisplayCutoutMode = shortEdges，允许窗口覆盖挖孔；
- * 2. FLAG_LAYOUT_NO_LIMITS + setDecorFitsSystemWindows(false)，不再为系统栏留位；
+ * 2. FLAG_LAYOUT_IN_SCREEN + setDecorFitsSystemWindows(false)，不再为系统栏留位；
  * 3. 状态栏/导航栏透明并隐藏；
  * 4. 给内容根视图挂 inset 监听，把系统栏 inset 从 padding 里清掉（第 4 步才是黑边的直接原因）。
  *
@@ -42,6 +43,9 @@ final class PhoneFitCutout {
     private static final String TAG = "FoliaPhoneFitCutout";
     private static final String INSET_LISTENER_TAG = "folia-cutout-inset-listener";
     private static final String DECOR_PADDING_GUARD_TAG = "folia-cutout-decor-padding-guard";
+    /** 上一次真正执行的时间：短时间内重复调用只是把系统栏再隐一遍，会连带把 WebView 的 inset 改掉。 */
+    private static long lastAppliedAt = 0L;
+    private static final long REAPPLY_GUARD_MS = 1500L;
 
     private PhoneFitCutout() {
     }
@@ -51,6 +55,14 @@ final class PhoneFitCutout {
         if (activity == null) {
             return false;
         }
+        // 启动那几秒里 onCreate、两次 postDelayed、一次 onWindowFocusChanged 会连着调。
+        // 每次都会重设系统栏显隐，窗口 inset 跟着变一次，页面就跟着抖一下。
+        // 已经套过、且离上次不到 1.5 秒，就直接当成功返回。
+        long now = SystemClock.uptimeMillis();
+        if (lastAppliedAt != 0L && now - lastAppliedAt < REAPPLY_GUARD_MS) {
+            return true;
+        }
+        lastAppliedAt = now;
         try {
             Window window = activity.getWindow();
             if (window == null) {
@@ -64,8 +76,11 @@ final class PhoneFitCutout {
             }
             // 不再为系统栏留位。
             WindowCompat.setDecorFitsSystemWindows(window, false);
-            window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-                | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+            // 这里刻意不再加 FLAG_LAYOUT_NO_LIMITS：加了以后窗口边界比屏幕大出一圈，
+            // ROM 会在窗口外补一条 1–2px 的浅色描边（就是屏幕上那圈白边），
+            // 而且每次重设系统栏都会让这条描边重画一遍。铺满屏幕靠的是下面
+            // setDecorFitsSystemWindows(false) + shortEdges，两条已经够。
+            window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                 | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
             window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
                 | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);

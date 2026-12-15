@@ -58,9 +58,10 @@ public class JokeUpdaterPlugin extends Plugin {
 
     private static final String DIR_NAME = "updates";
     // 超时短一点：一个源挂了就立刻换下一个，不要让人等 20 秒。
-    // 8 秒连不上、20 秒读不到字节，都判这个源不行（分段下载时每一段会因为读超时自己换源）。
+    // 8 秒连不上、45 秒读不到字节，都判这个源不行。
+    // 读超时给足（屿灵那边是 60 秒）：国内夜间链路偶尔十几秒没字节，20 秒就断会白白重下一整段。
     private static final int CONNECT_TIMEOUT_MS = 8_000;
-    private static final int READ_TIMEOUT_MS = 20_000;
+    private static final int READ_TIMEOUT_MS = 45_000;
 
     /** 取清单用的客户端：自定义 DNS（见 BoostDns），连接与读都只给 6 秒。 */
     private volatile OkHttpClient manifestClient = null;
@@ -357,12 +358,18 @@ public class JokeUpdaterPlugin extends Plugin {
         List<String> ordered = orderBySpeed(candidates);
         Exception failure = null;
         int sourcesUsed = 0;
+        // 整笔下载的总时限：源一个接一个都半死不活时，宁可报错让人换浏览器下，也不在这里转一小时。
+        final long deadline = System.currentTimeMillis() + 8 * 60_000L;
         for (String source : ordered) {
             if (cancelled) {
                 call.reject("cancelled");
                 return;
             }
             if (++sourcesUsed > 4) break;
+            if (System.currentTimeMillis() > deadline) {
+                failure = new IllegalStateException("download timeout");
+                break;
+            }
             int attempt = 0;
             while (attempt < 2) {
                 attempt++;
@@ -560,13 +567,6 @@ public class JokeUpdaterPlugin extends Plugin {
         final AtomicLong written = new AtomicLong(0L);
         List<HttpURLConnection> registry = Collections.synchronizedList(new ArrayList<>());
         activeConnections = registry;
-        // 续传时，已经落盘的分段先算进进度，进度条不会从 0 重新爬。
-        for (int lane = 0; lane < lanes; lane++) {
-            File piece = partFile(fileName, lane);
-            if (!piece.exists()) continue;
-            long length = segmentEnd(total, lane, lanes) - segmentStart(total, lane, lanes) + 1;
-            written.addAndGet(Math.min(piece.length(), length));
-        }
         ExecutorService pool = Executors.newFixedThreadPool(lanes);
         List<Future<?>> futures = new ArrayList<>();
         final Exception[] firstError = new Exception[1];
@@ -586,6 +586,11 @@ public class JokeUpdaterPlugin extends Plugin {
             }));
         }
         long lastEmitAt = 0L;
+        // 卡死看门狗：进度按「盘上真的有多少字节」算，30 秒一字节都没多，就把连接断掉重来。
+        // 以前只等线程结束、进度用内存里的计数器，只要有一条连接被中间层吊着（不回字节也不关），
+        // 界面就永远停在 100%，也不报错、也不换源 —— 这就是主人碰到的「卡在 100%」。
+        long lastOnDisk = -1L;
+        long lastChangeAt = System.currentTimeMillis();
         try {
             while (true) {
                 boolean allDone = true;
@@ -595,13 +600,35 @@ public class JokeUpdaterPlugin extends Plugin {
                         break;
                     }
                 }
+                long onDisk = 0L;
+                for (int lane = 0; lane < lanes; lane++) {
+                    File piece = partFile(fileName, lane);
+                    if (piece.exists()) onDisk += piece.length();
+                }
                 long now = System.currentTimeMillis();
+                if (onDisk != lastOnDisk) {
+                    lastOnDisk = onDisk;
+                    lastChangeAt = now;
+                }
                 if (now - lastEmitAt > 120) {
                     lastEmitAt = now;
-                    long done = Math.min(written.get(), total);
+                    long done = Math.min(onDisk, total);
                     emitProgress(Math.min(0.999, (double) done / total), done, total);
                 }
                 if (allDone) break;
+                if (now - lastChangeAt > 30_000) {
+                    // 半分钟没进账：断掉所有连接让各段立刻收尾，上层换源重试（已下的分段还留着）。
+                    synchronized (registry) {
+                        for (HttpURLConnection connection : registry) {
+                            try {
+                                connection.disconnect();
+                            } catch (Exception ignored) {
+                                // 收尾而已。
+                            }
+                        }
+                    }
+                    throw new IllegalStateException("stalled " + lastOnDisk + "/" + total);
+                }
                 Thread.sleep(80);
             }
         } finally {
@@ -664,8 +691,11 @@ public class JokeUpdaterPlugin extends Plugin {
                     out.flush();
                 }
                 if (have >= length) return;
-                // 服务端提前收尾：这一轮算白跑，从断点再要一次。
+                // 服务端提前收尾（CDN 把一段截短、或者连接中途被掐）：这一轮算白跑，从断点再要一次。
+                // 这里以前只 attempt++ 不设上限，遇到「每轮都少最后几十 KB」的镜像就永远转下去，
+                // 界面钉在 100% 不动、也不报错 —— 现在超过 8 轮就交还给上层换源。
                 attempt++;
+                if (attempt > 8) throw new IllegalStateException("short read " + have + "/" + length);
             } catch (Exception error) {
                 if (cancelled) throw error;
                 attempt++;
@@ -685,26 +715,56 @@ public class JokeUpdaterPlugin extends Plugin {
         }
     }
 
-    /** 服务端不支持 Range 时的兜底：一条流下到底，失败最多再来三次。 */
+    /**
+     * 一条流下到底，断了就从盘上已有的字节续（整包下载的主路径，也是唯一默认路径）。
+     *
+     * 为什么要这条路径当主路：多连接分段拼包只是在「单个连接被镜像限速」时才占便宜，
+     * 代价是一堆边界要兜（某一段被截短、某一条被中间层吊着、换源后分段作废）。
+     * 主人反馈的「卡在 100%」就出在这些边界上。屿灵那边用的就是一条流 + 给足超时，
+     * 从来没听说过卡，这里照同一条路走：简单、可预测，速度靠「先量速挑最快的源」保证。
+     */
     private void downloadWhole(String url, String fileName, long total) throws Exception {
         File piece = partFile(fileName, 0);
+        long have = piece.exists() ? piece.length() : 0L;
+        if (total > 0 && have > total) {
+            //noinspection ResultOfMethodCallIgnored
+            piece.delete();
+            have = 0L;
+        }
+        if (total > 0 && have == total) {
+            emitProgress(0.999, total, total);
+            return;
+        }
         int attempt = 0;
         while (true) {
             if (cancelled) throw new IllegalStateException("cancelled");
             HttpURLConnection connection = null;
             try {
-                connection = open(url);
+                connection = open(url, have > 0 ? have : -1, -1);
                 activeConnection = connection;
+                int code = connection.getResponseCode();
+                if (have > 0 && code != 206) {
+                    // 这个源不认 Range：清空重来，别把整包接在半截文件屁股后面。
+                    connection.disconnect();
+                    connection = null;
+                    //noinspection ResultOfMethodCallIgnored
+                    piece.delete();
+                    have = 0L;
+                    attempt++;
+                    if (attempt > 2) throw new IllegalStateException("no range support");
+                    continue;
+                }
                 try (InputStream in = connection.getInputStream();
-                     FileOutputStream out = new FileOutputStream(piece, false)) {
+                     FileOutputStream out = new FileOutputStream(piece, have > 0)) {
                     byte[] buffer = new byte[256 * 1024];
-                    long written = 0L;
+                    long written = have;
                     long lastEmitAt = 0L;
                     int read;
                     while ((read = in.read(buffer)) != -1) {
                         if (cancelled) throw new IllegalStateException("cancelled");
                         out.write(buffer, 0, read);
                         written += read;
+                        have = written;
                         long now = System.currentTimeMillis();
                         if (now - lastEmitAt > 120) {
                             lastEmitAt = now;
@@ -725,6 +785,9 @@ public class JokeUpdaterPlugin extends Plugin {
                 if (connection != null) connection.disconnect();
                 activeConnection = null;
             }
+            // 续传前对一下盘上的字节：上一轮可能只写了一部分。
+            have = piece.exists() ? piece.length() : 0L;
+            if (total > 0 && have > total) have = 0L;
         }
     }
 
