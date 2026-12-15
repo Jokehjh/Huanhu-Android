@@ -9009,6 +9009,7 @@ export default {
     "updatePermission": "Allow installing unknown apps; it will continue automatically",
     "updateOpenSettings": "Open install permission",
     "updateRetry": "Retry",
+    "updateOfflineNote": "No update address answered just now — this is the version noted last time. The website carries the newest build too.",
     "updateError": {
       "network": "Could not reach the update server",
       "malformed": "The server has no usable version information",

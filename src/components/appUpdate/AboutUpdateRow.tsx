@@ -35,6 +35,8 @@ export const AboutUpdateRow: React.FC = () => {
     const { t } = useTranslation();
     const supported = isUpdateSupported();
     const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
+    // 这次检查是不是全部通道都没通、用的是上次存下的清单：是的话在下面补一句说明。
+    const [stale, setStale] = useState(false);
     const mounted = useRef(true);
     // 每次检查拿一个号，只认最后发起的那一次，避免手点和静默检查的结论互相覆盖。
     const attempt = useRef(0);
@@ -75,6 +77,7 @@ export const AboutUpdateRow: React.FC = () => {
             else setPhase({ kind: 'idle' });
             return;
         }
+        setStale(Boolean(answer.stale));
         if (!answer.newer) { setPhase({ kind: 'latest' }); return; }
         // 上次下到一半的包还在，就直接给「安装更新」。
         const downloaded = await downloadedVersionCode();
@@ -234,6 +237,9 @@ export const AboutUpdateRow: React.FC = () => {
                         <div className="pt-2">
                             <Progress value={phase.progress}>{`${Math.round(phase.progress * 100)}%`}</Progress>
                         </div>
+                    ) : null}
+                    {stale && phase.kind === 'available' ? (
+                        <p className="pt-1 text-xs leading-[19px] text-[color:var(--st-t3)]">{t('about.updateOfflineNote')}</p>
                     ) : null}
                     {manifest && manifest.notes && manifest.notes.length > 0 && phase.kind !== 'downloading' ? (
                         <ul className="flex flex-col gap-1 pt-1 text-xs leading-[19px] text-[color:var(--st-t2)]">

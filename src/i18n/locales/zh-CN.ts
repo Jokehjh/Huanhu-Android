@@ -9022,6 +9022,7 @@ export default {
     "updatePermission": "请允许安装未知应用，授权后会自动继续",
     "updateOpenSettings": "打开安装权限",
     "updateRetry": "重试",
+    "updateOfflineNote": "这次所有更新地址都没连上，下面是上次记下的版本；官网同样能找到最新安装包。",
     "updateError": {
       "network": "连不上更新服务器",
       "malformed": "服务器上没有可用的版本信息",

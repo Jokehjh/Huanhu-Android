@@ -28,10 +28,22 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+
+import okhttp3.Dns;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
 
 /**
  * 应用内更新用的原生下载与安装。
@@ -46,8 +58,13 @@ import java.util.concurrent.atomic.AtomicLong;
 public class JokeUpdaterPlugin extends Plugin {
 
     private static final String DIR_NAME = "updates";
-    private static final int CONNECT_TIMEOUT_MS = 20_000;
-    private static final int READ_TIMEOUT_MS = 60_000;
+    // 超时短一点：一个源挂了就立刻换下一个，不要让人等 20 秒。
+    // 8 秒连不上、20 秒读不到字节，都判这个源不行（分段下载时每一段会因为读超时自己换源）。
+    private static final int CONNECT_TIMEOUT_MS = 8_000;
+    private static final int READ_TIMEOUT_MS = 20_000;
+
+    /** 取清单用的客户端：自定义 DNS（见 BoostDns），连接与读都只给 6 秒。 */
+    private volatile OkHttpClient manifestClient = null;
 
     private volatile boolean cancelled = false;
     private volatile HttpURLConnection activeConnection = null;
@@ -110,6 +127,160 @@ public class JokeUpdaterPlugin extends Plugin {
             return connection;
         }
         throw new IllegalStateException("too many redirects");
+    }
+
+    /**
+     * 取更新清单：所有地址在原生侧并发拉，谁先回来谁算数（全部回来或超时后一起交出）。
+     *
+     * 为什么不在 WebView 里 fetch：手机上的 WebView 走的是系统 DNS 与它自己的网络栈，
+     * 遇上 jsDelivr、GitHub 这类域名被污染或者某一跳卡住时，fetch 会一直挂着直到超时，
+     * 前端只能看到「连不上更新服务器」。放到原生侧自己做，可以给每个地址单独设短超时、
+     * 立刻并发、拿到就返回，并且不受 CORS 限制——多一条能用的地址就是多一条命。
+     */
+    @PluginMethod
+    public void fetchManifest(PluginCall call) {
+        JSArray urls = call.getArray("urls");
+        int timeoutMs = Math.max(1500, Math.min(15000, call.getInt("timeoutMs", 6000)));
+        final List<String> targets = new ArrayList<>();
+        if (urls != null) {
+            try {
+                for (Object item : urls.toList()) {
+                    String value = item == null ? "" : String.valueOf(item).trim();
+                    if (!value.isEmpty() && !targets.contains(value)) targets.add(value);
+                }
+            } catch (Exception ignored) {
+                // 地址列表坏了就当没有。
+            }
+        }
+        if (targets.isEmpty()) {
+            call.reject("missing urls");
+            return;
+        }
+        final int budget = timeoutMs;
+        new Thread(() -> {
+            final long startedAt = System.currentTimeMillis();
+            final java.util.concurrent.ConcurrentHashMap<String, String> bodies = new java.util.concurrent.ConcurrentHashMap<>();
+            List<Thread> workers = new ArrayList<>();
+            for (String target : targets) {
+                Thread worker = new Thread(() -> {
+                    String body = readText(target, 512 * 1024);
+                    if (body != null && !body.isEmpty()) bodies.put(target, body);
+                }, "joke-updater-manifest");
+                worker.setDaemon(true);
+                workers.add(worker);
+                worker.start();
+            }
+            long deadline = startedAt + budget;
+            for (Thread worker : workers) {
+                long left = deadline - System.currentTimeMillis();
+                if (left <= 0) break;
+                try {
+                    worker.join(left);
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+            JSArray items = new JSArray();
+            for (String target : targets) {
+                String body = bodies.get(target);
+                if (body == null) continue;
+                JSObject entry = new JSObject();
+                entry.put("url", target);
+                entry.put("body", body);
+                items.put(entry);
+            }
+            JSObject result = new JSObject();
+            result.put("items", items);
+            result.put("ms", System.currentTimeMillis() - startedAt);
+            call.resolve(result);
+        }, "joke-updater-manifest-pool").start();
+    }
+
+    /** 取一段文本；失败或超时返回 null（每个地址都是独立连接，互不影响）。 */
+    private String readText(String url, int limit) {
+        String viaOk = readTextOk(url, limit);
+        if (viaOk != null) return viaOk;
+        return readTextJava(url, limit);
+    }
+
+    /**
+     * OkHttp 版：好处是能挂自定义 DNS。
+     *
+     * 手机上的系统 DNS 在部分运营商手上会把这些域名解析到一个不通的地址（返回了 IP，但连不上），
+     * 表现就是「所有更新地址同时连不上」，换了名字也没用。这里改成先问国内公共 DNS
+     * （阿里 223.5.5.5 / 腾讯 119.29.29.29）拿真实地址，再按域名建 TLS（SNI 与证书都按原来那个域名），
+     * 这样域名解析被污染时还能连上。
+     */
+    private String readTextOk(String url, int limit) {
+        Response response = null;
+        try {
+            Request request = new Request.Builder()
+                    .url(url)
+                    .header("Accept", "application/json")
+                    .header("User-Agent", "Huanhu-Android-Updater")
+                    .build();
+            response = manifestClient().newCall(request).execute();
+            if (!response.isSuccessful()) return null;
+            ResponseBody body = response.body();
+            if (body == null) return null;
+            String text = body.string();
+            if (text.isEmpty() || text.length() > limit) return null;
+            return text;
+        } catch (Throwable ignored) {
+            return null;
+        } finally {
+            if (response != null) {
+                try {
+                    response.close();
+                } catch (Exception ignored) {
+                    // 收尾而已。
+                }
+            }
+        }
+    }
+
+    private OkHttpClient manifestClient() {
+        OkHttpClient client = manifestClient;
+        if (client != null) return client;
+        synchronized (this) {
+            if (manifestClient == null) {
+                manifestClient = new OkHttpClient.Builder()
+                        .dns(new BoostDns())
+                        .connectTimeout(6, TimeUnit.SECONDS)
+                        .readTimeout(6, TimeUnit.SECONDS)
+                        .callTimeout(9, TimeUnit.SECONDS)
+                        .followRedirects(true)
+                        .followSslRedirects(true)
+                        .build();
+            }
+            return manifestClient;
+        }
+    }
+
+    private String readTextJava(String url, int limit) {
+        HttpURLConnection connection = null;
+        try {
+            connection = open(url);
+            int code = connection.getResponseCode();
+            if (code < 200 || code >= 300) return null;
+            try (InputStream in = connection.getInputStream()) {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(4096);
+                byte[] buffer = new byte[16 * 1024];
+                int read;
+                int total = 0;
+                while ((read = in.read(buffer)) != -1) {
+                    total += read;
+                    if (total > limit) return null;
+                    out.write(buffer, 0, read);
+                }
+                return out.toString("UTF-8");
+            }
+        } catch (Exception error) {
+            return null;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
     }
 
     /**
@@ -283,7 +454,7 @@ public class JokeUpdaterPlugin extends Plugin {
     /**
      * 分成 lanes 段并行取，各写各的区间，进度按总字节汇总。
      *
-     * 关键点：不同的段走不同的源（前两个最快的镜像交替分），这样总带宽是几个源加起来，
+     * 关键点：不同的段走不同的源（最快的三个镜像轮流分），这样总带宽是几个源加起来，
      * 而不是把一份带宽切成几段。某一段的源断了就换下一个源接着下这一段。
      */
     private long downloadLanes(List<String> sources, File temp, long total, int lanes) throws Exception {
@@ -292,7 +463,7 @@ public class JokeUpdaterPlugin extends Plugin {
         }
         final AtomicLong written = new AtomicLong(0L);
         final long part = total / lanes;
-        int usable = Math.max(1, Math.min(sources.size(), 2));
+        int usable = Math.max(1, Math.min(sources.size(), 3));
         ExecutorService pool = Executors.newFixedThreadPool(lanes);
         List<Future<?>> futures = new ArrayList<>();
         List<HttpURLConnection> registry = Collections.synchronizedList(new ArrayList<>());
@@ -300,7 +471,7 @@ public class JokeUpdaterPlugin extends Plugin {
         for (int lane = 0; lane < lanes; lane++) {
             final long from = lane * part;
             final long to = lane == lanes - 1 ? total - 1 : from + part - 1;
-            // 这一段先走第 lane%usable 个源，剩下的源按顺序当后备。
+            // 这一段先走第 lane%usable 个源，后面几个源按顺序当后备。
             final List<String> laneSources = new ArrayList<>();
             for (int step = 0; step < sources.size(); step++) {
                 laneSources.add(sources.get((lane + step) % sources.size()));
@@ -397,7 +568,7 @@ public class JokeUpdaterPlugin extends Plugin {
      * 按速度从快到慢排序。
      *
      * 以前是一个地址一个地址地量，三四个源光测速就要十几秒；现在所有源同时开测，
-     * 4 秒内谁先量出来谁算数，量不出来的排最后（仍然会试）。
+     * 3 秒内谁先量出来谁算数，量不出来的排最后（仍然会试）。
      */
     private List<String> orderBySpeed(List<String> candidates) {
         List<String> ordered = new ArrayList<>(candidates);
@@ -412,7 +583,7 @@ public class JokeUpdaterPlugin extends Plugin {
             probes.add(thread);
             thread.start();
         }
-        long deadline = System.currentTimeMillis() + 4500;
+        long deadline = System.currentTimeMillis() + 3000;
         for (Thread thread : probes) {
             long left = deadline - System.currentTimeMillis();
             if (left <= 0) break;
@@ -565,6 +736,131 @@ public class JokeUpdaterPlugin extends Plugin {
             call.resolve();
         } catch (Exception error) {
             call.reject(error.getMessage() == null ? error.toString() : error.getMessage());
+        }
+    }
+
+    /**
+     * 先问国内公共 DNS 再连：绕开被污染 / 被劫持的系统解析。
+     *
+     * 只用最朴素的 UDP 查询（A 记录），不引第三方库；一个域名的结果缓存十分钟，
+     * 同一次检查里十几个地址不会重复问。任何一步出问题都退回系统解析，绝不比原来更差。
+     */
+    private static final class BoostDns implements Dns {
+        private static final String[] SERVERS = {"223.5.5.5", "223.6.6.6", "119.29.29.29", "180.76.76.76"};
+        private static final long TTL_MS = 10 * 60 * 1000L;
+        private static final ConcurrentHashMap<String, Entry> CACHE = new ConcurrentHashMap<>();
+
+        private static final class Entry {
+            final List<InetAddress> addresses;
+            final long at;
+
+            Entry(List<InetAddress> addresses, long at) {
+                this.addresses = addresses;
+                this.at = at;
+            }
+        }
+
+        @Override
+        public List<InetAddress> lookup(String hostname) throws UnknownHostException {
+            Entry cached = CACHE.get(hostname);
+            if (cached != null && System.currentTimeMillis() - cached.at < TTL_MS && !cached.addresses.isEmpty()) {
+                return cached.addresses;
+            }
+            List<InetAddress> addresses = new ArrayList<>();
+            for (String server : SERVERS) {
+                addresses = query(server, hostname);
+                if (!addresses.isEmpty()) break;
+            }
+            if (addresses.isEmpty()) {
+                // 公共 DNS 也没结果（可能它自己不通）：交给系统。
+                return Dns.SYSTEM.lookup(hostname);
+            }
+            CACHE.put(hostname, new Entry(addresses, System.currentTimeMillis()));
+            return addresses;
+        }
+
+        /** 一个域名的 A 记录；查不到或超时返回空。 */
+        private static List<InetAddress> query(String server, String hostname) {
+            List<InetAddress> result = new ArrayList<>();
+            DatagramSocket socket = null;
+            try {
+                byte[] packet = buildQuery(hostname);
+                socket = new DatagramSocket();
+                socket.setSoTimeout(1500);
+                socket.send(new DatagramPacket(packet, packet.length, InetAddress.getByName(server), 53));
+                byte[] buffer = new byte[2048];
+                DatagramPacket answer = new DatagramPacket(buffer, buffer.length);
+                socket.receive(answer);
+                result = parseAnswers(answer.getData(), answer.getLength());
+            } catch (Exception ignored) {
+                // 这个服务器不行，换下一个。
+            } finally {
+                if (socket != null) socket.close();
+            }
+            return result;
+        }
+
+        private static byte[] buildQuery(String hostname) {
+            String[] labels = hostname.split("\\.");
+            int size = 12 + hostname.length() + 2 + 4;
+            byte[] out = new byte[size];
+            out[0] = (byte) (System.nanoTime() & 0xFF);
+            out[1] = (byte) ((System.nanoTime() >> 8) & 0xFF);
+            out[2] = 0x01; // 标准查询，期望递归
+            out[5] = 0x01; // QDCOUNT = 1
+            int cursor = 12;
+            for (String label : labels) {
+                byte[] bytes = label.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                out[cursor++] = (byte) bytes.length;
+                System.arraycopy(bytes, 0, out, cursor, bytes.length);
+                cursor += bytes.length;
+            }
+            out[cursor++] = 0;
+            out[cursor++] = 0x00; // QTYPE A
+            out[cursor++] = 0x01;
+            out[cursor++] = 0x00; // QCLASS IN
+            out[cursor] = 0x01;
+            return out;
+        }
+
+        private static List<InetAddress> parseAnswers(byte[] data, int length) {
+            List<InetAddress> result = new ArrayList<>();
+            try {
+                int qdcount = ((data[4] & 0xFF) << 8) | (data[5] & 0xFF);
+                int ancount = ((data[6] & 0xFF) << 8) | (data[7] & 0xFF);
+                if (ancount <= 0) return result;
+                int cursor = 12;
+                for (int i = 0; i < qdcount; i++) {
+                    cursor = skipName(data, cursor, length);
+                    cursor += 4; // QTYPE + QCLASS
+                }
+                for (int i = 0; i < ancount; i++) {
+                    cursor = skipName(data, cursor, length);
+                    int type = ((data[cursor] & 0xFF) << 8) | (data[cursor + 1] & 0xFF);
+                    cursor += 8; // 跳过 CLASS(2) + TTL(4) + ... 读到 RDLENGTH 之前
+                    int rdLength = ((data[cursor] & 0xFF) << 8) | (data[cursor + 1] & 0xFF);
+                    cursor += 2;
+                    if (type == 1 && rdLength == 4) {
+                        byte[] raw = new byte[] {data[cursor], data[cursor + 1], data[cursor + 2], data[cursor + 3]};
+                        result.add(InetAddress.getByAddress(raw));
+                    }
+                    cursor += rdLength;
+                    if (cursor > length) break;
+                }
+            } catch (Exception ignored) {
+                // 包不完整就返回已经拿到的部分。
+            }
+            return result;
+        }
+
+        private static int skipName(byte[] data, int cursor, int length) {
+            while (cursor < length) {
+                int len = data[cursor] & 0xFF;
+                if (len == 0) return cursor + 1;
+                if ((len & 0xC0) == 0xC0) return cursor + 2; // 压缩指针
+                cursor += len + 1;
+            }
+            return cursor;
         }
     }
 
