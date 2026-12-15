@@ -20,7 +20,6 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.io.RandomAccessFile;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
@@ -28,10 +27,22 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+
+import okhttp3.Dns;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
 
 /**
  * 应用内更新用的原生下载与安装。
@@ -46,10 +57,16 @@ import java.util.concurrent.atomic.AtomicLong;
 public class JokeUpdaterPlugin extends Plugin {
 
     private static final String DIR_NAME = "updates";
-    private static final int CONNECT_TIMEOUT_MS = 20_000;
-    private static final int READ_TIMEOUT_MS = 60_000;
+    // 超时短一点：一个源挂了就立刻换下一个，不要让人等 20 秒。
+    // 8 秒连不上、20 秒读不到字节，都判这个源不行（分段下载时每一段会因为读超时自己换源）。
+    private static final int CONNECT_TIMEOUT_MS = 8_000;
+    private static final int READ_TIMEOUT_MS = 20_000;
+
+    /** 取清单用的客户端：自定义 DNS（见 BoostDns），连接与读都只给 6 秒。 */
+    private volatile OkHttpClient manifestClient = null;
 
     private volatile boolean cancelled = false;
+    private volatile Thread downloadThread = null;
     private volatile HttpURLConnection activeConnection = null;
     /** 分段下载时每一段各自的连接，stop() 要一起断开。 */
     private volatile List<HttpURLConnection> activeConnections = null;
@@ -113,11 +130,183 @@ public class JokeUpdaterPlugin extends Plugin {
     }
 
     /**
-     * 下载：多连接分段 + 镜像回退。
+     * 取更新清单：所有地址在原生侧并发拉，谁先回来谁算数（全部回来或超时后一起交出）。
      *
-     * 单一 HttpURLConnection 在 GitHub Pages 上通常只跑到 100–300 KB/s，17 MB 的包要等一两分钟。
-     * 这里把文件切成 4 段并行取（服务端支持 Range 时），同一份带宽能多用几倍；清单里给了
-     * 备用地址（`urls`）时，前一个源失败或太慢就换下一个，进度从已下好的位置接着走。
+     * 为什么不在 WebView 里 fetch：手机上的 WebView 走的是系统 DNS 与它自己的网络栈，
+     * 遇上 jsDelivr、GitHub 这类域名被污染或者某一跳卡住时，fetch 会一直挂着直到超时，
+     * 前端只能看到「连不上更新服务器」。放到原生侧自己做，可以给每个地址单独设短超时、
+     * 立刻并发、拿到就返回，并且不受 CORS 限制——多一条能用的地址就是多一条命。
+     */
+    @PluginMethod
+    public void fetchManifest(PluginCall call) {
+        JSArray urls = call.getArray("urls");
+        int timeoutMs = Math.max(1500, Math.min(15000, call.getInt("timeoutMs", 6000)));
+        final List<String> targets = new ArrayList<>();
+        if (urls != null) {
+            try {
+                for (Object item : urls.toList()) {
+                    String value = item == null ? "" : String.valueOf(item).trim();
+                    if (!value.isEmpty() && !targets.contains(value)) targets.add(value);
+                }
+            } catch (Exception ignored) {
+                // 地址列表坏了就当没有。
+            }
+        }
+        if (targets.isEmpty()) {
+            call.reject("missing urls");
+            return;
+        }
+        final int budget = timeoutMs;
+        new Thread(() -> {
+            final long startedAt = System.currentTimeMillis();
+            final java.util.concurrent.ConcurrentHashMap<String, String> bodies = new java.util.concurrent.ConcurrentHashMap<>();
+            List<Thread> workers = new ArrayList<>();
+            for (String target : targets) {
+                Thread worker = new Thread(() -> {
+                    String body = readText(target, 512 * 1024);
+                    if (body != null && !body.isEmpty()) bodies.put(target, body);
+                }, "joke-updater-manifest");
+                worker.setDaemon(true);
+                workers.add(worker);
+                worker.start();
+            }
+            // 谁先回来先用谁：拿到第一份清单再给 700ms 收集其它几份，然后立刻返回。
+            // 以前是无条件等满整个超时（4 秒），哪怕第一份 0.3 秒就回来了，检查更新也要卡 4 秒。
+            long deadline = startedAt + budget;
+            long graceUntil = 0L;
+            while (true) {
+                long now = System.currentTimeMillis();
+                if (!bodies.isEmpty() && graceUntil == 0L) graceUntil = now + 700;
+                if (now >= deadline) break;
+                if (graceUntil > 0 && now >= graceUntil) break;
+                boolean anyAlive = false;
+                for (Thread worker : workers) {
+                    if (worker.isAlive()) {
+                        anyAlive = true;
+                        break;
+                    }
+                }
+                if (!anyAlive) break;
+                try {
+                    Thread.sleep(40);
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+            JSArray items = new JSArray();
+            for (String target : targets) {
+                String body = bodies.get(target);
+                if (body == null) continue;
+                JSObject entry = new JSObject();
+                entry.put("url", target);
+                entry.put("body", body);
+                items.put(entry);
+            }
+            JSObject result = new JSObject();
+            result.put("items", items);
+            result.put("ms", System.currentTimeMillis() - startedAt);
+            call.resolve(result);
+        }, "joke-updater-manifest-pool").start();
+    }
+
+    /** 取一段文本；失败或超时返回 null（每个地址都是独立连接，互不影响）。 */
+    private String readText(String url, int limit) {
+        String viaOk = readTextOk(url, limit);
+        if (viaOk != null) return viaOk;
+        return readTextJava(url, limit);
+    }
+
+    /**
+     * OkHttp 版：好处是能挂自定义 DNS。
+     *
+     * 手机上的系统 DNS 在部分运营商手上会把这些域名解析到一个不通的地址（返回了 IP，但连不上），
+     * 表现就是「所有更新地址同时连不上」，换了名字也没用。这里改成先问国内公共 DNS
+     * （阿里 223.5.5.5 / 腾讯 119.29.29.29）拿真实地址，再按域名建 TLS（SNI 与证书都按原来那个域名），
+     * 这样域名解析被污染时还能连上。
+     */
+    private String readTextOk(String url, int limit) {
+        Response response = null;
+        try {
+            Request request = new Request.Builder()
+                    .url(url)
+                    .header("Accept", "application/json")
+                    .header("User-Agent", "Huanhu-Android-Updater")
+                    .build();
+            response = manifestClient().newCall(request).execute();
+            if (!response.isSuccessful()) return null;
+            ResponseBody body = response.body();
+            if (body == null) return null;
+            String text = body.string();
+            if (text.isEmpty() || text.length() > limit) return null;
+            return text;
+        } catch (Throwable ignored) {
+            return null;
+        } finally {
+            if (response != null) {
+                try {
+                    response.close();
+                } catch (Exception ignored) {
+                    // 收尾而已。
+                }
+            }
+        }
+    }
+
+    private OkHttpClient manifestClient() {
+        OkHttpClient client = manifestClient;
+        if (client != null) return client;
+        synchronized (this) {
+            if (manifestClient == null) {
+                manifestClient = new OkHttpClient.Builder()
+                        .dns(new BoostDns())
+                        .connectTimeout(6, TimeUnit.SECONDS)
+                        .readTimeout(6, TimeUnit.SECONDS)
+                        .callTimeout(9, TimeUnit.SECONDS)
+                        .followRedirects(true)
+                        .followSslRedirects(true)
+                        .build();
+            }
+            return manifestClient;
+        }
+    }
+
+    private String readTextJava(String url, int limit) {
+        HttpURLConnection connection = null;
+        try {
+            connection = open(url);
+            int code = connection.getResponseCode();
+            if (code < 200 || code >= 300) return null;
+            try (InputStream in = connection.getInputStream()) {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(4096);
+                byte[] buffer = new byte[16 * 1024];
+                int read;
+                int total = 0;
+                while ((read = in.read(buffer)) != -1) {
+                    total += read;
+                    if (total > limit) return null;
+                    out.write(buffer, 0, read);
+                }
+                return out.toString("UTF-8");
+            }
+        } catch (Exception error) {
+            return null;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    /**
+     * 下载：一个源开多连接分段，每段断点续传，失败不再回到 0。
+     *
+     * 以前是「整包切 8 段、每段从不同镜像取、最后拼起来」。这有两个硬伤：
+     * 一是有任何一段出错（反代 5xx、读超时），整包作废、从 0 重下——用户看到的就是
+     * 「下到 80% 又跳回 0」，然后又爬到 80% 再跳回来；二是不同镜像的缓存版本不一定一样，
+     * 拼出来的包校验不过，再从头来一遍。
+     *
+     * 现在：一个包只从一个源取（先并发量速挑最快的），8 条连接全打这个源；
+     * 每段写自己的 .partN 文件，断了就从该段已下好的字节继续要，进度只增不减；
+     * 只有这个源彻底不行才换下一个源。
      */
     @PluginMethod
     public void download(PluginCall call) {
@@ -140,149 +329,259 @@ public class JokeUpdaterPlugin extends Plugin {
                 // 清单里的备用地址坏了不影响主地址。
             }
         }
-        int lanes = call.getInt("lanes", 4);
-        lanes = Math.max(1, Math.min(6, lanes));
+        int lanes = call.getInt("lanes", 6);
+        lanes = Math.max(1, Math.min(8, lanes));
         String expectedSha = call.getString("sha256");
+        // 上一笔还在跑就先把连接断掉、等它收尾：两个线程写同一个 .part 文件会把包写坏。
+        Thread running = downloadThread;
+        if (running != null && running.isAlive()) {
+            cancelled = true;
+            dropConnections();
+            try {
+                running.join(1200);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+        }
         cancelled = false;
         final int laneCount = lanes;
         final String sha = expectedSha == null ? "" : expectedSha.trim().toLowerCase(Locale.ROOT);
-        new Thread(() -> runDownload(candidates, fileName, laneCount, sha, call), "joke-updater-download").start();
+        Thread worker = new Thread(() -> runDownload(candidates, fileName, laneCount, sha, call), "joke-updater-download");
+        downloadThread = worker;
+        worker.start();
     }
 
     private void runDownload(List<String> candidates, String fileName, int lanes, String expectedSha, PluginCall call) {
         File target = new File(updateDir(), fileName);
         File temp = new File(target.getPath() + ".part");
-        Exception failure = null;
-        // 先用一小段量一下每个地址的速度，快的先下：主站慢的时候不用干等。
         List<String> ordered = orderBySpeed(candidates);
-        for (int index = 0; index < ordered.size(); index++) {
-            if (cancelled) break;
-            String candidate = ordered.get(index);
-            try {
-                // 让最快的几个源一起扛：第一个是本次候选，其余按测速顺序排它后面。
-                List<String> laneSources = new ArrayList<>();
-                laneSources.add(candidate);
-                for (String other : ordered) {
-                    if (!other.equals(candidate)) laneSources.add(other);
-                }
-                long written = downloadOnce(laneSources, temp, lanes);
-                if (cancelled) throw new IllegalStateException("cancelled");
-                PackageInfo info = archiveInfo(temp);
-                if (info == null) throw new IllegalStateException("not an apk");
-                if (!info.packageName.equals(getContext().getPackageName())) {
-                    throw new IllegalStateException("package mismatch " + info.packageName);
-                }
-                // 清单里带着 sha256：对不上就说明中间被换过包（或下坏了），不交给安装器。
-                if (!expectedSha.isEmpty() && !expectedSha.equals(sha256(temp))) {
-                    throw new IllegalStateException("checksum mismatch");
-                }
-                //noinspection ResultOfMethodCallIgnored
-                if (target.exists()) target.delete();
-                if (!temp.renameTo(target)) throw new IllegalStateException("rename failed");
-                emitProgress(1.0, written, written);
-                JSObject result = new JSObject();
-                result.put("path", target.getAbsolutePath());
-                result.put("size", written);
-                result.put("versionCode", info.getLongVersionCode());
-                result.put("versionName", info.versionName == null ? "" : info.versionName);
-                result.put("source", candidate);
-                call.resolve(result);
+        Exception failure = null;
+        int sourcesUsed = 0;
+        for (String source : ordered) {
+            if (cancelled) {
+                call.reject("cancelled");
                 return;
-            } catch (Exception error) {
-                failure = error;
-                //noinspection ResultOfMethodCallIgnored
-                if (temp.exists()) temp.delete();
+            }
+            if (++sourcesUsed > 4) break;
+            int attempt = 0;
+            while (attempt < 2) {
+                attempt++;
+                if (cancelled) {
+                    call.reject("cancelled");
+                    return;
+                }
+                try {
+                    long written = fetchFromSource(source, temp, fileName, lanes);
+                    if (cancelled) throw new IllegalStateException("cancelled");
+                    PackageInfo info = archiveInfo(temp);
+                    if (info == null) throw new IllegalStateException("not an apk");
+                    if (!info.packageName.equals(getContext().getPackageName())) {
+                        throw new IllegalStateException("package mismatch " + info.packageName);
+                    }
+                    // 清单里带着 sha256：对不上说明这个源给的不是同一个包（镜像缓存旧版），直接换源。
+                    if (!expectedSha.isEmpty() && !expectedSha.equals(sha256(temp))) {
+                        throw new IllegalStateException("checksum mismatch");
+                    }
+                    //noinspection ResultOfMethodCallIgnored
+                    if (target.exists()) target.delete();
+                    if (!temp.renameTo(target)) throw new IllegalStateException("rename failed");
+                    pruneOldApks(target);
+                    emitProgress(1.0, written, written);
+                    JSObject result = new JSObject();
+                    result.put("path", target.getAbsolutePath());
+                    result.put("size", written);
+                    result.put("versionCode", info.getLongVersionCode());
+                    result.put("versionName", info.versionName == null ? "" : info.versionName);
+                    result.put("source", source);
+                    call.resolve(result);
+                    return;
+                } catch (Exception error) {
+                    failure = error;
+                    String message = error.getMessage() == null ? "" : error.getMessage();
+                    boolean poisoned = message.contains("checksum mismatch")
+                            || message.contains("not an apk")
+                            || message.contains("package mismatch")
+                            || message.contains("assemble");
+                    if (poisoned) {
+                        // 这个源给的包不对：分段作废，换下一个源。
+                        clearParts(fileName);
+                        //noinspection ResultOfMethodCallIgnored
+                        if (temp.exists()) temp.delete();
+                        break;
+                    }
+                    // 网络问题：分段都还在，同一个源接着下（下一次从断点续）。
+                }
             }
         }
         call.reject(failure == null ? "cancelled" : (failure.getMessage() == null ? failure.toString() : failure.getMessage()));
     }
 
-    /** 先用一个 HEAD 试出长度与 Range 支持，再决定分段还是单流。 */
-    private long downloadOnce(List<String> sources, File temp, int lanes) throws Exception {
-        String url = sources.get(0);
-        long total = -1;
-        boolean ranged = false;
-        HttpURLConnection probe = open(url);
-        activeConnection = probe;
-        try {
-            String length = probe.getHeaderField("Content-Length");
-            if (length != null) {
-                try {
-                    total = Long.parseLong(length.trim());
-                } catch (NumberFormatException ignored) {
-                    total = -1;
-                }
-            }
-            ranged = "bytes".equalsIgnoreCase(probe.getHeaderField("Accept-Ranges"));
-        } finally {
-            probe.disconnect();
-            activeConnection = null;
+    /** 从单个源把整包下下来：先问长度、清旧分段、分段并行，最后拼成一个文件。 */
+    private long fetchFromSource(String url, File temp, String fileName, int lanes) throws Exception {
+        long total = contentLength(url);
+        // 有的反代（ghfast 之类）走 chunked，不给 Content-Length：不能因此判死，
+        // 退成一条流下到底，下完按实际字节数拼装、校验。
+        if (total <= 0) {
+            clearParts(fileName);
+            downloadWhole(url, fileName, -1);
+            long actual = partFile(fileName, 0).length();
+            if (actual <= 0) throw new IllegalStateException("empty download");
+            assemble(fileName, temp, actual, 1);
+            return actual;
         }
-        if (total > 2L * 1024 * 1024 && ranged && lanes > 1) {
-            return downloadLanes(sources, temp, total, lanes);
+        boolean resume = metaMatches(fileName, url, total);
+        if (!resume) {
+            clearParts(fileName);
         }
-        return downloadStream(url, temp, total);
+        writeMeta(fileName, url, total);
+        int parts;
+        if (total > 2L * 1024 * 1024 && lanes > 1 && supportsRange(url)) {
+            parts = lanes;
+            downloadSegments(url, fileName, total, parts);
+        } else {
+            parts = 1;
+            downloadWhole(url, fileName, total);
+        }
+        assemble(fileName, temp, total, parts);
+        return total;
     }
 
-    /** 一条流下到底（服务端不支持 Range 时的兜底）。 */
-    private long downloadStream(String url, File temp, long expected) throws Exception {
-        HttpURLConnection connection = open(url);
-        activeConnection = connection;
-        long written = 0;
-        long lastEmitAt = 0L;
-        try (InputStream in = connection.getInputStream();
-             FileOutputStream out = new FileOutputStream(temp, false)) {
-            byte[] buffer = new byte[128 * 1024];
-            int read;
-            while ((read = in.read(buffer)) != -1) {
-                if (cancelled) throw new IllegalStateException("cancelled");
-                out.write(buffer, 0, read);
-                written += read;
-                long now = System.currentTimeMillis();
-                if (now - lastEmitAt > 100) {
-                    lastEmitAt = now;
-                    emitProgress(expected > 0 ? Math.min(0.999, (double) written / expected) : 0.0, written, expected);
-                }
-            }
-            out.flush();
-        } finally {
-            connection.disconnect();
-            activeConnection = null;
+    /** 只留下刚下好的这个包：旧版本的 apk 留在缓存里会让「已下载」判断指到旧版本。 */
+    private void pruneOldApks(File keep) {
+        File[] files = updateDir().listFiles();
+        if (files == null) return;
+        for (File file : files) {
+            if (!file.getName().toLowerCase(Locale.ROOT).endsWith(".apk")) continue;
+            if (file.getAbsolutePath().equals(keep.getAbsolutePath())) continue;
+            //noinspection ResultOfMethodCallIgnored
+            file.delete();
         }
-        if (expected > 0 && written != expected) throw new IllegalStateException("incomplete download " + written + "/" + expected);
-        return written;
+    }
+
+    /** 当前安装的版本：前端拿它跟清单比，拿不到就会一直提示「有新版」。 */
+    @PluginMethod
+    public void version(PluginCall call) {
+        JSObject result = new JSObject();
+        try {
+            PackageInfo info = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+            result.put("versionCode", info.getLongVersionCode());
+            result.put("versionName", info.versionName == null ? "" : info.versionName);
+        } catch (Exception error) {
+            result.put("versionCode", 0);
+            result.put("versionName", "");
+        }
+        call.resolve(result);
+    }
+
+    private long contentLength(String url) {
+        HttpURLConnection connection = null;
+        try {
+            connection = open(url);
+            String value = connection.getHeaderField("Content-Length");
+            if (value == null) return -1;
+            return Long.parseLong(value.trim());
+        } catch (Exception ignored) {
+            return -1;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
     }
 
     /**
-     * 分成 lanes 段并行取，各写各的区间，进度按总字节汇总。
+     * 真发一个 1 字节的 Range 请求，看回的是不是 206。
      *
-     * 关键点：不同的段走不同的源（前两个最快的镜像交替分），这样总带宽是几个源加起来，
-     * 而不是把一份带宽切成几段。某一段的源断了就换下一个源接着下这一段。
+     * ghfast 这类反代不给 Accept-Ranges 头，但 Range 是认的；只看头会白白退成单流，慢好几倍。
      */
-    private long downloadLanes(List<String> sources, File temp, long total, int lanes) throws Exception {
-        try (RandomAccessFile raf = new RandomAccessFile(temp, "rw")) {
-            raf.setLength(total);
+    private boolean supportsRange(String url) {
+        HttpURLConnection connection = null;
+        try {
+            connection = open(url, 0, 0);
+            int code = connection.getResponseCode();
+            return code == 206;
+        } catch (Exception ignored) {
+            return false;
+        } finally {
+            if (connection != null) connection.disconnect();
         }
+    }
+
+    private File partFile(String fileName, int lane) {
+        return new File(updateDir(), fileName + ".part" + lane);
+    }
+
+    private File metaFile(String fileName) {
+        return new File(updateDir(), fileName + ".meta");
+    }
+
+    /** 分段是按「源 + 总长度 + 分段数」切的，换了源就不能接着用旧分段。 */
+    private boolean metaMatches(String fileName, String url, long total) {
+        File meta = metaFile(fileName);
+        if (!meta.exists()) return false;
+        try {
+            String text = new String(java.nio.file.Files.readAllBytes(meta.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+            String[] lines = text.split("\n");
+            return lines.length >= 2
+                    && url.equals(lines[0].trim())
+                    && String.valueOf(total).equals(lines[1].trim());
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private void writeMeta(String fileName, String url, long total) {
+        try (FileOutputStream out = new FileOutputStream(metaFile(fileName), false)) {
+            out.write((url + "\n" + total + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (Exception ignored) {
+            // 写不了分段索引就退化成不能续传，不影响这次下载。
+        }
+    }
+
+    private void clearParts(String fileName) {
+        File[] files = updateDir().listFiles();
+        if (files == null) return;
+        for (File file : files) {
+            String name = file.getName();
+            if (name.startsWith(fileName + ".part") || name.equals(fileName + ".meta")) {
+                //noinspection ResultOfMethodCallIgnored
+                file.delete();
+            }
+        }
+    }
+
+    private long segmentStart(long total, int lane, int lanes) {
+        return total / lanes * lane;
+    }
+
+    private long segmentEnd(long total, int lane, int lanes) {
+        return lane == lanes - 1 ? total - 1 : segmentStart(total, lane, lanes) + total / lanes - 1;
+    }
+
+    private void downloadSegments(String url, String fileName, long total, int lanes) throws Exception {
         final AtomicLong written = new AtomicLong(0L);
-        final long part = total / lanes;
-        int usable = Math.max(1, Math.min(sources.size(), 2));
-        ExecutorService pool = Executors.newFixedThreadPool(lanes);
-        List<Future<?>> futures = new ArrayList<>();
         List<HttpURLConnection> registry = Collections.synchronizedList(new ArrayList<>());
         activeConnections = registry;
+        // 续传时，已经落盘的分段先算进进度，进度条不会从 0 重新爬。
         for (int lane = 0; lane < lanes; lane++) {
-            final long from = lane * part;
-            final long to = lane == lanes - 1 ? total - 1 : from + part - 1;
-            // 这一段先走第 lane%usable 个源，剩下的源按顺序当后备。
-            final List<String> laneSources = new ArrayList<>();
-            for (int step = 0; step < sources.size(); step++) {
-                laneSources.add(sources.get((lane + step) % sources.size()));
-            }
-            if (laneSources.size() > usable) {
-                laneSources.subList(usable, laneSources.size()).clear();
-            }
+            File piece = partFile(fileName, lane);
+            if (!piece.exists()) continue;
+            long length = segmentEnd(total, lane, lanes) - segmentStart(total, lane, lanes) + 1;
+            written.addAndGet(Math.min(piece.length(), length));
+        }
+        ExecutorService pool = Executors.newFixedThreadPool(lanes);
+        List<Future<?>> futures = new ArrayList<>();
+        final Exception[] firstError = new Exception[1];
+        for (int lane = 0; lane < lanes; lane++) {
+            final int index = lane;
             futures.add(pool.submit(() -> {
-                downloadRange(laneSources, temp, from, to, written, registry);
+                try {
+                    downloadSegment(url, partFile(fileName, index),
+                            segmentStart(total, index, lanes), segmentEnd(total, index, lanes),
+                            written, registry);
+                } catch (Exception error) {
+                    synchronized (firstError) {
+                        if (firstError[0] == null) firstError[0] = error;
+                    }
+                }
                 return null;
             }));
         }
@@ -299,13 +598,12 @@ public class JokeUpdaterPlugin extends Plugin {
                 long now = System.currentTimeMillis();
                 if (now - lastEmitAt > 120) {
                     lastEmitAt = now;
-                    long done = written.get();
+                    long done = Math.min(written.get(), total);
                     emitProgress(Math.min(0.999, (double) done / total), done, total);
                 }
                 if (allDone) break;
                 Thread.sleep(80);
             }
-            for (Future<?> future : futures) future.get();
         } finally {
             pool.shutdownNow();
             synchronized (registry) {
@@ -319,56 +617,144 @@ public class JokeUpdaterPlugin extends Plugin {
             }
             activeConnections = null;
         }
-        if (written.get() != total) throw new IllegalStateException("incomplete download " + written.get() + "/" + total);
-        return written.get();
+        Exception error = firstError[0];
+        if (error != null) throw error;
+        long onDisk = 0L;
+        for (int lane = 0; lane < lanes; lane++) {
+            File piece = partFile(fileName, lane);
+            onDisk += piece.exists() ? piece.length() : 0;
+        }
+        if (onDisk != total) throw new IllegalStateException("incomplete download " + onDisk + "/" + total);
     }
 
-    private void downloadRange(List<String> urls, File temp, long from, long to, AtomicLong written, List<HttpURLConnection> registry) throws Exception {
-        Exception last = null;
-        for (String url : urls) {
-            long cursor = from;
-            for (int attempt = 0; attempt < 2 && cursor <= to; attempt++) {
-                if (cancelled) throw new IllegalStateException("cancelled");
-                HttpURLConnection connection = null;
+    /**
+     * 下自己负责的那一段，写到自己的 .partN 文件，断了就从这个文件已有的长度接着要。
+     * 每段最多重试 8 次（约十几秒），还不行才让上层换源。
+     */
+    private void downloadSegment(String url, File piece, long from, long to,
+                                 AtomicLong written, List<HttpURLConnection> registry) throws Exception {
+        long length = to - from + 1;
+        long have = piece.exists() ? piece.length() : 0;
+        if (have > length) {
+            //noinspection ResultOfMethodCallIgnored
+            piece.delete();
+            have = 0;
+        }
+        int attempt = 0;
+        while (have < length) {
+            if (cancelled) throw new IllegalStateException("cancelled");
+            HttpURLConnection connection = null;
+            try {
+                connection = open(url, from + have, to);
+                registry.add(connection);
+                int code = connection.getResponseCode();
+                // 只认 206：有的反代对 Range 回 200 加整包，从 from 顺序读会写到错的位置。
+                if (code != 206) throw new IllegalStateException("http " + code);
+                try (InputStream in = connection.getInputStream();
+                     FileOutputStream out = new FileOutputStream(piece, true)) {
+                    byte[] buffer = new byte[256 * 1024];
+                    while (have < length) {
+                        if (cancelled) throw new IllegalStateException("cancelled");
+                        int read = in.read(buffer, 0, (int) Math.min(buffer.length, length - have));
+                        if (read == -1) break;
+                        out.write(buffer, 0, read);
+                        have += read;
+                        written.addAndGet(read);
+                    }
+                    out.flush();
+                }
+                if (have >= length) return;
+                // 服务端提前收尾：这一轮算白跑，从断点再要一次。
+                attempt++;
+            } catch (Exception error) {
+                if (cancelled) throw error;
+                attempt++;
+                if (attempt > 8) throw error;
                 try {
-                    connection = open(url, cursor, to);
-                    registry.add(connection);
-                    int code = connection.getResponseCode();
-                    if (code != 206 && code != 200) throw new IllegalStateException("http " + code);
-                    try (RandomAccessFile partFile = new RandomAccessFile(temp, "rw");
-                         InputStream in = connection.getInputStream()) {
-                        partFile.seek(cursor);
-                        byte[] buffer = new byte[128 * 1024];
-                        while (cursor <= to) {
-                            if (cancelled) throw new IllegalStateException("cancelled");
-                            int read = in.read(buffer, 0, (int) Math.min(buffer.length, to - cursor + 1));
-                            if (read == -1) throw new IllegalStateException("short read");
-                            partFile.write(buffer, 0, read);
-                            cursor += read;
-                            written.addAndGet(read);
-                        }
-                    }
-                    return;
-                } catch (Exception error) {
-                    last = error;
-                    if (cancelled) throw error;
-                } finally {
-                    if (connection != null) {
-                        registry.remove(connection);
-                        connection.disconnect();
-                    }
+                    Thread.sleep(Math.min(1500L, 200L * attempt));
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("cancelled");
+                }
+            } finally {
+                if (connection != null) {
+                    registry.remove(connection);
+                    connection.disconnect();
                 }
             }
-            // 这个源这一段没下完，换下一个源从断点接着下。
         }
-        throw (last != null ? last : new IllegalStateException("range failed"));
+    }
+
+    /** 服务端不支持 Range 时的兜底：一条流下到底，失败最多再来三次。 */
+    private void downloadWhole(String url, String fileName, long total) throws Exception {
+        File piece = partFile(fileName, 0);
+        int attempt = 0;
+        while (true) {
+            if (cancelled) throw new IllegalStateException("cancelled");
+            HttpURLConnection connection = null;
+            try {
+                connection = open(url);
+                activeConnection = connection;
+                try (InputStream in = connection.getInputStream();
+                     FileOutputStream out = new FileOutputStream(piece, false)) {
+                    byte[] buffer = new byte[256 * 1024];
+                    long written = 0L;
+                    long lastEmitAt = 0L;
+                    int read;
+                    while ((read = in.read(buffer)) != -1) {
+                        if (cancelled) throw new IllegalStateException("cancelled");
+                        out.write(buffer, 0, read);
+                        written += read;
+                        long now = System.currentTimeMillis();
+                        if (now - lastEmitAt > 120) {
+                            lastEmitAt = now;
+                            emitProgress(total > 0 ? Math.min(0.999, (double) written / total) : 0.0, written, total);
+                        }
+                    }
+                    out.flush();
+                }
+                if (total > 0 && piece.length() != total) {
+                    throw new IllegalStateException("incomplete download " + piece.length() + "/" + total);
+                }
+                return;
+            } catch (Exception error) {
+                if (cancelled) throw error;
+                attempt++;
+                if (attempt > 3) throw error;
+            } finally {
+                if (connection != null) connection.disconnect();
+                activeConnection = null;
+            }
+        }
+    }
+
+    /** 把各段按顺序拼成完整文件，拼完才删分段。 */
+    private void assemble(String fileName, File temp, long total, int parts) throws Exception {
+        //noinspection ResultOfMethodCallIgnored
+        if (temp.exists()) temp.delete();
+        byte[] buffer = new byte[256 * 1024];
+        try (FileOutputStream out = new FileOutputStream(temp, false)) {
+            for (int lane = 0; lane < parts; lane++) {
+                File piece = partFile(fileName, lane);
+                if (!piece.exists()) throw new IllegalStateException("missing part " + lane);
+                try (java.io.FileInputStream in = new java.io.FileInputStream(piece)) {
+                    int read;
+                    while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+                }
+            }
+            out.flush();
+        }
+        if (total > 0 && temp.length() != total) {
+            throw new IllegalStateException("assemble " + temp.length() + "/" + total);
+        }
+        clearParts(fileName);
     }
 
     /**
      * 按速度从快到慢排序。
      *
      * 以前是一个地址一个地址地量，三四个源光测速就要十几秒；现在所有源同时开测，
-     * 4 秒内谁先量出来谁算数，量不出来的排最后（仍然会试）。
+     * 3 秒内谁先量出来谁算数，量不出来的排最后（仍然会试）。
      */
     private List<String> orderBySpeed(List<String> candidates) {
         List<String> ordered = new ArrayList<>(candidates);
@@ -383,7 +769,7 @@ public class JokeUpdaterPlugin extends Plugin {
             probes.add(thread);
             thread.start();
         }
-        long deadline = System.currentTimeMillis() + 4500;
+        long deadline = System.currentTimeMillis() + 2000;
         for (Thread thread : probes) {
             long left = deadline - System.currentTimeMillis();
             if (left <= 0) break;
@@ -406,13 +792,14 @@ public class JokeUpdaterPlugin extends Plugin {
     private long probeSpeed(String url) {
         HttpURLConnection connection = null;
         try {
-            connection = open(url, 0, 256 * 1024 - 1);
+            // 量 128 KB 就够分快慢了：量 256 KB 在慢源上要白等两秒多。
+            connection = open(url, 0, 128 * 1024 - 1);
             long started = System.currentTimeMillis();
             long got = 0;
-            long deadline = started + 2200;
+            long deadline = started + 1600;
             try (InputStream in = connection.getInputStream()) {
                 byte[] buffer = new byte[32 * 1024];
-                while (got < 256 * 1024 && System.currentTimeMillis() < deadline) {
+                while (got < 128 * 1024 && System.currentTimeMillis() < deadline) {
                     int read = in.read(buffer);
                     if (read == -1) break;
                     got += read;
@@ -465,6 +852,12 @@ public class JokeUpdaterPlugin extends Plugin {
     @PluginMethod
     public void stop(PluginCall call) {
         cancelled = true;
+        dropConnections();
+        call.resolve();
+    }
+
+    /** 把当前所有连接断掉：下载线程会从断点收尾，不会删已下好的分段。 */
+    private void dropConnections() {
         HttpURLConnection connection = activeConnection;
         if (connection != null) {
             try {
@@ -485,7 +878,6 @@ public class JokeUpdaterPlugin extends Plugin {
                 }
             }
         }
-        call.resolve();
     }
 
     /** 缓存里已经下好的安装包：前端重启后可以接着装，不必重下。 */
@@ -494,18 +886,26 @@ public class JokeUpdaterPlugin extends Plugin {
         JSObject result = new JSObject();
         File dir = updateDir();
         File[] files = dir.listFiles();
+        File best = null;
+        PackageInfo bestInfo = null;
         if (files != null) {
             for (File file : files) {
                 if (!file.getName().toLowerCase(Locale.ROOT).endsWith(".apk")) continue;
                 PackageInfo info = archiveInfo(file);
                 if (info == null || !info.packageName.equals(getContext().getPackageName())) continue;
-                result.put("path", file.getAbsolutePath());
-                result.put("size", file.length());
-                result.put("versionCode", info.getLongVersionCode());
-                result.put("versionName", info.versionName == null ? "" : info.versionName);
-                call.resolve(result);
-                return;
+                if (bestInfo == null || info.getLongVersionCode() > bestInfo.getLongVersionCode()) {
+                    best = file;
+                    bestInfo = info;
+                }
             }
+        }
+        if (best != null && bestInfo != null) {
+            result.put("path", best.getAbsolutePath());
+            result.put("size", best.length());
+            result.put("versionCode", bestInfo.getLongVersionCode());
+            result.put("versionName", bestInfo.versionName == null ? "" : bestInfo.versionName);
+            call.resolve(result);
+            return;
         }
         JSObject empty = new JSObject();
         empty.put("path", "");
@@ -539,6 +939,131 @@ public class JokeUpdaterPlugin extends Plugin {
         }
     }
 
+    /**
+     * 先问国内公共 DNS 再连：绕开被污染 / 被劫持的系统解析。
+     *
+     * 只用最朴素的 UDP 查询（A 记录），不引第三方库；一个域名的结果缓存十分钟，
+     * 同一次检查里十几个地址不会重复问。任何一步出问题都退回系统解析，绝不比原来更差。
+     */
+    private static final class BoostDns implements Dns {
+        private static final String[] SERVERS = {"223.5.5.5", "223.6.6.6", "119.29.29.29", "180.76.76.76"};
+        private static final long TTL_MS = 10 * 60 * 1000L;
+        private static final ConcurrentHashMap<String, Entry> CACHE = new ConcurrentHashMap<>();
+
+        private static final class Entry {
+            final List<InetAddress> addresses;
+            final long at;
+
+            Entry(List<InetAddress> addresses, long at) {
+                this.addresses = addresses;
+                this.at = at;
+            }
+        }
+
+        @Override
+        public List<InetAddress> lookup(String hostname) throws UnknownHostException {
+            Entry cached = CACHE.get(hostname);
+            if (cached != null && System.currentTimeMillis() - cached.at < TTL_MS && !cached.addresses.isEmpty()) {
+                return cached.addresses;
+            }
+            List<InetAddress> addresses = new ArrayList<>();
+            for (String server : SERVERS) {
+                addresses = query(server, hostname);
+                if (!addresses.isEmpty()) break;
+            }
+            if (addresses.isEmpty()) {
+                // 公共 DNS 也没结果（可能它自己不通）：交给系统。
+                return Dns.SYSTEM.lookup(hostname);
+            }
+            CACHE.put(hostname, new Entry(addresses, System.currentTimeMillis()));
+            return addresses;
+        }
+
+        /** 一个域名的 A 记录；查不到或超时返回空。 */
+        private static List<InetAddress> query(String server, String hostname) {
+            List<InetAddress> result = new ArrayList<>();
+            DatagramSocket socket = null;
+            try {
+                byte[] packet = buildQuery(hostname);
+                socket = new DatagramSocket();
+                socket.setSoTimeout(1500);
+                socket.send(new DatagramPacket(packet, packet.length, InetAddress.getByName(server), 53));
+                byte[] buffer = new byte[2048];
+                DatagramPacket answer = new DatagramPacket(buffer, buffer.length);
+                socket.receive(answer);
+                result = parseAnswers(answer.getData(), answer.getLength());
+            } catch (Exception ignored) {
+                // 这个服务器不行，换下一个。
+            } finally {
+                if (socket != null) socket.close();
+            }
+            return result;
+        }
+
+        private static byte[] buildQuery(String hostname) {
+            String[] labels = hostname.split("\\.");
+            int size = 12 + hostname.length() + 2 + 4;
+            byte[] out = new byte[size];
+            out[0] = (byte) (System.nanoTime() & 0xFF);
+            out[1] = (byte) ((System.nanoTime() >> 8) & 0xFF);
+            out[2] = 0x01; // 标准查询，期望递归
+            out[5] = 0x01; // QDCOUNT = 1
+            int cursor = 12;
+            for (String label : labels) {
+                byte[] bytes = label.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                out[cursor++] = (byte) bytes.length;
+                System.arraycopy(bytes, 0, out, cursor, bytes.length);
+                cursor += bytes.length;
+            }
+            out[cursor++] = 0;
+            out[cursor++] = 0x00; // QTYPE A
+            out[cursor++] = 0x01;
+            out[cursor++] = 0x00; // QCLASS IN
+            out[cursor] = 0x01;
+            return out;
+        }
+
+        private static List<InetAddress> parseAnswers(byte[] data, int length) {
+            List<InetAddress> result = new ArrayList<>();
+            try {
+                int qdcount = ((data[4] & 0xFF) << 8) | (data[5] & 0xFF);
+                int ancount = ((data[6] & 0xFF) << 8) | (data[7] & 0xFF);
+                if (ancount <= 0) return result;
+                int cursor = 12;
+                for (int i = 0; i < qdcount; i++) {
+                    cursor = skipName(data, cursor, length);
+                    cursor += 4; // QTYPE + QCLASS
+                }
+                for (int i = 0; i < ancount; i++) {
+                    cursor = skipName(data, cursor, length);
+                    int type = ((data[cursor] & 0xFF) << 8) | (data[cursor + 1] & 0xFF);
+                    cursor += 8; // 跳过 CLASS(2) + TTL(4) + ... 读到 RDLENGTH 之前
+                    int rdLength = ((data[cursor] & 0xFF) << 8) | (data[cursor + 1] & 0xFF);
+                    cursor += 2;
+                    if (type == 1 && rdLength == 4) {
+                        byte[] raw = new byte[] {data[cursor], data[cursor + 1], data[cursor + 2], data[cursor + 3]};
+                        result.add(InetAddress.getByAddress(raw));
+                    }
+                    cursor += rdLength;
+                    if (cursor > length) break;
+                }
+            } catch (Exception ignored) {
+                // 包不完整就返回已经拿到的部分。
+            }
+            return result;
+        }
+
+        private static int skipName(byte[] data, int cursor, int length) {
+            while (cursor < length) {
+                int len = data[cursor] & 0xFF;
+                if (len == 0) return cursor + 1;
+                if ((len & 0xC0) == 0xC0) return cursor + 2; // 压缩指针
+                cursor += len + 1;
+            }
+            return cursor;
+        }
+    }
+
     /** 交给系统安装器：ACTION_VIEW + FileProvider，Android 10–16 都走这条。 */
     @PluginMethod
     public void install(PluginCall call) {
@@ -548,11 +1073,15 @@ public class JokeUpdaterPlugin extends Plugin {
                 // 没给路径就从缓存里找上一次下好的包。
                 File dir = updateDir();
                 File[] files = dir.listFiles();
+                PackageInfo newest = null;
                 if (files != null) {
                     for (File file : files) {
-                        if (file.getName().toLowerCase(Locale.ROOT).endsWith(".apk")) {
+                        if (!file.getName().toLowerCase(Locale.ROOT).endsWith(".apk")) continue;
+                        PackageInfo info = archiveInfo(file);
+                        if (info == null) continue;
+                        if (newest == null || info.getLongVersionCode() > newest.getLongVersionCode()) {
+                            newest = info;
                             path = file.getAbsolutePath();
-                            break;
                         }
                     }
                 }

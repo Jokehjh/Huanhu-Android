@@ -25,24 +25,84 @@ export type UpdateManifest = {
     mirrors?: string[];
     /** 安装包的 SHA-256，下完在原生侧核对，防止镜像被换包。 */
     sha256?: string;
-    /** 这一版改了什么，一条一行。 */
+    /**
+     * 这一版改了什么，一条一行。
+     * 写法固定成「新增 / 修复 / 优化 + 具体功能」，是给用户看的话；
+     * 别把开发过程里的原话、内部代号、域名贴进来。
+     */
     notes?: string[];
     /** 发版时间，ISO 字符串，只用于展示。 */
     publishedAt?: string;
 };
 
 export type UpdateCheck =
-    | { ok: true; manifest: UpdateManifest; current: number; newer: boolean }
-    | { ok: false; error: 'unsupported' | 'network' | 'malformed' };
+    /** stale：网络全不通，用的是上一次存下来的清单，可能不是最新。 */
+    | { ok: true; manifest: UpdateManifest; current: number; newer: boolean; stale?: boolean }
+    | { ok: false; error: 'unsupported' | 'network' | 'malformed'; silent?: boolean };
 
-/** 按顺序试的清单地址：站点优先，仓库的 latest 发布兜底。 */
+/**
+ * 清单地址：全部并行拉，取版本号最高的那一份。
+ *
+ * 国内能不能连上，看的不是协议而是这些域名这一跳通不通，而且今天通不代表明天通，
+ * 所以这里不押一个「主站」，而是把所有还活着的入口一次全发出去（单份清单只有 1 KB 出头，
+ * 十几条并发也就几十 KB），任何一条回来就够用：
+ *
+ * - jsDelivr 家族的四个域名（jsdmirror / onmicrosoft 都是国内加速入口，fastly 与 testingcf 走不同节点）
+ *   —— 它们走的是 CDN，比 GitHub 反代快一个量级，排前面；
+ * - 三个 GitHub 反代直接读 raw（反代时会 302 到 raw.githubusercontent，插件在原生侧自己跟跳转）；
+ * - 官网 Pages 与 Releases 的 latest/download 各兜一层，能出国的时候它们最准。
+ *
+ * 顺序只影响「谁先回来」，正确性由「取最高版本号」保证：任何一条给的版本比当前新，就一定真有新版；
+ * 反过来某一条陈旧（CDN 缓存），也不会把整个检查判成「已是最新」。
+ */
 const SOURCES = [
+    // 官网（正式入口）：首页与 update.json 都在这里，任何能上网的设备都打得开。
+    'https://jokehjh.github.io/huanhu/update.json',
+    // 官网仓库的 CDN 缓存副本：GitHub Pages 被墙或被限流时靠它顶上。
+    'https://cdn.jsdmirror.com/gh/Jokehjh/huanhu@main/update.json',
+    'https://jsd.onmicrosoft.cn/gh/Jokehjh/huanhu@main/update.json',
+    'https://fastly.jsdelivr.net/gh/Jokehjh/huanhu@main/update.json',
+    // jsDelivr 家族走 CDN，国内通常比 GitHub 反代快得多。这里用 @latest（对应最新的 tag）
+    // 而不是 @main：@main 的缓存能挂十二小时，实测过停在 0.3.66；@latest 每次发版都会指向新 tag，
+    // 文件内容随之变化，缓存不再成为问题。
+    'https://cdn.jsdmirror.com/gh/Jokehjh/huanhu-site@latest/update.json',
+    'https://jsd.onmicrosoft.cn/gh/Jokehjh/huanhu-site@latest/update.json',
+    'https://fastly.jsdelivr.net/gh/Jokehjh/huanhu-site@latest/update.json',
+    'https://testingcf.jsdelivr.net/gh/Jokehjh/huanhu-site@latest/update.json',
+    'https://cdn.jsdelivr.net/gh/Jokehjh/huanhu-site@latest/update.json',
+    // 三种 GitHub 反代直接读 raw，这几种是「刚推上去就能看到」的，用来兜住 CDN 的缓存期。
+    'https://gh-proxy.com/https://raw.githubusercontent.com/Jokehjh/huanhu-site/main/update.json',
+    'https://ghfast.top/https://raw.githubusercontent.com/Jokehjh/huanhu-site/main/update.json',
+    'https://ghproxy.net/https://raw.githubusercontent.com/Jokehjh/huanhu-site/main/update.json',
+    // 官网 Pages 与 Releases 的 latest/download：能出国时它们最准。
     'https://jokehjh.github.io/huanhu-site/update.json',
-    'https://cdn.jsdelivr.net/gh/Jokehjh/huanhu-site@main/update.json',
     'https://github.com/Jokehjh/Huanhu-Android/releases/latest/download/update.json',
+    // @main 留一条：其它都失手时它至少能答出个版本，哪怕稍旧。
+    'https://cdn.jsdelivr.net/gh/Jokehjh/huanhu-site@main/update.json',
 ];
 
-const FETCH_TIMEOUT_MS = 12000;
+// 一份清单 1 KB 出头，正常一两秒就回来；六秒还没回来的源基本就是这一跳不通了。
+const FETCH_TIMEOUT_MS = 4000;
+/** 上一次成功拿到的清单：所有地址都不通时用它顶上，总比一句「连不上」有用。 */
+const CACHE_KEY = 'huanhu_update_manifest_v2';
+/** 只要成功连过一次服务器，就记下来：之后偶发的失败不再弹「连不上」。 */
+const SEEN_KEY = 'huanhu_update_seen_v1';
+/** 缓存还新鲜（10 分钟）时直接用它答复，设置页瞬间出结果，后台照样刷新。 */
+const FRESH_MS = 10 * 60 * 1000;
+const everConnected = (): boolean => {
+    try { return localStorage.getItem(SEEN_KEY) === '1'; } catch { return false; }
+};
+const markConnected = (): void => {
+    try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* 存不下不影响更新 */ }
+};
+/** 官网安装包在仓库的 assets/ 目录下，版本号在文件名里，所以这三种地址可以按文件名直接拼出来。 */
+const ASSET_BASES = [
+    'https://jokehjh.github.io/huanhu/assets/',
+    'https://cdn.jsdelivr.net/gh/Jokehjh/huanhu@main/assets/',
+    'https://cdn.jsdmirror.com/gh/Jokehjh/huanhu-site@main/assets/',
+    'https://jsd.onmicrosoft.cn/gh/Jokehjh/huanhu-site@main/assets/',
+    'https://fastly.jsdelivr.net/gh/Jokehjh/huanhu-site@main/assets/',
+];
 
 type ApkUpdaterApi = {
     getInstalledVersion: () => Promise<{ version?: { code?: number; name?: string } }>;
@@ -62,6 +122,10 @@ type JokeUpdaterApi = {
     openInstallSettings: () => Promise<void>;
     stop: () => Promise<void>;
     downloaded: () => Promise<{ path?: string; versionCode?: number }>;
+    /** 当前安装的版本：直接问系统，不再依赖 cordova 插件有没有注入成功。 */
+    version?: () => Promise<{ versionCode?: number; versionName?: string }>;
+    /** 原生侧并发取清单：绕开 WebView 的 DNS 与 CORS，每条地址各自短超时。 */
+    fetchManifest?: (options: { urls: string[]; timeoutMs?: number }) => Promise<{ items?: { url?: string; body?: string }[]; ms?: number }>;
     addListener: (event: 'downloadProgress', handler: (data: { progress?: number }) => void) => Promise<{ remove: () => void }>;
 };
 
@@ -103,34 +167,55 @@ const normalize = (raw: unknown): UpdateManifest | null => {
     const item = raw as Record<string, unknown>;
     const version = text(item.version);
     const versionCode = Number(item.versionCode ?? item.version_code ?? item.code);
-    const apk = httpsOrEmpty(item.apk ?? item.url);
+    // 清单里的 apk 可能只写文件名（官网那份就是这样，真正的直链在 url 或由镜像基址拼出来）。
+    // 以前这里直接 httpsOrEmpty(item.apk)，文件名过不了 https 校验，整份清单被判成坏的，
+    // 于是「官网明明有新版、软件里却查不到」。现在三种写法都认。
+    const apkField = text(item.apk);
+    const urlField = text(item.url);
+    const bareFile = /^[A-Za-z0-9._-]+\.apk$/i.test(apkField) ? apkField
+        : (/^[A-Za-z0-9._-]+\.apk$/i.test(urlField) ? urlField : '');
+    const apk = httpsOrEmpty(urlField) || httpsOrEmpty(apkField)
+        || (bareFile ? `${ASSET_BASES[0]}${bareFile}` : '');
     const size = Number(item.size ?? 0);
     if (!version || !Number.isFinite(versionCode) || versionCode <= 0 || !apk) return null;
     const notes = Array.isArray(item.notes)
         ? item.notes.filter((line): line is string => typeof line === 'string' && line.trim().length > 0).slice(0, 12)
         : [];
+    // 备用地址与校验值必须跟着清单一起带上：以前这里只挑了 apk/size/notes，mirrors 和 sha256 被丢掉了，
+    // 于是下载只剩清单里那一个主地址，主地址连不上就报「下载失败」，也没有校验。
+    const mirrors = Array.isArray(item.mirrors)
+        ? item.mirrors
+            .map((entry) => httpsOrEmpty(entry))
+            .filter((entry): entry is string => Boolean(entry) && entry !== apk)
+            .filter((entry, index, all) => all.indexOf(entry) === index)
+            .slice(0, 6)
+        : [];
+    const sha = text(item.sha256).toLowerCase();
     return {
         version,
         versionCode: Math.round(versionCode),
         apk,
         size: Number.isFinite(size) && size > 0 ? Math.round(size) : 0,
+        mirrors,
+        sha256: /^[0-9a-f]{64}$/.test(sha) ? sha : undefined,
         notes,
         publishedAt: text(item.publishedAt) || undefined,
     };
 };
 
-const fetchManifest = async (url: string): Promise<UpdateManifest | null> => {
+/** 一条地址的兜底拉法：没有原生通道时（网页版、桌面版）走浏览器的 fetch。 */
+const fetchText = async (url: string): Promise<string | null> => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
     try {
-        // 同一个地址每次都当新的读：CDN 缓存十分钟，不能让「检查更新」卡在旧清单上。
+        // 同一个地址每次都当新的读：CDN 可能缓存几分钟，不能让「检查更新」卡在旧清单上。
         const response = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, {
             cache: 'no-store',
             signal: controller.signal,
             headers: { accept: 'application/json' },
         });
         if (!response.ok) return null;
-        return normalize(await response.json());
+        return await response.text();
     } catch {
         return null;
     } finally {
@@ -138,7 +223,80 @@ const fetchManifest = async (url: string): Promise<UpdateManifest | null> => {
     }
 };
 
+/**
+ * 同时问所有地址，拿回能解析的清单。
+ *
+ * 原生通道（JokeUpdater.fetchManifest）先跑：它在 Java 侧并发开连接，每条地址各自 6 秒超时，
+ * 不受 WebView 的 DNS 缓存和跨域限制，也不受「页面在后台被限流」影响；
+ * 原生通道不可用时退回浏览器 fetch，逻辑一样。
+ */
+const collectManifests = async (): Promise<UpdateManifest[]> => {
+    const native = nativeUpdater();
+    const bodies: string[] = [];
+    if (native?.fetchManifest) {
+        try {
+            const answer = await native.fetchManifest({ urls: SOURCES, timeoutMs: FETCH_TIMEOUT_MS });
+            for (const item of answer?.items ?? []) {
+                const body = typeof item?.body === 'string' ? item.body : '';
+                if (body) bodies.push(body);
+            }
+        } catch {
+            // 原生通道自己出错就交给下面的 fetch。
+        }
+    }
+    if (!bodies.length) {
+        const texts = await Promise.all(SOURCES.map((source) => fetchText(source)));
+        for (const body of texts) if (body) bodies.push(body);
+    }
+    const manifests: UpdateManifest[] = [];
+    for (const body of bodies) {
+        try {
+            const parsed = normalize(JSON.parse(body) as unknown);
+            if (parsed) manifests.push(parsed);
+        } catch {
+            // 这一条不是 JSON（多半是被网关换成了错误页），跳过。
+        }
+    }
+    return manifests;
+};
+
+type CachedManifest = { manifest: UpdateManifest; savedAt: number };
+
+const readCache = (): CachedManifest | null => {
+    try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw) as CachedManifest;
+        const manifest = normalize(parsed?.manifest);
+        if (!manifest || !Number.isFinite(Number(parsed?.savedAt))) return null;
+        return { manifest, savedAt: Number(parsed.savedAt) };
+    } catch {
+        return null;
+    }
+};
+
+const writeCache = (manifest: UpdateManifest): void => {
+    try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ manifest, savedAt: Date.now() }));
+    } catch {
+        // 存不下就算了，下次再取。
+    }
+};
+
 export const installedVersionCode = async (): Promise<number> => {
+    // 这里以前只问 cordova 的 ApkUpdater。它要是没注入成功，返回值就是 0，
+    // 于是任何清单都比 0 大 —— 界面永远显示「有新版本」，用户就一直在下同一个包。
+    // 现在先问自带原生插件的 version()（直接读系统 PackageManager），它最靠得住。
+    const native = nativeUpdater();
+    if (native?.version) {
+        try {
+            const local = await native.version();
+            const code = Number(local?.versionCode);
+            if (Number.isFinite(code) && code > 0) return code;
+        } catch {
+            // 继续往下试。
+        }
+    }
     const api = updater();
     if (!api) return 0;
     try {
@@ -150,20 +308,73 @@ export const installedVersionCode = async (): Promise<number> => {
     }
 };
 
-export const checkForUpdate = async (): Promise<UpdateCheck> => {
+/** 中止正在进行的下载：断掉连接，已下好的分段留在缓存里，下次从断点接着下。 */
+export const stopDownload = async (): Promise<void> => {
+    const native = nativeUpdater();
+    if (native) {
+        try {
+            await native.stop();
+        } catch {
+            // 没在下载就不用管。
+        }
+        return;
+    }
+    const api = updater();
+    if (api?.stop) {
+        try {
+            await api.stop();
+        } catch {
+            // 同上。
+        }
+    }
+};
+
+export const checkForUpdate = async (options?: { force?: boolean }): Promise<UpdateCheck> => {
     if (!isUpdateSupported()) return { ok: false, error: 'unsupported' };
     const current = await installedVersionCode();
-    // 拿到的第一份清单当兜底：两个源都说没新版，就是真的没新版（不是清单坏了）。
-    let reachable: UpdateManifest | null = null;
-    for (const source of SOURCES) {
-        const manifest = await fetchManifest(source);
-        if (!manifest) continue;
-        if (!reachable) reachable = manifest;
-        // 版本号低于等于当前就是没有新版；更高才算数，避免两个源里有个旧的把新的盖掉。
-        if (manifest.versionCode > current) return { ok: true, manifest, current, newer: true };
+    // 刚查过就用缓存直接答复：进设置页不再等那几秒网络。手点「检查」时仍然跑真网络。
+    if (!options?.force) {
+        const fresh = readCache();
+        if (fresh && Date.now() - fresh.savedAt < FRESH_MS) {
+            return {
+                ok: true,
+                manifest: fresh.manifest,
+                current,
+                newer: fresh.manifest.versionCode > current,
+            };
+        }
     }
-    if (reachable) return { ok: true, manifest: reachable, current, newer: false };
-    return { ok: false, error: 'network' };
+    // 十几条通道同时拉，取版本号最高的那一份。
+    //
+    // 这里原来是一条一条试、取「第一个比当前版本高的」：主站 github.io 在国内经常连不上，
+    // 就会退到 jsDelivr —— 而 jsDelivr 对 @main 分支的文件缓存很久（实测停在 0.3.6），
+    // 再退到 GitHub latest 那条也停过 0.3.2。旧清单的版本号不高于当前，于是整个检查
+    // 返回「已是最新」，软件里就永远看不到新版。并行取最大值以后，任何一条通道陈旧都拖不住更新。
+    let manifests = await collectManifests();
+    if (!manifests.length) {
+        // 一轮全灭多半是这一瞬间网络抖动或 DNS 刚恢复：等半秒再问一遍，别让用户手点第二次。
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        manifests = await collectManifests();
+    }
+    if (!manifests.length) {
+        // 一条都没回来：用上一次存下的清单顶上（有就还能提示新版，没有才报网络不通）。
+        const cached = readCache();
+        if (cached) {
+            return {
+                ok: true,
+                manifest: cached.manifest,
+                current,
+                newer: cached.manifest.versionCode > current,
+                stale: true,
+            };
+        }
+        // 连过服务器的人，这里不再给红字「连不上」：静默收场，下次自己再试。
+        return { ok: false, error: 'network', silent: everConnected() };
+    }
+    const best = manifests.reduce((a, b) => (b.versionCode > a.versionCode ? b : a));
+    writeCache(best);
+    markConnected();
+    return { ok: true, manifest: best, current, newer: best.versionCode > current };
 };
 
 export const downloadUpdate = async (
@@ -172,6 +383,9 @@ export const downloadUpdate = async (
 ): Promise<{ ok: boolean; error?: string }> => {
     const native = nativeUpdater();
     if (native) {
+        // 上一笔（可能还卡在某个慢源上）先停掉：两个下载线程同时写同一个 .part 文件，
+        // 拼出来的包一定是坏的，校验不过又得重下。
+        await stopDownload();
         let listener: { remove: () => void } | null = null;
         try {
             listener = await native.addListener('downloadProgress', (event) => {
@@ -179,13 +393,22 @@ export const downloadUpdate = async (
                 if (Number.isFinite(value)) onProgress(Math.min(1, Math.max(0, value)));
             });
             const fileName = manifest.apk.split('/').pop() || 'huanhu-update.apk';
+            // 安装包同时躺在官网仓库的 assets/ 里，文件名带版本号，所以可以从文件名直接拼出
+            // jsDelivr 的直链。它们在国内是 CDN 节点，通常比 GitHub 反代快好几倍，
+            // 放在 mirrors 最前面：分段下载会先量速，快的源优先，慢的只在快源失手时兜底。
+            const derived = /^[A-Za-z0-9._-]+\.apk$/i.test(fileName)
+                ? ASSET_BASES.map((base) => `${base}${fileName}`)
+                : [];
+            const mirrorList = Array.from(new Set([...derived, ...(manifest.mirrors ?? [])]))
+                .filter((entry) => entry !== manifest.apk)
+                .slice(0, 8);
             // 6 条连接并行取段，并且不同段走不同镜像：单个连接在 GitHub Pages 上常常只有一两百 KB/s，
             // 把几份带宽叠起来才够用。
             const result = await native.download({
                 url: manifest.apk,
-                urls: manifest.mirrors,
+                urls: mirrorList,
                 fileName,
-                lanes: 6,
+                lanes: 8,
                 sha256: manifest.sha256,
             });
             downloadedApkPath = result?.path || '';

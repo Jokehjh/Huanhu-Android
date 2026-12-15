@@ -10,6 +10,7 @@ import {
     installDownloaded,
     isUpdateSupported,
     openInstallSettings,
+    stopDownload,
     waitForDownloadedVersion,
     type UpdateManifest,
 } from '../../services/appUpdate/updateChannel';
@@ -35,16 +36,24 @@ export const AboutUpdateRow: React.FC = () => {
     const { t } = useTranslation();
     const supported = isUpdateSupported();
     const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
+    // 这次检查是不是全部通道都没通、用的是上次存下的清单：是的话在下面补一句说明。
+    const [stale, setStale] = useState(false);
     const mounted = useRef(true);
     // 每次检查拿一个号，只认最后发起的那一次，避免手点和静默检查的结论互相覆盖。
     const attempt = useRef(0);
     // 下载任务可能在进度 100% 后仍在解析 APK；用序号和安装标记防止旧回调覆盖新状态。
     const downloadSeq = useRef(0);
     const installStarted = useRef(false);
+    // 真的有一笔下载在跑吗：按钮虽然藏起来了，但「检查更新」或离开页面时得知道要先停掉它。
+    const downloading = useRef(false);
 
     useEffect(() => {
         mounted.current = true;
-        return () => { mounted.current = false; };
+        return () => {
+            mounted.current = false;
+            // 页面关了就别继续占着网络：分段都留在缓存里，下次进来接着下。
+            if (downloading.current) void stopDownload();
+        };
     }, []);
 
     // 从系统安装器返回时，把「正在打开安装器」恢复成可再次点击的就绪态。
@@ -63,18 +72,26 @@ export const AboutUpdateRow: React.FC = () => {
 
     const check = useCallback(async (manual: boolean) => {
         if (!supported) return;
+        if (downloading.current) {
+            downloading.current = false;
+            await stopDownload();
+        }
         const token = ++attempt.current;
         downloadSeq.current += 1;
         installStarted.current = false;
         if (manual) setPhase({ kind: 'checking' });
-        const answer = await checkForUpdate();
+        const answer = await checkForUpdate({ force: manual });
         if (!mounted.current || token !== attempt.current) return;
         if (!answer.ok) {
-            // 静默那一次失败就当没发生过，别一进设置页就挂个红点。
-            if (manual) setPhase({ kind: 'error', reason: answer.error === 'unsupported' ? 'network' : answer.error });
-            else setPhase({ kind: 'idle' });
+            // 只要这台机器连上过服务器，就绝不再甩一句「连不上」：静默回 idle，手点重试即可。
+            if (manual && !answer.silent) {
+                setPhase({ kind: 'error', reason: answer.error === 'unsupported' ? 'network' : answer.error });
+            } else {
+                setPhase({ kind: 'idle' });
+            }
             return;
         }
+        setStale(Boolean(answer.stale));
         if (!answer.newer) { setPhase({ kind: 'latest' }); return; }
         // 上次下到一半的包还在，就直接给「安装更新」。
         const downloaded = await downloadedVersionCode();
@@ -122,8 +139,11 @@ export const AboutUpdateRow: React.FC = () => {
     }, [install]);
 
     const startDownload = async (manifest: UpdateManifest) => {
+        // 正在下就别再开一笔：两笔同时跑等于把同一个文件写两遍。
+        if (downloading.current) return;
         const seq = ++downloadSeq.current;
         installStarted.current = false;
+        downloading.current = true;
         setPhase({ kind: 'downloading', manifest, progress: 0 });
 
         let fullProgressTimer: number | undefined;
@@ -144,6 +164,7 @@ export const AboutUpdateRow: React.FC = () => {
         });
 
         if (fullProgressTimer !== undefined) window.clearTimeout(fullProgressTimer);
+        downloading.current = false;
         if (!mounted.current || seq !== downloadSeq.current || installStarted.current) return;
 
         if (result.ok) {
@@ -234,6 +255,9 @@ export const AboutUpdateRow: React.FC = () => {
                         <div className="pt-2">
                             <Progress value={phase.progress}>{`${Math.round(phase.progress * 100)}%`}</Progress>
                         </div>
+                    ) : null}
+                    {stale && phase.kind === 'available' ? (
+                        <p className="pt-1 text-xs leading-[19px] text-[color:var(--st-t3)]">{t('about.updateOfflineNote')}</p>
                     ) : null}
                     {manifest && manifest.notes && manifest.notes.length > 0 && phase.kind !== 'downloading' ? (
                         <ul className="flex flex-col gap-1 pt-1 text-xs leading-[19px] text-[color:var(--st-t2)]">
