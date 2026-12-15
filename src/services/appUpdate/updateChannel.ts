@@ -122,6 +122,8 @@ type JokeUpdaterApi = {
     openInstallSettings: () => Promise<void>;
     stop: () => Promise<void>;
     downloaded: () => Promise<{ path?: string; versionCode?: number }>;
+    /** 兜底：把安装包交给系统浏览器/下载器下（它自己有续传，不会卡在应用里）。 */
+    openUrl?: (options: { url: string }) => Promise<void>;
     /** 当前安装的版本：直接问系统，不再依赖 cordova 插件有没有注入成功。 */
     version?: () => Promise<{ versionCode?: number; versionName?: string }>;
     /** 原生侧并发取清单：绕开 WebView 的 DNS 与 CORS，每条地址各自短超时。 */
@@ -308,6 +310,25 @@ export const installedVersionCode = async (): Promise<number> => {
     }
 };
 
+/** 把安装包丢给系统浏览器下载：应用内通道彻底不行时的最后一条路。 */
+export const openDownloadInBrowser = async (url: string): Promise<boolean> => {
+    const native = nativeUpdater();
+    if (native?.openUrl) {
+        try {
+            await native.openUrl({ url });
+            return true;
+        } catch {
+            // 继续用 window.open 试。
+        }
+    }
+    try {
+        window.open(url, '_blank', 'noopener');
+        return true;
+    } catch {
+        return false;
+    }
+};
+
 /** 中止正在进行的下载：断掉连接，已下好的分段留在缓存里，下次从断点接着下。 */
 export const stopDownload = async (): Promise<void> => {
     const native = nativeUpdater();
@@ -388,9 +409,15 @@ export const downloadUpdate = async (
         await stopDownload();
         let listener: { remove: () => void } | null = null;
         try {
+            // 进度只增不减：底层万一换源/重试，界面也不会出现「100% 又跳回 1%」。
+            let shown = 0;
             listener = await native.addListener('downloadProgress', (event) => {
                 const value = Number(event?.progress);
-                if (Number.isFinite(value)) onProgress(Math.min(1, Math.max(0, value)));
+                if (!Number.isFinite(value)) return;
+                const next = Math.min(1, Math.max(0, value));
+                if (next <= shown) return;
+                shown = next;
+                onProgress(next);
             });
             const fileName = manifest.apk.split('/').pop() || 'huanhu-update.apk';
             // 安装包同时躺在官网仓库的 assets/ 里，文件名带版本号，所以可以从文件名直接拼出

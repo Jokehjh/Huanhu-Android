@@ -9,6 +9,7 @@ import {
     downloadedVersionCode,
     installDownloaded,
     isUpdateSupported,
+    openDownloadInBrowser,
     openInstallSettings,
     stopDownload,
     waitForDownloadedVersion,
@@ -28,7 +29,7 @@ type Phase =
     | { kind: 'ready'; manifest: UpdateManifest }
     | { kind: 'installing'; manifest: UpdateManifest }
     | { kind: 'permission'; manifest: UpdateManifest }
-    | { kind: 'error'; reason: 'network' | 'malformed' | 'download' | 'install' };
+    | { kind: 'error'; reason: 'network' | 'malformed' | 'download' | 'install'; manifest?: UpdateManifest };
 
 const megabytes = (bytes: number): string => (bytes > 0 ? `${(bytes / 1048576).toFixed(1)} MB` : '');
 
@@ -179,7 +180,7 @@ export const AboutUpdateRow: React.FC = () => {
             void install(manifest);
             return;
         }
-        setPhase({ kind: 'error', reason: 'download' });
+        setPhase({ kind: 'error', reason: 'download', manifest });
     };
 
     if (!supported) {
@@ -187,6 +188,7 @@ export const AboutUpdateRow: React.FC = () => {
     }
 
     const manifest = phase.kind === 'available'
+        || phase.kind === 'error'
         || phase.kind === 'downloading'
         || phase.kind === 'ready'
         || phase.kind === 'installing'
@@ -235,6 +237,14 @@ export const AboutUpdateRow: React.FC = () => {
             return (
                 <Button icon={Download} variant="primary" onClick={() => void requestPermissionAndInstall(phase.manifest)}>
                     {t('about.updateOpenSettings')}
+                </Button>
+            );
+        }
+        if (phase.kind === 'error' && phase.manifest) {
+            // 应用内下载走不通时，把包交给系统浏览器：系统下载器自己有续传，不会再出现「下到 100% 又归零」。
+            return (
+                <Button icon={Download} variant="primary" onClick={() => void openDownloadInBrowser(phase.manifest?.apk || '')}>
+                    {t('about.updateBrowser', { defaultValue: '用浏览器下载' })}
                 </Button>
             );
         }

@@ -912,6 +912,24 @@ public class JokeUpdaterPlugin extends Plugin {
         call.resolve(empty);
     }
 
+    /** 兜底：把安装包交给系统浏览器/下载器去下。系统下载器有断点续传，也不会卡在应用里。 */
+    @PluginMethod
+    public void openUrl(PluginCall call) {
+        String url = call.getString("url");
+        if (url == null || url.isEmpty() || !url.startsWith("https://")) {
+            call.reject("bad url");
+            return;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+            call.resolve();
+        } catch (Exception error) {
+            call.reject(error.getMessage() == null ? error.toString() : error.getMessage());
+        }
+    }
+
     /** Android 8 起安装未知应用是独立开关，先问系统，别等安装器静默失败。 */
     @PluginMethod
     public void canInstall(PluginCall call) {
