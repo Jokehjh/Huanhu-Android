@@ -9030,12 +9030,14 @@ export default {
     "updatePermission": "请允许安装未知应用，授权后会自动继续",
     "updateOpenSettings": "打开安装权限",
     "updateRetry": "重试",
-    "updateOfflineNote": "这次所有更新地址都没连上，下面是上次记下的版本；官网同样能找到最新安装包。",
+    "updateOfflineNote": "这次没连上更新地址，下面是上次记下的版本。",
+    "updateReinstall": "再试一次安装",
+    "updateRedownload": "接着下载",
     "updateError": {
-      "network": "连不上更新服务器",
-      "malformed": "服务器上没有可用的版本信息",
-      "download": "下载失败，检查网络后重试",
-      "install": "安装没有完成，可能没给「安装未知应用」权限"
+      "network": "网络没通，稍后再试一次",
+      "malformed": "更新信息还没同步好，稍后再试",
+      "download": "网络断了，点一下接着下",
+      "install": "还差最后一步，再点一次安装"
     },
     "contentCopyrightHint": "歌曲、歌词、封面等内容的版权归各权利人所有；本应用不提供任何内容，只作为播放与展示工具。许可证全文见 ",
   },

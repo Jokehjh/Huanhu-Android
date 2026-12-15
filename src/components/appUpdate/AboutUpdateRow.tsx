@@ -9,7 +9,6 @@ import {
     downloadedVersionCode,
     installDownloaded,
     isUpdateSupported,
-    openDownloadInBrowser,
     openInstallSettings,
     stopDownload,
     waitForDownloadedVersion,
@@ -256,10 +255,18 @@ export const AboutUpdateRow: React.FC = () => {
             );
         }
         if (phase.kind === 'error' && phase.manifest) {
-            // 应用内下载走不通时，把包交给系统浏览器：系统下载器自己有续传，不会再出现「下到 100% 又归零」。
+            // 包已经下好、只是没装起来：再拉一次系统安装器，不用重下 19MB。
+            if (phase.reason === 'install') {
+                return (
+                    <Button icon={Download} variant="primary" onClick={() => void install(phase.manifest as UpdateManifest)}>
+                        {t('about.updateReinstall', { defaultValue: '再试一次安装' })}
+                    </Button>
+                );
+            }
+            // 没下完就再来一遍：已下的字节还在，这一遍从断点接着下，不会回到 0。
             return (
-                <Button icon={Download} variant="primary" onClick={() => void openDownloadInBrowser(phase.manifest?.apk || '')}>
-                    {t('about.updateBrowser', { defaultValue: '用浏览器下载' })}
+                <Button icon={RefreshCw} onClick={() => void startDownload(phase.manifest as UpdateManifest)}>
+                    {t('about.updateRedownload', { defaultValue: '接着下载' })}
                 </Button>
             );
         }
@@ -279,14 +286,6 @@ export const AboutUpdateRow: React.FC = () => {
                     {phase.kind === 'downloading' ? (
                         <div className="pt-2">
                             <Progress value={phase.progress}>{`${Math.round(phase.progress * 100)}%`}</Progress>
-                            {/* 进度条下面常备一条手工出路：应用内通道要是卡住，点这里直接交给系统下载器。 */}
-                            <button
-                                type="button"
-                                onClick={() => void openDownloadInBrowser(phase.manifest.apk)}
-                                className="pt-1.5 text-xs leading-[19px] text-[color:var(--st-t3)] underline-offset-2 hover:underline"
-                            >
-                                {t('about.updateTooSlow', { defaultValue: '太慢或卡住了？用浏览器下载' })}
-                            </button>
                         </div>
                     ) : null}
                     {stale && phase.kind === 'available' ? (

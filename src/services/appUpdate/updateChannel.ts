@@ -409,14 +409,13 @@ export const downloadUpdate = async (
         await stopDownload();
         let listener: { remove: () => void } | null = null;
         try {
-            // 进度抖动挡掉（1% 以内的小回落不重算），但换源真的从头再下时如实显示，
-            // 不然界面会停在 100% 骗人。
+            // 进度只往前：换源重下时底层会从 0 再报一遍，界面照原样显示就成了「进度条蹦迪」。
             let shown = 0;
             listener = await native.addListener('downloadProgress', (event) => {
                 const value = Number(event?.progress);
                 if (!Number.isFinite(value)) return;
                 const next = Math.min(1, Math.max(0, value));
-                if (next <= shown && shown - next < 0.01) return;
+                if (next <= shown) return;
                 shown = next;
                 onProgress(next);
             });
@@ -440,6 +439,9 @@ export const downloadUpdate = async (
                 fileName,
                 lanes: 1,
                 sha256: manifest.sha256,
+                // 让原生自己记下「这是第几版」：国产 ROM 解析 APK 偶尔返回空，
+                // 靠解析认包就会一直认不出、卡在 100%。
+                versionCode: manifest.versionCode,
             });
             downloadedApkPath = result?.path || '';
             onProgress(1);

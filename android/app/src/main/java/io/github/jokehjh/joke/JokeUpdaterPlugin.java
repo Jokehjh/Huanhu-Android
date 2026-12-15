@@ -65,6 +65,8 @@ public class JokeUpdaterPlugin extends Plugin {
 
     /** 取清单用的客户端：自定义 DNS（见 BoostDns），连接与读都只给 6 秒。 */
     private volatile OkHttpClient manifestClient = null;
+    /** 下载用的客户端：同一个 BoostDns，超时给得宽（整包 19MB 要慢慢下）。 */
+    private volatile OkHttpClient downloadClient = null;
 
     private volatile boolean cancelled = false;
     private volatile Thread downloadThread = null;
@@ -73,7 +75,9 @@ public class JokeUpdaterPlugin extends Plugin {
     private volatile List<HttpURLConnection> activeConnections = null;
 
     private File updateDir() {
-        File dir = new File(getContext().getCacheDir(), DIR_NAME);
+        // 放 files/ 而不是 cache/：cache 目录在存储紧张时会被系统整目录清掉，
+        // 表现就是「下到 100% 然后文件没了、装不上」。
+        File dir = new File(getContext().getFilesDir(), DIR_NAME);
         if (!dir.exists()) {
             //noinspection ResultOfMethodCallIgnored
             dir.mkdirs();
@@ -272,6 +276,139 @@ public class JokeUpdaterPlugin extends Plugin {
         }
     }
 
+    /**
+     * 下载用的客户端：和取清单用的是同一套 BoostDns（公共 DNS 直查）。
+     *
+     * 为什么下载也要换过来：清单能拿到、包却下不动，最常见的解释就是 HttpURLConnection 走系统 DNS，
+     * 解析到的是被污染或很差的节点，一会儿通一会儿断；取清单这边早就换成 BoostDns，所以它一直是好的。
+     * 现在下载走同一条路：OkHttp + BoostDns + 长读超时 + 自动重试连接。
+     */
+    private OkHttpClient downloadClient() {
+        OkHttpClient client = downloadClient;
+        if (client != null) return client;
+        synchronized (this) {
+            if (downloadClient == null) {
+                downloadClient = new OkHttpClient.Builder()
+                        .dns(new BoostDns())
+                        .connectTimeout(15, TimeUnit.SECONDS)
+                        .readTimeout(30, TimeUnit.SECONDS)
+                        .writeTimeout(30, TimeUnit.SECONDS)
+                        .retryOnConnectionFailure(true)
+                        .followRedirects(true)
+                        .followSslRedirects(true)
+                        .build();
+            }
+            return downloadClient;
+        }
+    }
+
+    /** 问一下总长度（HEAD）。问不到就返回 -1，下载按「下完为止」处理。 */
+    private long contentLengthOkHttp(String url) {
+        try {
+            Request request = new Request.Builder().url(url).head()
+                    .header("User-Agent", "Huanhu-Android-Updater")
+                    .build();
+            try (Response response = downloadClient().newCall(request).execute()) {
+                if (!response.isSuccessful()) return -1;
+                ResponseBody body = response.body();
+                if (body == null) return -1;
+                long length = body.contentLength();
+                return length > 0 ? length : -1;
+            }
+        } catch (Exception ignored) {
+            return -1;
+        }
+    }
+
+    /**
+     * 一条流把整包下下来，写到 .part0；断了就从盘上已有的字节接着要（Range）。
+     * 返回落盘的字节数。total &lt;= 0 表示长度未知，下完为止。
+     */
+    private long downloadViaOkHttp(String url, String fileName, long total) throws Exception {
+        File piece = partFile(fileName, 0);
+        long have = piece.exists() ? piece.length() : 0L;
+        if (total > 0 && have > total) {
+            //noinspection ResultOfMethodCallIgnored
+            piece.delete();
+            have = 0L;
+        }
+        long known = total;
+        int attempt = 0;
+        while (true) {
+            if (cancelled) throw new IllegalStateException("cancelled");
+            if (known > 0 && have >= known) break;
+            Response response = null;
+            try {
+                Request.Builder builder = new Request.Builder()
+                        .url(url)
+                        .header("User-Agent", "Huanhu-Android-Updater")
+                        .header("Accept", "*/*")
+                        .header("Accept-Encoding", "identity");
+                if (have > 0) builder.header("Range", "bytes=" + have + "-");
+                response = downloadClient().newCall(builder.build()).execute();
+                int code = response.code();
+                if (code != 200 && code != 206) throw new IllegalStateException("http " + code);
+                ResponseBody body = response.body();
+                if (body == null) throw new IllegalStateException("empty body");
+                // HEAD 拿不到长度（jsDelivr 就不回 HEAD 的 Content-Length）时，用这条流的长度：
+                // 不知道总长，进度条就只能是 0，直到下完才跳 100%。
+                if (known <= 0) {
+                    long declared = body.contentLength();
+                    if (declared > 0) known = declared;
+                }
+                // 只有源认这个 Range（206）才敢往后追加；回了 200 说明它给的是整包，从头写。
+                boolean append = have > 0 && code == 206;
+                if (!append) have = 0L;
+                long written = have;
+                long lastEmit = 0L;
+                try (InputStream in = body.byteStream();
+                     FileOutputStream out = new FileOutputStream(piece, append)) {
+                    byte[] buffer = new byte[256 * 1024];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) {
+                        if (cancelled) throw new IllegalStateException("cancelled");
+                        out.write(buffer, 0, read);
+                        written += read;
+                        long now = System.currentTimeMillis();
+                        if (now - lastEmit > 120) {
+                            lastEmit = now;
+                            emitProgress(known > 0 ? Math.min(0.999, (double) written / known) : 0.0, written, known);
+                        }
+                    }
+                    out.flush();
+                }
+                have = written;
+                if (known <= 0) {
+                    // 长度未知：这一遍就是全部。
+                    known = have;
+                    break;
+                }
+                if (have >= known) break;
+                attempt++;
+                if (attempt > 3) throw new IllegalStateException("incomplete download " + have + "/" + known);
+            } catch (Exception error) {
+                if (cancelled) throw error;
+                attempt++;
+                if (attempt > 3) throw error;
+                have = piece.exists() ? piece.length() : 0L;
+                if (known > 0 && have > known) {
+                    //noinspection ResultOfMethodCallIgnored
+                    piece.delete();
+                    have = 0L;
+                }
+                try {
+                    Thread.sleep(300L * attempt);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("cancelled");
+                }
+            } finally {
+                if (response != null) response.close();
+            }
+        }
+        return piece.exists() ? piece.length() : 0L;
+    }
+
     private String readTextJava(String url, int limit) {
         HttpURLConnection connection = null;
         try {
@@ -333,6 +470,8 @@ public class JokeUpdaterPlugin extends Plugin {
         int lanes = call.getInt("lanes", 6);
         lanes = Math.max(1, Math.min(8, lanes));
         String expectedSha = call.getString("sha256");
+        // 清单里的目标版本号：下完直接记下来，之后认包不必再解析 APK。
+        long expectedCode = call.getLong("versionCode") == null ? 0L : call.getLong("versionCode");
         // 上一笔还在跑就先把连接断掉、等它收尾：两个线程写同一个 .part 文件会把包写坏。
         Thread running = downloadThread;
         if (running != null && running.isAlive()) {
@@ -347,12 +486,12 @@ public class JokeUpdaterPlugin extends Plugin {
         cancelled = false;
         final int laneCount = lanes;
         final String sha = expectedSha == null ? "" : expectedSha.trim().toLowerCase(Locale.ROOT);
-        Thread worker = new Thread(() -> runDownload(candidates, fileName, laneCount, sha, call), "joke-updater-download");
+        Thread worker = new Thread(() -> runDownload(candidates, fileName, laneCount, sha, expectedCode, call), "joke-updater-download");
         downloadThread = worker;
         worker.start();
     }
 
-    private void runDownload(List<String> candidates, String fileName, int lanes, String expectedSha, PluginCall call) {
+    private void runDownload(List<String> candidates, String fileName, int lanes, String expectedSha, long expectedCode, PluginCall call) {
         File target = new File(updateDir(), fileName);
         File temp = new File(target.getPath() + ".part");
         List<String> ordered = orderBySpeed(candidates);
@@ -365,7 +504,7 @@ public class JokeUpdaterPlugin extends Plugin {
                 call.reject("cancelled");
                 return;
             }
-            if (++sourcesUsed > 4) break;
+            if (++sourcesUsed > 2) break;
             if (System.currentTimeMillis() > deadline) {
                 failure = new IllegalStateException("download timeout");
                 break;
@@ -381,24 +520,33 @@ public class JokeUpdaterPlugin extends Plugin {
                     long written = fetchFromSource(source, temp, fileName, lanes);
                     if (cancelled) throw new IllegalStateException("cancelled");
                     PackageInfo info = archiveInfo(temp);
-                    if (info == null) throw new IllegalStateException("not an apk");
-                    if (!info.packageName.equals(getContext().getPackageName())) {
-                        throw new IllegalStateException("package mismatch " + info.packageName);
-                    }
-                    // 清单里带着 sha256：对不上说明这个源给的不是同一个包（镜像缓存旧版），直接换源。
-                    if (!expectedSha.isEmpty() && !expectedSha.equals(sha256(temp))) {
-                        throw new IllegalStateException("checksum mismatch");
+                    if (!expectedSha.isEmpty()) {
+                        // 有 sha256 就以它为准：对上了就是这个包，解析 APK 失败只是这台机器解析器的毛病。
+                        if (!expectedSha.equals(sha256(temp))) {
+                            throw new IllegalStateException("checksum mismatch");
+                        }
+                        if (info != null && !info.packageName.equals(getContext().getPackageName())) {
+                            throw new IllegalStateException("package mismatch " + info.packageName);
+                        }
+                    } else {
+                        if (info == null) throw new IllegalStateException("not an apk");
+                        if (!info.packageName.equals(getContext().getPackageName())) {
+                            throw new IllegalStateException("package mismatch " + info.packageName);
+                        }
                     }
                     //noinspection ResultOfMethodCallIgnored
                     if (target.exists()) target.delete();
                     if (!temp.renameTo(target)) throw new IllegalStateException("rename failed");
                     pruneOldApks(target);
+                    long code = expectedCode;
+                    if (code <= 0 && info != null) code = info.getLongVersionCode();
+                    rememberDownloaded(target, code, written);
                     emitProgress(1.0, written, written);
                     JSObject result = new JSObject();
                     result.put("path", target.getAbsolutePath());
                     result.put("size", written);
-                    result.put("versionCode", info.getLongVersionCode());
-                    result.put("versionName", info.versionName == null ? "" : info.versionName);
+                    result.put("versionCode", code);
+                    result.put("versionName", info == null || info.versionName == null ? "" : info.versionName);
                     result.put("source", source);
                     call.resolve(result);
                     return;
@@ -423,34 +571,22 @@ public class JokeUpdaterPlugin extends Plugin {
         call.reject(failure == null ? "cancelled" : (failure.getMessage() == null ? failure.toString() : failure.getMessage()));
     }
 
-    /** 从单个源把整包下下来：先问长度、清旧分段、分段并行，最后拼成一个文件。 */
+    /**
+     * 从单个源把整包下下来：OkHttp 一条流 + 断点续传，下完拼成正式文件。
+     *
+     * 分段那套（downloadSegments / downloadWhole 的旧实现）留在文件里但不再走：主人这台机器上，
+     * 分段与换源是「进度一会儿 0 一会儿 40%」的来源，而清单那边一直正常说明网络本身没问题，
+     * 真正稳的是「一条连接、跟清单用同一套 DNS」（见 downloadViaOkHttp）。
+     */
     private long fetchFromSource(String url, File temp, String fileName, int lanes) throws Exception {
-        long total = contentLength(url);
-        // 有的反代（ghfast 之类）走 chunked，不给 Content-Length：不能因此判死，
-        // 退成一条流下到底，下完按实际字节数拼装、校验。
-        if (total <= 0) {
-            clearParts(fileName);
-            downloadWhole(url, fileName, -1);
-            long actual = partFile(fileName, 0).length();
-            if (actual <= 0) throw new IllegalStateException("empty download");
-            assemble(fileName, temp, actual, 1);
-            return actual;
-        }
-        boolean resume = metaMatches(fileName, url, total);
-        if (!resume) {
-            clearParts(fileName);
-        }
-        writeMeta(fileName, url, total);
-        int parts;
-        if (total > 2L * 1024 * 1024 && lanes > 1 && supportsRange(url)) {
-            parts = lanes;
-            downloadSegments(url, fileName, total, parts);
-        } else {
-            parts = 1;
-            downloadWhole(url, fileName, total);
-        }
-        assemble(fileName, temp, total, parts);
-        return total;
+        long total = contentLengthOkHttp(url);
+        boolean resume = total > 0 && metaMatches(fileName, url, total);
+        if (!resume) clearParts(fileName);
+        if (total > 0) writeMeta(fileName, url, total);
+        long actual = downloadViaOkHttp(url, fileName, total);
+        if (actual <= 0) throw new IllegalStateException("empty download");
+        assemble(fileName, temp, actual, 1);
+        return actual;
     }
 
     /** 只留下刚下好的这个包：旧版本的 apk 留在缓存里会让「已下载」判断指到旧版本。 */
@@ -943,10 +1079,49 @@ public class JokeUpdaterPlugin extends Plugin {
         }
     }
 
+    private android.content.SharedPreferences store() {
+        return getContext().getSharedPreferences("huanhu_update", Context.MODE_PRIVATE);
+    }
+
+    /** 下好的包：路径 + 目标版本号 + 字节数。国产 ROM 上 getPackageArchiveInfo 有时给 null，
+     *  那就永远认不出「已经下好」，界面会卡在 100% 等人——所以版本号自己记。 */
+    private void rememberDownloaded(File file, long versionCode, long size) {
+        try {
+            store().edit()
+                    .putString("path", file.getAbsolutePath())
+                    .putLong("versionCode", versionCode)
+                    .putLong("size", size)
+                    .apply();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void forgetDownloaded() {
+        try {
+            store().edit().clear().apply();
+        } catch (Exception ignored) {
+        }
+    }
+
     /** 缓存里已经下好的安装包：前端重启后可以接着装，不必重下。 */
     @PluginMethod
     public void downloaded(PluginCall call) {
         JSObject result = new JSObject();
+        // 先看自己记的那一份：文件还在、大小对得上，就是它，不必再解析 APK。
+        File remembered = new File(store().getString("path", ""));
+        long rememberedCode = store().getLong("versionCode", 0L);
+        long rememberedSize = store().getLong("size", 0L);
+        if (remembered.isFile() && remembered.length() > 1024 * 1024
+                && (rememberedSize <= 0 || Math.abs(remembered.length() - rememberedSize) <= 1024)) {
+            PackageInfo known = archiveInfo(remembered);
+            result.put("path", remembered.getAbsolutePath());
+            result.put("size", remembered.length());
+            result.put("versionCode", rememberedCode > 0 ? rememberedCode
+                    : (known == null ? 0L : known.getLongVersionCode()));
+            result.put("versionName", known == null || known.versionName == null ? "" : known.versionName);
+            call.resolve(result);
+            return;
+        }
         File dir = updateDir();
         File[] files = dir.listFiles();
         File best = null;
@@ -970,6 +1145,7 @@ public class JokeUpdaterPlugin extends Plugin {
             call.resolve(result);
             return;
         }
+        forgetDownloaded();
         JSObject empty = new JSObject();
         empty.put("path", "");
         call.resolve(empty);
@@ -1176,8 +1352,9 @@ public class JokeUpdaterPlugin extends Plugin {
                 call.reject("apk missing");
                 return;
             }
+            // 解析失败不等于包是坏的：这个包是我们自己按清单 sha256 校验过才改名落盘的。
             PackageInfo info = archiveInfo(apk);
-            if (info == null || !info.packageName.equals(getContext().getPackageName())) {
+            if (info != null && !info.packageName.equals(getContext().getPackageName())) {
                 call.reject("apk invalid");
                 return;
             }
@@ -1193,7 +1370,16 @@ public class JokeUpdaterPlugin extends Plugin {
             intent.setDataAndType(uri, "application/vnd.android.package-archive");
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(intent);
+            try {
+                context.startActivity(intent);
+            } catch (Exception first) {
+                // 少数 ROM 不认 ACTION_VIEW 带 apk，用老的安装 action 再试一次。
+                Intent legacy = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+                legacy.setData(uri);
+                legacy.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                legacy.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(legacy);
+            }
             call.resolve();
         } catch (Exception error) {
             call.reject(error.getMessage() == null ? error.toString() : error.getMessage());
