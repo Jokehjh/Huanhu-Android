@@ -11,7 +11,7 @@ import { getSizedCoverUrl } from '../../utils/coverUrl';
 import { omni } from '../../services/onlineMusic/omni';
 import { useOnlineProviderAccountStore } from '../../stores/useOnlineProviderAccountStore';
 import { useFoliaPlaylistsStore } from '../../stores/useFoliaPlaylistsStore';
-import { toggleFoliaSongFavorite } from '../../services/foliaPlaylist/foliaPlaylistService';
+import { setFoliaSongFavorite, toggleFoliaSongFavorite } from '../../services/foliaPlaylist/foliaPlaylistService';
 import { useAddToPlaylistStore } from '../../stores/useAddToPlaylistStore';
 import { useAudioSettingsStore } from '../../stores/useAudioSettingsStore';
 import { loopModeLabelName } from '../shared/loopModeDisplay';
@@ -296,7 +296,10 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     }, [accounts, favoriteKeys]);
     const onLike = useCallback((song: SongResult) => {
         if (omni.canLikeSong(song)) {
-            void omni.toggleSongLike(song);
+            // 平台写成了，再记一份进幻湖的「我喜欢的音乐」：播放页 / 队列里红心过的歌在幻湖里都看得到。
+            void omni.toggleSongLike(song)
+                .then(liked => setFoliaSongFavorite(song, liked))
+                .catch(error => console.warn('[Like] Folia favorite mirror failed', error));
             return;
         }
         // 账号没有收藏能力的音源、以及本地歌：红心记在 Folia 的「我喜欢的音乐」里。

@@ -358,6 +358,26 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
     const openSourceSettings = window.electron ? () => openSettings('options', 'sources', null, 'sourceList') : undefined;
     // 一个音源都没启用时没有二级页签可言（页都是空的），只留「去启用音源」那块提示。
     const onlineTabs = noOnlineSources ? [] : buildOnlineGridTabs(onlineGroup, homeViewTab, selectHomeTab);
+    // 紧凑档（手机）页头没有一级那一排（Folia / 在线 / 本地 / Navidrome 的组胶囊）：幻湖（Folia 组）就跟在线组的
+    // 歌单 / 推荐 / 专辑排在同一只小胶囊里，当一页来使——点它落进幻湖页。桌面档一级胶囊里本来就有它，不重复放。
+    const foliaAvailable = homeTabs.some(tab => tab.key === 'folia');
+    const foliaPill: DesktopGrid3DAction | null = isCompact && foliaAvailable
+        ? {
+            id: 'folia',
+            label: t('home.foliaTab'),
+            active: homeViewTab === 'folia',
+            onClick: () => selectHomeTab('folia'),
+        }
+        : null;
+    const homeTabsRow = foliaPill ? [...onlineTabs, foliaPill] : onlineTabs;
+    // 幻湖页那一行左端放一颗返回圆钮：紧凑档从首页点进幻湖后，得有一条路回去（桌面档有一级胶囊，不需要）。
+    // 放在小胶囊外面（那一行的左列是空的），免得把胶囊撑长压到右上角的新建 / 排序 / 导入。
+    const foliaBackAction = isCompact && onlineGroup?.target
+        ? {
+            label: onlineGroup.label,
+            onClick: () => selectHomeTab(onlineGroup.target as LibraryHomeTabKey),
+        }
+        : null;
     const onlineTabsLabel = t('home.onlineTabsLabel', { source: onlineGroup?.label ?? '' });
 
     useGrid3DTabKeys({
@@ -683,7 +703,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
             <div className="flex-1 min-h-0 flex flex-col items-center justify-center relative">
                 {/* 没有卡片列表的在线页（探索、未登录、无账户、没有音源）：二级页签单独画在同一个位置。 */}
                 {isOnlineTab && !showOnlineList && (
-                    <OnlineGridTabsRow tabs={onlineTabs} isDaylight={isDaylight} label={onlineTabsLabel} compact={isCompact} />
+                    <OnlineGridTabsRow tabs={homeTabsRow} isDaylight={isDaylight} label={onlineTabsLabel} compact={isCompact} />
                 )}
                 {homeViewTab === 'folia' ? (
                     // Folia 组：聚合歌单的卡片（不设二级页签）；新建、排序、导入、打开速记簿在右上角。
@@ -701,6 +721,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                             hasFloatingPlayer={Boolean(currentTrack)}
                             onOpenGridView={onOpenGridView}
                             declaredHomeActions={declaredActions}
+                            backAction={foliaBackAction}
                         />
                     </div>
                 ) : isOnlineTab && noOnlineSources ? (
@@ -763,7 +784,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                         playlistVisibilityScope={hiddenScope}
                         directoryKey={directoryKey}
                         declaredHomeActions={declaredActions}
-                        tabs={onlineTabs}
+                        tabs={homeTabsRow}
                         tabsLabel={onlineTabsLabel}
                         // 「全部」那个地图入口在这一行里是多余的：只要几个类型页，别再多一个点了没反应的胶囊项。
                         hideMapEntry

@@ -24,6 +24,8 @@ const O = {
     tabPlaylist: option(HOME, 'showHomeTabPlaylist', 'options.showHomeTabPlaylist'),
     tabRadio: option(HOME, 'showHomeTabRadio', 'options.showHomeTabRadio'),
     tabAlbums: option(HOME, 'showHomeTabAlbums', 'options.showHomeTabAlbums'),
+    // 幻湖（Folia 聚合歌单）那只页签：和上面三只排在同一行里，开关也放在一起。
+    tabJoke: option(HOME, 'showHomeTabJoke', 'options.showHomeTabJoke'),
     cardStyle: option(HOME, 'grid3dCardStyle', 'options.grid3dCardStyle', GRID_ONLY),
     fullBleedCover: option(GRID, 'gridViewFullBleedCover', 'options.gridViewFullBleedCover'),
     minCardScale: option(GRID, 'gridViewMinCardScale', 'options.gridViewMinCardScale'),
@@ -41,10 +43,12 @@ const HomePage: React.FC = () => {
         tabPlaylist: state.showHomeTabPlaylist,
         tabRadio: state.showHomeTabRadio,
         tabAlbums: state.showHomeTabAlbums,
+        tabJoke: state.showHomeTabFolia,
         cardStyle: state.grid3dCardStyle,
         setTabPlaylist: state.handleToggleHomeTabPlaylist,
         setTabRadio: state.handleToggleHomeTabRadio,
         setTabAlbums: state.handleToggleHomeTabAlbums,
+        setTabJoke: state.handleToggleHomeTabFolia,
         setCardStyle: state.handleSetGrid3dCardStyle,
     })));
     const grid = useGridViewSettingsStore(useShallow(state => ({
@@ -67,6 +71,7 @@ const HomePage: React.FC = () => {
                             { id: O.tabPlaylist.id, label: t('home.playlists'), checked: home.tabPlaylist, onChange: home.setTabPlaylist },
                             { id: O.tabRadio.id, label: t('home.radioTab'), checked: home.tabRadio, onChange: home.setTabRadio },
                             { id: O.tabAlbums.id, label: t('home.albums'), checked: home.tabAlbums, onChange: home.setTabAlbums },
+                            { id: O.tabJoke.id, label: t('home.foliaTab'), checked: home.tabJoke, onChange: home.setTabJoke },
                         ]}
                     />
                 </Row>

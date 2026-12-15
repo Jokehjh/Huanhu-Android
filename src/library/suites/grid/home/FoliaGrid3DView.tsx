@@ -51,6 +51,8 @@ interface FoliaGrid3DViewProps {
     isDaylight: boolean;
     hasFloatingPlayer?: boolean;
     isInteractive?: boolean;
+    /** 紧凑档（手机）页头没有一级那一排：那行左端放一颗返回圆钮，点它离开幻湖回在线组的页。 */
+    backAction?: { label: string; onClick: () => void } | null;
 }
 
 export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
@@ -66,6 +68,7 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
     isDaylight,
     hasFloatingPlayer = false,
     isInteractive = true,
+    backAction = null,
 }) => {
     const { t } = useTranslation();
     const playlistFileInputRef = useRef<HTMLInputElement>(null);
@@ -160,6 +163,7 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
                     if (group) homeActions.openLocalGroup(group, collection => onOpenGridView?.(collection));
                 }}
                 tabs={tabs}
+                backAction={backAction}
                 tabsLabel={t('home.foliaTab')}
                 actions={actions}
                 cardGap={onTags ? TAG_CARD_GAP : undefined}

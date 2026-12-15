@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { Map as MapIcon } from 'lucide-react';
+import { ChevronLeft, Map as MapIcon } from 'lucide-react';
 import GridMap, { type GridMapBatchConfig } from '../directory/GridMap';
 import { Theme } from '../../../../types';
 import { Grid3DSlider, Grid3DSliderItem } from './Grid3DSlider';
@@ -58,6 +58,8 @@ interface DesktopGrid3DSurfaceProps {
     hideMapEntry?: boolean;
     /** 卡与卡之间的空隙（px），缺省照滑轨自己的。 */
     cardGap?: number;
+    /** 那一行左端的一颗返回圆钮（紧凑档的 Folia 页用它回在线组；其它页不传）。 */
+    backAction?: { label: string; onClick: () => void } | null;
 }
 
 export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
@@ -85,6 +87,7 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
     ponderControls,
     gridMapPonderScope,
     cardGap,
+    backAction = null,
 }) => {
     // GridMap 就是网格里「打开着的目录」（core 的目录会话 store 记着打开的是哪个，见 useLibraryDirectorySessionStore）：
     // 打开地图 = openDirectory，关掉地图 = closeDirectory（退场动画结束之后：地图还在淡出，筛选结果不能先跳回全部；
@@ -164,7 +167,24 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
                 className="pointer-events-none absolute inset-x-0 top-2 z-10 [@media(orientation:landscape)_and_(max-height:600px)]:-translate-y-[92px]"
             >
                 <div className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 md:px-8">
-                    <div />
+                    <div className="flex min-w-0 justify-start">
+                        {backAction && (
+                            <button
+                                type="button"
+                                onClick={(event) => {
+                                    event.currentTarget.blur();
+                                    backAction.onClick();
+                                }}
+                                title={backAction.label}
+                                aria-label={backAction.label}
+                                data-grid-back="true"
+                                // 横屏矮窗整行往上提了 92px（见上面那条注释），这颗钮跟着提就飞出屏幕了：在原地等它。
+                                className={`pointer-events-auto grid h-7 w-7 place-items-center rounded-full backdrop-blur-md transition-colors [@media(orientation:landscape)_and_(max-height:600px)]:translate-y-[92px] ${chrome.pill} ${chrome.softText}`}
+                            >
+                                <ChevronLeft size={15} />
+                            </button>
+                        )}
+                    </div>
                     <div className="flex justify-center">
                         {(!isLoading || tabs.length > 0) && (
                             <GridViewTabs
