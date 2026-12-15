@@ -36,11 +36,13 @@ type GridViewTabsProps = {
     ponderId?: string;
     /** Names the group of options for a screen reader. */
     label?: string;
+    /** 胶囊最右边再挂点东西（紧凑档的「新建 / 导入」两颗圆钮）：一条分隔线之后接上，跟页签同一只胶囊。 */
+    trailing?: React.ReactNode;
 };
 
 const SPRING = { type: 'spring', stiffness: 460, damping: 36, mass: 0.9 } as const;
 
-export const GridViewTabs: React.FC<GridViewTabsProps> = ({ tabs, isDaylight, onOpenMap, mapLabel, mapIcon, ponderId, label: groupLabel }) => {
+export const GridViewTabs: React.FC<GridViewTabsProps> = ({ tabs, isDaylight, onOpenMap, mapLabel, mapIcon, ponderId, label: groupLabel, trailing }) => {
     // Scoped per instance so two grids never share one sliding highlight.
     const highlightId = useId();
     const calm = useReducedMotionFor('uiMicroMotion');
@@ -111,6 +113,8 @@ export const GridViewTabs: React.FC<GridViewTabsProps> = ({ tabs, isDaylight, on
                     })}
                 </div>
             )}
+            {trailing && <span aria-hidden="true" className={`mx-1 h-3.5 w-px ${chrome.divider}`} />}
+            {trailing}
         </div>
     );
 };

@@ -85,9 +85,8 @@ const QUICK_ORDER: Readonly<Record<string, number>> = {
     'refresh-explore': 2,
     'home-import-playlist': 3,
     'home-folia-new-playlist': 1,
-    'home-folia-reorder-playlists': 2,
-    'home-folia-import-playlist': 3,
-    'home-folia-open-scratchpad': 4,
+    'home-folia-manage-playlists': 2,
+    'home-folia-open-scratchpad': 3,
 };
 
 /** 一项在动作格里的优先级（不在表里的返回 undefined：只在「⋯」里）。 */

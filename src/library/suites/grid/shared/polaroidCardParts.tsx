@@ -170,6 +170,55 @@ export const PolaroidCardArtists: React.FC<{
  * Play and add-to-queue buttons. Both fade with the distance-driven custom properties the grid's
  * rAF loop writes onto the card wrapper, so neither costs a React render while dragging.
  */
+/** 卡片上那颗播放键（「留在原处」时画成暂停）。显隐由外面设的 --play-opacity / --play-pe 控制。 */
+export const PolaroidCardPlayButton: React.FC<{
+    onSelect: () => void;
+    playbackMark?: GridPlaybackMark | null;
+    t: any;
+    size?: 'sm' | 'md';
+    /** 自己占着白边底下一整行时，不必等指针过来才露面：常驻。 */
+    always?: boolean;
+}> = ({ onSelect, playbackMark = null, t, size = 'md', always = false }) => (
+    <button
+        onClick={(e) => {
+            e.stopPropagation();
+            onSelect();
+        }}
+        style={always ? {
+            transition: 'background-color 0.2s ease, color 0.2s ease',
+        } : {
+            opacity: 'var(--play-opacity, 0)',
+            pointerEvents: 'var(--play-pe, none)' as any,
+            transform: 'scale(var(--play-scale, 0.8))',
+            transition: 'opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, color 0.2s ease',
+        }}
+        className={`${size === 'sm' ? 'w-8 h-8' : 'w-9 h-9'} rounded-full bg-zinc-800/10 dark:bg-zinc-100/10 hover:bg-zinc-900 hover:text-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-900 text-current flex items-center justify-center shadow-sm pointer-events-auto z-10`}
+        title={playbackMark ? t(playbackMark === 'playing' ? 'ui.pause' : 'ui.play') : t('playlist.play')}
+        aria-label={playbackMark ? t(playbackMark === 'playing' ? 'ui.pause' : 'ui.play') : t('playlist.play')}
+        data-grid-card-play={playbackMark ?? 'play'}
+    >
+        {playbackMark === 'playing'
+            ? <Pause size={15} fill="currentColor" />
+            : <Play size={15} fill="currentColor" className="ml-0.5" />}
+    </button>
+);
+
+/** 卡片上那颗「加入队列」。 */
+export const PolaroidCardQueueButton: React.FC<{ onAddQueue: () => void; t: any; size?: 'sm' | 'md' }> = ({ onAddQueue, t, size = 'md' }) => (
+    <button
+        onClick={(e) => {
+            e.stopPropagation();
+            onAddQueue();
+        }}
+        style={{ opacity: 'var(--queue-opacity, 1)' as any, pointerEvents: 'var(--queue-pe, auto)' as any }}
+        className={`${size === 'sm' ? 'w-8 h-8' : 'w-9 h-9'} rounded-full bg-zinc-800/10 dark:bg-zinc-100/10 hover:bg-zinc-900 hover:text-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-900 text-current flex items-center justify-center transition-colors shadow-sm pointer-events-auto`}
+        title={t('navidrome.addToQueue')}
+        aria-label={t('navidrome.addToQueue')}
+    >
+        <Plus size={15} />
+    </button>
+);
+
 export const PolaroidCardActions: React.FC<{
     mode: PolaroidCardMode;
     isEditMode: boolean;
@@ -185,42 +234,37 @@ export const PolaroidCardActions: React.FC<{
 }> = ({ mode, isEditMode, isUnavailable, onSelect, onAddQueue, playbackMark = null, t }) => (
     <div className="flex items-center gap-1.5 shrink-0">
         {mode === 'tracks' && !isEditMode && (
-            <button
-                onClick={(e) => {
-                    e.stopPropagation();
-                    onSelect();
-                }}
-                style={{
-                    opacity: 'var(--play-opacity, 0)',
-                    pointerEvents: 'var(--play-pe, none)' as any,
-                    transform: 'scale(var(--play-scale, 0.8))',
-                    transition: 'opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, color 0.2s ease',
-                }}
-                className="w-9 h-9 rounded-full bg-zinc-800/10 dark:bg-zinc-100/10 hover:bg-zinc-900 hover:text-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-900 text-current flex items-center justify-center shadow-sm pointer-events-auto z-10"
-                title={playbackMark ? t(playbackMark === 'playing' ? 'ui.pause' : 'ui.play') : t('playlist.play')}
-                aria-label={playbackMark ? t(playbackMark === 'playing' ? 'ui.pause' : 'ui.play') : t('playlist.play')}
-                data-grid-card-play={playbackMark ?? 'play'}
-            >
-                {playbackMark === 'playing'
-                    ? <Pause size={15} fill="currentColor" />
-                    : <Play size={15} fill="currentColor" className="ml-0.5" />}
-            </button>
+            <PolaroidCardPlayButton onSelect={onSelect} playbackMark={playbackMark} t={t} />
         )}
         {mode === 'tracks' && onAddQueue && !isUnavailable && !isEditMode && (
-            <button
-                onClick={(e) => {
-                    e.stopPropagation();
-                    onAddQueue();
-                }}
-                style={{ opacity: 'var(--queue-opacity, 1)' as any, pointerEvents: 'var(--queue-pe, auto)' as any }}
-                className="w-9 h-9 rounded-full bg-zinc-800/10 dark:bg-zinc-100/10 hover:bg-zinc-900 hover:text-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-900 text-current flex items-center justify-center transition-colors shadow-sm pointer-events-auto"
-                title={t('navidrome.addToQueue')}
-            >
-                <Plus size={15} />
-            </button>
+            <PolaroidCardQueueButton onAddQueue={onAddQueue} t={t} />
         )}
     </div>
 );
+
+/**
+ * 卡片底部那一条：左边播放、右边加入队列，一头一个。
+ * 标题搬到封面左下角之后，白边底下只剩这一条，两颗按钮撑满整条，手指好按。
+ */
+export const PolaroidCardActionBar: React.FC<{
+    mode: PolaroidCardMode;
+    isEditMode: boolean;
+    isUnavailable: boolean;
+    onSelect: () => void;
+    onAddQueue?: () => void;
+    playbackMark?: GridPlaybackMark | null;
+    t: any;
+}> = ({ mode, isEditMode, isUnavailable, onSelect, onAddQueue, playbackMark = null, t }) => {
+    const showPlay = mode === 'tracks' && !isEditMode;
+    const showQueue = mode === 'tracks' && Boolean(onAddQueue) && !isUnavailable && !isEditMode;
+    if (!showPlay && !showQueue) return null;
+    return (
+        <div className="flex w-full shrink-0 items-center justify-between gap-2">
+            {showPlay ? <PolaroidCardPlayButton onSelect={onSelect} playbackMark={playbackMark} t={t} always /> : <span />}
+            {showQueue ? <PolaroidCardQueueButton onAddQueue={onAddQueue as () => void} t={t} /> : <span />}
+        </div>
+    );
+};
 
 /**
  * 封面右上角的两颗悬浮按钮：加入速记簿、收藏到歌单（应用的歌单选择器，含「我喜欢」）。平时看不见也点不到，指针移到卡片上

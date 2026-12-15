@@ -125,3 +125,34 @@
 /* The platform column scrolls sideways without a bar where it lies across the top. */
 .login-row-scroll { scrollbar-width: none; }
 .login-row-scroll::-webkit-scrollbar { display: none; }
+
+/* 手机横过来、屏幕很矮（≤600 高）：登录窗口按这一条缩。
+   宽 660 封顶：左边一列 212 走平台，右边 448 放「一块画 + 话」，两头都够；
+   高按可视高减 24 留出上下边，窗口自己不再长到屏幕外面去。
+   排版原样，整块按 0.84 画小：行高、字号、二维码、留白一起缩，比例不变。
+   zoom 是排版级缩放，字仍然按最终大小栅格化，不糊。 */
+@media (orientation: landscape) and (max-height: 600px) {
+    [data-folia-themed-dialog-kind='login'] {
+        width: min(660px, calc(100vw - 24px)) !important;
+        max-width: min(660px, calc(100vw - 24px)) !important;
+        max-height: calc(100vh - 24px) !important;
+        max-height: calc(100dvh - 24px) !important;
+        min-height: 0 !important;
+        zoom: 0.84;
+    }
+}
+
+/* 手机立着、窗口本来就窄：也按横屏那套「小一点、别撑满」来。
+   高度改成跟着内容走（不再垫到 420），整块缩一点，屏上留得出边。 */
+@media (orientation: portrait) and (max-width: 803px) {
+    [data-folia-themed-dialog-kind='login'] {
+        /* 宽度要按「画出来的宽度」反推：zoom 之后 100vw 还是整屏，所以先除以缩放比。
+           画出来约等于屏宽减 64，左右各留 32。 */
+        width: calc((100vw - 64px) / 0.82) !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        max-height: calc(100vh - 24px) !important;
+        max-height: calc(100dvh - 24px) !important;
+        zoom: 0.82;
+    }
+}

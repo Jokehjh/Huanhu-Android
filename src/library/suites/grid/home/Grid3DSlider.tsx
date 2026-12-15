@@ -35,6 +35,12 @@ interface Grid3DSliderProps {
     hasFloatingPlayer?: boolean;
     /** 卡与卡之间的空隙（px）；缺省 GRID3D_CARD_GAP。首页 Folia 的标签页签给得更宽（用户定，和歌单区分开）。 */
     cardGap?: number;
+    /**
+     * 3D 唱片书架模式（首页「歌单」页用）。
+     * 静止时整排像书一样斜插着：rotateY(-50) rotateX(10) rotateZ(-5)、压暗、轻微虚化；
+     * 点一张 → 它飞到正中展平放大（back.out 回弹），其余转得更侧、缩小、往后推；
+     * 再点这张 = 打开（沿用原来的两次点击），点空白 / 滚轮 / 拖动 / Esc = 收回书架。
+     */
 }
 
 const compactDescription = (description?: string, maxLength = 72) => {
@@ -77,6 +83,10 @@ export const getGrid3DSliderSummaryText = (
     const summary = compactDescription(item.summary);
     return summary && summary !== getGrid3DSliderSecondaryText(item) ? summary : '';
 };
+
+
+// 横屏矮窗反算卡尺寸时，给阴影留的上下余量
+const CARD_SHADOW_ROOM = 14;
 
 const DISCRETE_WHEEL_PIXEL_THRESHOLD = 40;
 const DISCRETE_WHEEL_DISTANCE_MULTIPLIER = 3;
@@ -257,6 +267,7 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
     const lastDragScrollRef = useRef(0);
     const lastDragTimeRef = useRef(0);
 
+
     const [containerSize, setContainerSize] = useState(() => {
         if (typeof window === 'undefined') {
             return { width: 0, height: 0 };
@@ -311,13 +322,41 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
         && containerSize.width >= 2000
         && containerSize.height >= (hasFloatingPlayer ? 780 : 720);
 
-    const coverSize = useCompactMetrics
-        ? (isDesktopWidth ? 208 : 192)
-        : (isDesktopWidth ? (isUltraDesktop ? 360 : isLargeDesktop ? 312 : 218) : 224);
+    // 横屏矮窗（手机横过来）：原来按 218 走，420 高的屏上封面几乎顶到上下两头，还压到顶部那排页签上。
+    // 这一档改成按框高反算：卡片要按聚焦那张的最大缩放、再加上影子，整块落在横向滚动容器的框内
+    // （容器底边是硬裁切线），并且预先留下「整排往下让」的那点余量，不然下移多少就在下面切一条直线。
+    const isLandscapeShort = containerSize.height > 0
+        && containerSize.height <= 560
+        && containerSize.width > containerSize.height;
+    const cardPeakScale = grid3dCardStyle === 'image' ? 1.25 : 1.2;
+    const fitBoxHeight = containerSize.height;
+    const vinylDropWanted = Math.round(fitBoxHeight * 0.05);
+    const baseCoverSize = isLandscapeShort
+        ? Math.round(Math.min(
+            196,
+            Math.max(118, (fitBoxHeight - 2 * (vinylDropWanted + CARD_SHADOW_ROOM)) / cardPeakScale),
+        ))
+        : useCompactMetrics
+            ? (isDesktopWidth ? 208 : 192)
+            : (isDesktopWidth ? (isUltraDesktop ? 360 : isLargeDesktop ? 312 : 218) : 224);
+    const coverSize = baseCoverSize;
     const edgePadding = Math.max(0, (containerSize.width - coverSize) / 2);
+
+    // 横屏时这一排唱片比正中稍低一点更好看（原来贴着上面那排页签，下面空出一大截）。
+    // 具体让多少由「框里还剩多少空」定：卡片按最大缩放 + 影子全部塞进框内之后，剩下的才是可用的下移量。
+    const vinylRoom = isLandscapeShort
+        ? (containerSize.height - coverSize * cardPeakScale) / 2
+        : 0;
+    const vinylDrop = isLandscapeShort
+        ? Math.max(0, Math.min(vinylDropWanted, Math.floor(vinylRoom - CARD_SHADOW_ROOM)))
+        : 0;
+    // 框里空得开就用原来那层大漫射（落地感强），框很紧就换薄影：容器底边会裁切，
+    // 大影子伸出去照样被切出一道线，这时薄影反而是干净的。
+    const useLargeCardShadow = !isLandscapeShort || vinylRoom >= 80;
 
     const safeFocusedIndex = clampFocusedIndex(focusedIndex, items.length);
     const itemsSignature = useMemo(() => getGrid3DItemsSignature(items), [items]);
+
 
     const loadedIndices = useMemo(() => {
         const indexes = new Set<number>();
@@ -645,7 +684,6 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
         const x = event.pageX - scrollContainerRef.current.offsetLeft;
         const walk = (x - startXRef.current) * 1.5;
         dragDistanceRef.current = Math.abs(walk);
-
         scrollContainerRef.current.scrollLeft = scrollLeftRef.current - walk;
         const nowScroll = scrollContainerRef.current.scrollLeft;
 
@@ -758,12 +796,11 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
         };
     }, [clearProgrammaticScrollState, stopKineticScroll]);
 
-    const focusedItem = items[safeFocusedIndex];
-    const focusedDisplayName = focusedItem ? getGrid3DSliderDisplayName(focusedItem) : '';
-    const focusedSecondaryText = focusedItem ? getGrid3DSliderSecondaryText(focusedItem) : '';
-
     return (
-        <div ref={containerRef} className="w-full flex-1 flex flex-col justify-center relative min-h-0 select-none">
+        <div
+            ref={containerRef}
+            className="w-full flex-1 flex flex-col justify-center relative min-h-0 select-none"
+        >
             <div
                 ref={scrollContainerRef}
                 data-grid3d-slider
@@ -773,12 +810,19 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUpOrLeave}
                 onMouseLeave={handleMouseUpOrLeave}
-                className={`w-full flex items-center overflow-x-auto overflow-y-hidden py-24 custom-scrollbar focus:outline-none ${
+                className={`w-full flex items-center overflow-x-auto overflow-y-hidden py-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus:outline-none ${
                     isInteractive ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'
                 }`}
-                style={{ scrollbarWidth: 'none' }}
+                style={{
+                    scrollbarWidth: 'none',
+                    // 横屏矮窗把整排压到正中偏下一点，靠上留白让出来。
+                    ...(vinylDrop > 0 ? { paddingTop: `calc(6rem + ${vinylDrop * 2}px)` } : null),
+                }}
             >
-                <div className="flex" style={{ paddingInline: edgePadding }}>
+                <div
+                    className="flex"
+                    style={{ paddingInline: edgePadding }}
+                >
                     {isLoading ? (
                         Array.from({ length: 5 }).map((_, index) => (
                             <div key={`skeleton-${index}`} className="shrink-0 pointer-events-none select-none">
@@ -817,13 +861,18 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                             const displayName = getGrid3DSliderDisplayName(item);
                             const secondaryText = getGrid3DSliderSecondaryText(item);
                             const summaryText = getGrid3DSliderSummaryText(item);
+                            // 圆标里的字随卡大小走：小卡不至于挤成一团，大卡也不至于小得看不清。
+                            const labelTitleSize = Math.round(Math.min(14, Math.max(10, coverSize * 0.058)));
+                            const labelSubSize = Math.round(Math.min(11, Math.max(8, coverSize * 0.044)));
 
                             return (
                                 <div
                                     key={item.id}
                                     data-grid3d-index={index}
                                     className="shrink-0 cursor-pointer pointer-events-auto select-none"
-                                    style={{ marginRight: index < items.length - 1 ? cardGap : 0 }}
+                                    style={{
+                                        marginRight: index < items.length - 1 ? cardGap : 0,
+                                    }}
                                     onClick={() => {
                                         if (!isInteractive || dragDistanceRef.current >= 8) return;
                                         if (isFocused) {
@@ -832,13 +881,19 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                                             scrollToIndex(index);
                                         }
                                     }}
-                                	>
+                                >
                                     {grid3dCardStyle === 'image' ? (
                                         <div
-                                            className={`aspect-square rounded-2xl overflow-hidden shadow-2xl relative border border-white/10 ${
+                                            className={`aspect-square rounded-2xl overflow-hidden relative border border-white/10 ${
                                                 isFocused ? 'ring-2 ring-white/30' : ''
-                                            }`}
-                                            style={{ width: coverSize, height: coverSize }}
+                                            } ${useLargeCardShadow ? 'shadow-2xl' : ''}`}
+                                            style={{
+                                                width: coverSize,
+                                                height: coverSize,
+                                                // 横屏矮窗里方卡也只给一层薄影：容器的底边是硬裁切线，
+                                                // shadow-2xl 那种往下一伸六十多的影子照样会被切出一道直线。
+                                                ...(useLargeCardShadow ? null : { boxShadow: '0 4px 10px rgba(0,0,0,0.28)' }),
+                                            }}
                                         >
                                             {item.coverUrl && loadedIndices.has(index) ? (
                                                 <img src={getSizedCoverUrl(item.coverUrl, coverSize)} alt={typeof displayName === 'string' ? displayName : ''} loading="lazy" decoding="async" className="w-full h-full object-cover pointer-events-none select-none" />
@@ -849,34 +904,35 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                                             )}
                                             <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent opacity-0 hover:opacity-100 transition-opacity" />
                                         </div>
-                                    ) : (
+                                                                        ) : (
+                                        // 一张就是那一块封面，外面那圈白卡（内边距 + 白底 + 描边）去掉了：
+                                        // 名字和副标压在这块封面的左下角，底下一道浅渐变把字托住。
                                         <div
                                             {...{ [MORPH_FRAME_ATTR]: '' }}
-                                            className="rounded-xl border p-4 flex flex-col items-center backdrop-blur-md shadow-lg hover:shadow-2xl theme-polaroid-card"
-                                            style={{ width: coverSize }}
+                                            className="relative aspect-square overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl"
+                                            style={{ width: coverSize, height: coverSize }}
                                         >
-                                            <div className="w-full aspect-square rounded-lg overflow-hidden bg-zinc-800/20 relative shadow-inner mb-4 flex items-center justify-center">
-                                                {item.coverUrl && loadedIndices.has(index) ? (
-                                                    <img src={getSizedCoverUrl(item.coverUrl, coverSize)} alt={typeof displayName === 'string' ? displayName : ''} loading="lazy" decoding="async" className="w-full h-full object-cover pointer-events-none select-none" />
-                                                ) : (
+                                            {item.coverUrl && loadedIndices.has(index) ? (
+                                                <img src={getSizedCoverUrl(item.coverUrl, coverSize)} alt={typeof displayName === 'string' ? displayName : ''} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover pointer-events-none select-none" />
+                                            ) : (
+                                                <div className="absolute inset-0 flex items-center justify-center bg-zinc-800/20">
                                                     <Disc size={64} className="opacity-20" />
-                                                )}
-                                            </div>
-
-                                            <div className="w-full text-left pt-2 min-w-0">
-                                                <h3 {...{ [CARD_TITLE_ATTR]: '' }} className="font-bold text-sm truncate max-w-full tracking-tight">
+                                                </div>
+                                            )}
+                                            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex min-w-0 flex-col gap-0.5 bg-gradient-to-t from-black/70 via-black/35 to-transparent px-3 pb-2.5 pt-10">
+                                                <h3 {...{ [CARD_TITLE_ATTR]: '' }} className="max-w-full truncate text-sm font-bold tracking-tight text-white">
                                                     {displayName}
                                                 </h3>
                                                 {secondaryText && (
                                                     <p
-                                                        className={`text-xs opacity-50 max-w-full mt-1 font-medium ${folderPath ? 'line-clamp-2 break-words' : 'truncate'}`}
+                                                        className={`max-w-full text-[11px] font-medium text-white/75 ${folderPath ? 'line-clamp-2 break-words' : 'truncate'}`}
                                                         title={folderPath || undefined}
                                                     >
                                                         {secondaryText}
                                                     </p>
                                                 )}
                                                 {summaryText && (
-                                                    <p className="text-[10px] leading-snug opacity-45 mt-2 line-clamp-2">
+                                                    <p className="line-clamp-2 text-[10px] leading-snug text-white/55">
                                                         {summaryText}
                                                     </p>
                                                 )}
@@ -894,21 +950,6 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                 </div>
             </div>
 
-            {!isLoading && focusedItem && (
-                <div
-                    className={`relative shrink-0 text-center z-10 px-8 pointer-events-none ${
-                        hasFloatingPlayer ? 'pt-6 md:pt-8 pb-0 -mb-4 md:-mb-6' : 'pt-5 md:pt-6 pb-4'
-                    }`}
-                >
-                    <h3 className="font-bold text-2xl truncate max-w-xl mx-auto" style={{ color: 'var(--text-primary)' }}>
-                        {focusedDisplayName}
-                    </h3>
-                    <p className="text-xs opacity-50 font-mono mt-1" style={{ color: 'var(--text-secondary)' }}>
-                        {focusedItem.trackCount !== undefined ? `${focusedItem.trackCount} ${t('playlist.tracks') || 'songs'}` : ''}
-                        {focusedSecondaryText ? ` • ${focusedSecondaryText}` : ''}
-                    </p>
-                </div>
-            )}
         </div>
     );
 };

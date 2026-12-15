@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { List as VirtualList } from 'react-window';
@@ -8,13 +8,9 @@ import type { SongResult } from '../../types';
 import { getSongArtistLabel, getSongCoverUrl } from '../../services/onlineMusic/songMetadata';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
-import { useOnlineProviderAccountStore } from '../../stores/useOnlineProviderAccountStore';
 import { useAddToPlaylistStore } from '../../stores/useAddToPlaylistStore';
 import { useAudioSettingsStore } from '../../stores/useAudioSettingsStore';
-import { loopModeLabelName } from '../shared/loopModeDisplay';
-import { setStatusMessage } from '../../stores/useStatusMessageStore';
-import { recentPlaysOf, watchRecentPlays } from '../app/home/explore/recentPlays';
-import { cacheSongForOffline, canDownloadSong } from '../../services/offlineCache';
+import { usePlaybackStore } from '../../stores/usePlaybackStore';
 import { glassSurface } from './GlassFlow';
 
 // src/components/floating-player/PlayerQueueSheet.tsx
@@ -24,6 +20,9 @@ import { glassSurface } from './GlassFlow';
 // 队列可能很长，所以列表走 react-window，只画看得见的那几行。
 
 const ROW_H = 64;
+/** 循环药丸的四格：循环模式 / 单曲循环 / 列表循环 / 随机播放。 */
+type QueueLoopPill = 'loop' | 'one' | 'all' | 'shuffle';
+const LOOP_PILL_ORDER: QueueLoopPill[] = ['loop', 'one', 'all', 'shuffle'];
 /** 面板最多占视口高度的比例：再高就把底下的播放条挤没了。 */
 const MAX_VIEWPORT_RATIO = 0.52;
 
@@ -38,7 +37,6 @@ type QueueRowData = {
     onPlay: (song: SongResult, index: number) => void;
     onRemove: (index: number) => void;
     onAddToPlaylist: (song: SongResult) => void;
-    labels: { remove: string; addToPlaylist: string };
 };
 
 const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight, labels, rowH, onPlay, onRemove, onAddToPlaylist }: any) => {
@@ -141,6 +139,14 @@ const QueueRow = ({ index, style, queue, currentKey, accent, subText, isDaylight
     );
 };
 
+// 定位那颗图标：一圈细线，上下左右各一道向内的短齿，照主人给的那张图画的。
+const LocateCross = ({ size = 15 }: { size?: number }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden>
+        <circle cx="12" cy="12" r="8.2" />
+        <path d="M12 3.8v3.4M12 16.8v3.4M3.8 12h3.4M16.8 12h3.4" />
+    </svg>
+);
+
 // 面板列表不要滚动条（Chrome/WebView 与 Firefox 各一套写法）
 const QUEUE_SCROLL_CSS = `
 .hh-queue-scroll, .hh-queue-scroll * { scrollbar-width: none; -ms-overflow-style: none; }
@@ -194,8 +200,6 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     // 卡片居中展开时左边那块地正好压着它，横屏也还是照竖屏那样叠在卡片上方。
     const narrow = wide && !stackAboveCard;
     const rowHeight = wide ? 56 : ROW_H;
-    // 面板的两个视图：队列本身、以及「历史」（最近播放）。历史那颗药丸点一下就切过去。
-    const [view, setView] = useState<'queue' | 'history'>('queue');
 
 
     useEffect(() => {
@@ -210,11 +214,7 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
 
     // Esc 收起：和播放卡自己的 Esc 一致，先收最上面这一层。
     useEffect(() => {
-        if (!open) {
-            // 收起之后回到队列：下次点开看到的是队列，不是上次停在的历史。
-            setView('queue');
-            return;
-        }
+        if (!open) return;
         const onKey = (event: KeyboardEvent) => {
             if (event.key === 'Escape') onClose();
         };
@@ -236,10 +236,10 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     }, [currentSongKey, queue, narrow]);
 
     useEffect(() => {
-        if (!open || view !== 'queue') return;
+        if (!open) return;
         const frame = window.requestAnimationFrame(() => scrollToCurrent('instant'));
         return () => window.cancelAnimationFrame(frame);
-    }, [open, scrollToCurrent, view]);
+    }, [open, scrollToCurrent]);
 
     // 横屏：面板站在播放卡左边那块空地上（不放上面），能用的高度就是屏幕上边到下面留白这一段。
     const sheetBottom = narrow ? 12 : bottomPx;
@@ -263,8 +263,6 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
         240,
     );
 
-    // 历史记录要按当前音源的账号取，账号表仍然要订阅。
-    const accounts = useOnlineProviderAccountStore(state => state.accounts);
     // 队列里只留两件事：加进歌单（＋）和从队列移除（×）。喜欢/取消喜欢在播放页做。
     const onAddToPlaylist = useCallback((song: SongResult) => {
         useAddToPlaylistStore.getState().open([song]);
@@ -274,56 +272,59 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
         addToPlaylist: t('queue.addToPlaylist', { defaultValue: '添加到歌单' }),
     }), [t]);
 
-    // 循环：药丸上写当前模式，点一下切（关 → 列表循环 → 单曲循环 → 关）。
+    // 循环那颗药丸：按主人给的顺序转一圈 —— 循环模式 → 单曲循环 → 列表循环 → 随机播放 → 循环模式。
+    // 前三种落到播放器自己的 loopMode；「随机播放」是把队列洗一遍再挂列表循环，标签停在这一格。
     const loopMode = useAudioSettingsStore(state => state.loopMode);
-    const toggleLoopMode = useAudioSettingsStore(state => state.handleToggleLoopMode);
-    const loopLabel = t(`player.${loopModeLabelName(loopMode)}`, {
-        defaultValue: loopMode === 'one' ? '单曲循环' : loopMode === 'all' ? '列表循环' : '关闭循环',
-    });
-
-    // 正在播的那一首：下载和定位都用它。
-    const currentSong = useMemo(
-        () => (currentSongKey ? queue.find(song => getPlaybackSongKey(song) === currentSongKey) ?? null : null),
-        [queue, currentSongKey],
-    );
-
-    // 历史：本机的最近播放按音源、按账号各记一份，取当前音源那个账号的。
-    const activeProviderId = useOnlineProviderAccountStore(state => state.activeProviderId);
-    const historyAccountId = accounts?.[activeProviderId]?.user?.id;
-    const readHistory = useCallback(
-        () => (historyAccountId ? recentPlaysOf(activeProviderId, String(historyAccountId)) : []),
-        [activeProviderId, historyAccountId],
-    );
-    const history = useSyncExternalStore(watchRecentPlays, readHistory, readHistory);
-
-    const onDownload = useCallback(() => {
-        if (!currentSong) {
-            setStatusMessage({ type: 'error', text: t('queue.downloadNothing', { defaultValue: '没有正在播放的歌' }), nonce: Date.now() });
-            return;
-        }
-        if (!canDownloadSong(currentSong)) {
-            setStatusMessage({ type: 'error', text: t('queue.downloadOnlineOnly', { defaultValue: '只有在线歌曲可以下载' }), nonce: Date.now() });
-            return;
-        }
-        setStatusMessage({ type: 'success', text: t('queue.downloading', { defaultValue: '正在下载…' }), nonce: Date.now() });
-        void cacheSongForOffline(currentSong).then(result => {
-            if (result === 'cached') {
-                setStatusMessage({ type: 'success', text: t('queue.downloaded', { defaultValue: '已下载到本地，断网也能听' }), nonce: Date.now() });
-                return;
-            }
-            if (result === 'already') {
-                setStatusMessage({ type: 'success', text: t('queue.downloadAlready', { defaultValue: '这首歌已经在本地了' }), nonce: Date.now() });
-                return;
-            }
-            setStatusMessage({ type: 'error', text: t('queue.downloadFailed', { defaultValue: '下载失败，检查网络后重试' }), nonce: Date.now() });
+    const setLoopMode = useAudioSettingsStore(state => state.handleSetLoopMode);
+    const [loopPill, setLoopPill] = useState<QueueLoopPill>(() => (
+        loopMode === 'one' ? 'one' : loopMode === 'all' ? 'all' : 'loop'
+    ));
+    // 别处（播放页那颗循环键）改了模式时跟着走，别让药丸写着和实际不一样的话。
+    useEffect(() => {
+        setLoopPill(prev => {
+            if (prev === 'shuffle') return prev;
+            if (loopMode === 'one') return 'one';
+            if (loopMode === 'all') return 'all';
+            return 'loop';
         });
-    }, [currentSong, t]);
+    }, [loopMode]);
+
+    const shuffleQueueHere = useCallback(() => {
+        const { playQueue, currentSong: playingSong, setPlayQueue, isFmMode } = usePlaybackStore.getState();
+        if (isFmMode || playQueue.length < 2) return;
+        const playingKey = playingSong ? getPlaybackSongKey(playingSong) : null;
+        const pinned = playingKey ? playQueue.find(song => getPlaybackSongKey(song) === playingKey) ?? null : null;
+        const rest = playingKey ? playQueue.filter(song => getPlaybackSongKey(song) !== playingKey) : [...playQueue];
+        for (let index = rest.length - 1; index > 0; index -= 1) {
+            const pick = Math.floor(Math.random() * (index + 1));
+            [rest[index], rest[pick]] = [rest[pick], rest[index]];
+        }
+        setPlayQueue(pinned ? [pinned, ...rest] : rest);
+    }, []);
+
+    const cycleLoopPill = useCallback(() => {
+        const next = LOOP_PILL_ORDER[(LOOP_PILL_ORDER.indexOf(loopPill) + 1) % LOOP_PILL_ORDER.length];
+        setLoopPill(next);
+        if (next === 'shuffle') {
+            setLoopMode('all');
+            shuffleQueueHere();
+            return;
+        }
+        setLoopMode(next === 'one' ? 'one' : next === 'all' ? 'all' : 'off');
+    }, [loopPill, setLoopMode, shuffleQueueHere]);
 
     const onLocate = useCallback(() => {
-        // 在历史视图里点定位：先回到队列，再把正在唱的那一行滚到中间。
-        setView('queue');
+        // 把正在唱的那一行滚到中间。
         window.requestAnimationFrame(() => window.requestAnimationFrame(() => scrollToCurrent('smooth')));
     }, [scrollToCurrent]);
+
+    const loopPillLabel = loopPill === 'one'
+        ? t('player.loopOne', { defaultValue: '单曲循环' })
+        : loopPill === 'all'
+            ? t('player.loopAll', { defaultValue: '列表循环' })
+            : loopPill === 'shuffle'
+                ? t('queue.shufflePlay', { defaultValue: '随机播放' })
+                : t('queue.loopMode', { defaultValue: '循环模式' });
 
     const rowProps = useMemo<QueueRowData>(() => ({
         queue,
@@ -389,61 +390,61 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                     <div className="relative z-[1]">
                         <div className={`flex items-center gap-1.5 ${wide ? 'px-3 pb-1 pt-2' : 'px-4 pb-1.5 pt-3'}`}>
                             <div className={`min-w-0 shrink-0 truncate font-semibold ${wide ? 'text-[14px]' : 'text-[15px]'}`}>
-                                {view === 'queue'
-                                    ? t('queue.title', { defaultValue: '播放队列' })
-                                    : t('queue.historyTitle', { defaultValue: '播放历史' })}
+                                {t('queue.title', { defaultValue: '播放队列' })}
                                 <span className="ml-1.5 text-[12px] font-normal tabular-nums" style={{ color: subText }}>
-                                    {view === 'queue' ? queue.length : history.length}
+                                    {queue.length}
                                 </span>
                             </div>
-                            {/* 四个小药丸：历史、下载、循环（写当前模式）、定位。摆标题和 × 中间那块空地上。 */}
-                            <div className="flex min-w-0 flex-1 items-center justify-end gap-1 overflow-hidden">
-                                {[
-                                    {
-                                        id: 'history',
-                                        label: t('queue.history', { defaultValue: '历史' }),
-                                        active: view === 'history',
-                                        run: () => setView(current => (current === 'history' ? 'queue' : 'history')),
-                                    },
-                                    {
-                                        id: 'download',
-                                        label: t('queue.download', { defaultValue: '下载' }),
-                                        active: false,
-                                        run: onDownload,
-                                    },
-                                    {
-                                        id: 'loop',
-                                        label: loopLabel,
-                                        active: loopMode !== 'off',
-                                        run: () => toggleLoopMode(),
-                                    },
-                                    {
-                                        id: 'locate',
-                                        label: t('queue.locate', { defaultValue: '定位' }),
-                                        active: false,
-                                        run: onLocate,
-                                    },
-                                ].map(pill => (
-                                    <button
-                                        key={pill.id}
-                                        type="button"
-                                        data-queue-pill={pill.id}
-                                        onClick={pill.run}
-                                        className={`shrink-0 whitespace-nowrap rounded-full transition-colors ${
-                                            wide ? 'px-1.5 py-[2px] text-[10px] leading-4' : 'px-2 py-[3px] text-[11px] leading-4'
-                                        }`}
-                                        style={{
-                                            background: pill.active
-                                                ? (isDaylight ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.18)')
-                                                : softFill,
-                                            color: pill.active ? accent : subText,
-                                            scale: 1,
-                                        }}
-                                        aria-pressed={pill.id === 'history' ? view === 'history' : undefined}
-                                    >
-                                        {pill.label}
-                                    </button>
-                                ))}
+                            {/* 只剩两颗：循环模式（写当前那一格）、定位（一颗准星图标）。历史和下载按主人要求删干净了。 */}
+                            <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 overflow-hidden">
+                                <motion.button
+                                    type="button"
+                                    data-queue-pill="loop"
+                                    onClick={cycleLoopPill}
+                                    whileTap={{ scale: 0.88 }}
+                                    animate={{ scale: 1 }}
+                                    transition={{ type: 'spring', stiffness: 520, damping: 26, mass: 0.6 }}
+                                    className={`flex shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-full transition-colors ${
+                                        wide ? 'h-6 px-1.5 text-[10px]' : 'h-7 px-2 text-[11px]'
+                                    }`}
+                                    style={{
+                                        background: loopPill === 'loop'
+                                            ? softFill
+                                            : (isDaylight ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.18)'),
+                                        color: loopPill === 'loop' ? subText : accent,
+                                    }}
+                                    aria-label={loopPillLabel}
+                                    title={loopPillLabel}
+                                >
+                                    {/* 换格时字从下面顶上来，点一下就有回应 */}
+                                    <AnimatePresence mode="popLayout" initial={false}>
+                                        <motion.span
+                                            key={loopPill}
+                                            initial={{ opacity: 0, y: 6 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: -6 }}
+                                            transition={{ duration: 0.14, ease: 'easeOut' }}
+                                            className="inline-block leading-4"
+                                        >
+                                            {loopPillLabel}
+                                        </motion.span>
+                                    </AnimatePresence>
+                                </motion.button>
+                                <motion.button
+                                    type="button"
+                                    data-queue-pill="locate"
+                                    onClick={onLocate}
+                                    whileTap={{ scale: 0.88 }}
+                                    transition={{ type: 'spring', stiffness: 520, damping: 26, mass: 0.6 }}
+                                    className={`flex shrink-0 items-center justify-center rounded-full transition-colors ${
+                                        wide ? 'h-6 w-6' : 'h-7 w-7'
+                                    }`}
+                                    style={{ background: softFill, color: '#e8622a' }}
+                                    aria-label={t('queue.locate', { defaultValue: '定位' })}
+                                    title={t('queue.locate', { defaultValue: '定位' })}
+                                >
+                                    <LocateCross size={wide ? 13 : 15} />
+                                </motion.button>
                             </div>
                             <motion.button
                                 type="button"
@@ -458,65 +459,6 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                             </motion.button>
                         </div>
 
-                        {view === 'history' ? (
-                            <div
-                                className="hh-queue-scroll px-2"
-                                style={{
-                                    maxHeight: listHeight,
-                                    overflowY: 'auto',
-                                    maskImage: 'linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 8px), transparent 100%)',
-                                    WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 8px), transparent 100%)',
-                                }}
-                            >
-                                {history.length === 0 ? (
-                                    <div className="flex h-24 items-center justify-center px-4 text-center text-[13px]" style={{ color: subText }}>
-                                        {t('queue.historyEmpty', { defaultValue: '这个音源还没有最近播放' })}
-                                    </div>
-                                ) : history.slice(0, 80).map(song => {
-                                    const cover = getSongCoverUrl(song);
-                                    return (
-                                        <button
-                                            key={getPlaybackSongKey(song)}
-                                            type="button"
-                                            onClick={() => onPlay(song, -1)}
-                                            className="flex w-full items-center gap-2 rounded-2xl px-2 text-left"
-                                            style={{ height: rowHeight - 4, scale: 1 }}
-                                        >
-                                            <span
-                                                className="relative shrink-0 overflow-hidden rounded-xl"
-                                                style={{
-                                                    width: rowHeight <= 56 ? 32 : 38,
-                                                    height: rowHeight <= 56 ? 32 : 38,
-                                                    background: isDaylight ? '#e7e2da' : 'rgba(255,255,255,0.10)',
-                                                }}
-                                            >
-                                                {cover ? (
-                                                    <img
-                                                        src={getSizedCoverUrl(cover, 96)}
-                                                        alt=""
-                                                        decoding="async"
-                                                        draggable={false}
-                                                        loading="lazy"
-                                                        className="absolute inset-0 h-full w-full object-cover"
-                                                        onError={event => { event.currentTarget.style.visibility = 'hidden'; }}
-                                                    />
-                                                ) : (
-                                                    <Music size={15} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-40" />
-                                                )}
-                                            </span>
-                                            <div className="min-w-0 flex-1">
-                                                <div className="truncate text-[15px] font-medium leading-[20px]" style={{ color: textColor }}>
-                                                    {song.name}
-                                                </div>
-                                                <div className="mt-0.5 truncate text-[12px] leading-4" style={{ color: subText }}>
-                                                    {getSongArtistLabel(song) || '\u00A0'}
-                                                </div>
-                                            </div>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        ) : (
                         <div
                             className={`hh-queue-scroll px-1 ${wide ? 'pb-1.5' : 'pb-2'}`}
                             style={{ maskImage: 'linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 8px), transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 8px), transparent 100%)' }}
@@ -537,7 +479,6 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                                 />
                             )}
                         </div>
-                        )}
                     </div>
                 </motion.div>
             )}

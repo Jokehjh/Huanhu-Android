@@ -26,9 +26,14 @@ type SwitcherPillProps = {
     /** 平台和它们的账号来自账户 controller。 */
     account: LibraryAccountController;
     onBackToPlayer: () => void;
+    /**
+     * 收进首页页头（紧凑档左上角，原先三杠的位置）：不再浮在右下角，也不再是可伸缩的胶囊——
+     * 只剩一颗圆钮，平台记号仍旧是平台自己的颜色，名字不展开、返回播放器那颗也不出现。
+     */
+    docked?: boolean;
 };
 
-const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) => {
+const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer, docked = false }) => {
     const { t } = useTranslation();
     const { providers, activeProviderId } = useLibraryAccountProviders(account);
     const { isDaylight, theme } = useSettingsKitTheme();
@@ -46,7 +51,7 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) 
      */
     const syncBottomOffset = useCallback((globalOffsetPx: number) => {
         const root = rootRef.current;
-        if (!root) return;
+        if (!root || docked) return;
         if (globalOffsetPx === PLAYER_BOTTOM_BAR_BASE_OFFSET_PX) {
             root.style.removeProperty('bottom');
             return;
@@ -59,12 +64,12 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) 
     /** 先撤掉内联值量回 CSS 里的原始底距（断点会改它），再按当前抬升量重写。 */
     const measureAndSync = useCallback(() => {
         const root = rootRef.current;
-        if (!root) return;
+        if (!root || docked) return;
         root.style.removeProperty('bottom');
         const measured = Number.parseFloat(getComputedStyle(root).bottom);
         baseBottomPxRef.current = Number.isFinite(measured) ? measured : 16;
         syncBottomOffset(playerBottomBarLiveOffset.get());
-    }, [syncBottomOffset]);
+    }, [syncBottomOffset, docked]);
 
     /**
      * 用 callback ref 而不是挂载时的 layout effect：providers 还没到位时下面会 return null，
@@ -76,13 +81,13 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) 
         if (node) {
             measureAndSync();
         }
-    }, [measureAndSync]);
+    }, [measureAndSync, docked]);
 
     // 断点跨过去时 CSS 里的原始底距会变，重量一次。
     useEffect(() => {
         window.addEventListener('resize', measureAndSync);
         return () => window.removeEventListener('resize', measureAndSync);
-    }, [measureAndSync]);
+    }, [measureAndSync, docked]);
 
     // 这里画的这个平台刚确认了一次登录、动画还没放完：头像要从窗口飞过来，落下之前这里先不画它，名字也等它
     // 落下再展开。正在登录的是别的平台时，这里什么都不变。
@@ -111,30 +116,36 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) 
         <div
             ref={setRootNode}
             data-testid="online-provider-switcher"
-            className="pointer-events-auto absolute bottom-4 right-4 z-[100] md:bottom-6 md:right-6"
+            className={docked
+                ? 'pointer-events-auto relative inline-flex shrink-0'
+                : 'pointer-events-auto absolute bottom-4 right-4 z-[100] md:bottom-6 md:right-6'}
             style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(reduced), '--login-edge': 'var(--st-menu)' } as React.CSSProperties}
         >
-            <div className="flex items-center rounded-[26px] bg-[var(--st-menu)] p-0.5 text-[color:var(--st-t1)] shadow-lg md:p-1.5">
+            <div className={docked
+                ? 'flex items-center text-[color:var(--st-t1)]'
+                : 'flex items-center rounded-[26px] bg-[var(--st-menu)] p-0.5 text-[color:var(--st-t1)] shadow-lg md:p-1.5'}>
                 <Tooltip text={t('home.switchOnlineProvider')} className="inline-flex">
                     <button
                         type="button"
                         onClick={event => openLoginWindow(provider.providerId, event.currentTarget.querySelector('[data-login-pill]'))}
                         aria-label={t('home.switchOnlineProvider')}
-                        className="st-t-fast flex h-10 min-w-10 items-center rounded-full transition-colors hover:bg-[var(--st-fill)]"
+                        className={docked
+                            ? 'st-t-fast flex h-11 w-11 items-center justify-center rounded-full transition-all hover:bg-white/10 active:scale-[0.94]'
+                            : 'st-t-fast flex h-10 min-w-10 items-center rounded-full transition-colors hover:bg-[var(--st-fill)]'}
                     >
                         {/* 登录窗口从这里出来，登录成功后头像飞回这里（done/LoginDone.tsx 按这个属性找它，属性的值是这里画的平台）。 */}
                         <span data-login-pill={provider.providerId} className="inline-flex" style={landing && status === 'signed-in' ? { opacity: 0 } : undefined}>
                             {status === 'signed-in' && provider.user
-                                ? <AccountPicture user={provider.user} size={40} providerId={provider.providerId} />
-                                : <PlatformMark providerId={provider.providerId} label={providerDisplayName(t, provider)} size={40} ranOut={status === 'ran-out'} />}
+                                ? <AccountPicture user={provider.user} size={docked ? 34 : 40} providerId={provider.providerId} />
+                                : <PlatformMark providerId={provider.providerId} label={providerDisplayName(t, provider)} size={docked ? 34 : 40} ranOut={status === 'ran-out'} />}
                         </span>
-                        <span className={`st-t-move overflow-hidden whitespace-nowrap text-xs font-semibold transition-[max-width,opacity,padding] ${showLabel || status === 'checking' ? 'max-w-[180px] pl-2.5 pr-3 opacity-100' : 'max-w-0 opacity-0'}`}>
+                        {!docked && <span className={`st-t-move overflow-hidden whitespace-nowrap text-xs font-semibold transition-[max-width,opacity,padding] ${showLabel || status === 'checking' ? 'max-w-[180px] pl-2.5 pr-3 opacity-100' : 'max-w-0 opacity-0'}`}>
                             {status === 'checking' ? t('login.rowChecking') : providerDisplayName(t, provider)}
-                        </span>
+                        </span>}
                     </button>
                 </Tooltip>
-                <span className="mx-1.5 hidden h-6 w-px bg-[var(--st-line2)] md:block" aria-hidden="true" />
-                <Tooltip text={t('home.backToPlayer')} className="hidden md:inline-flex">
+                {!docked && <span className="mx-1.5 hidden h-6 w-px bg-[var(--st-line2)] md:block" aria-hidden="true" />}
+                {!docked && <Tooltip text={t('home.backToPlayer')} className="hidden md:inline-flex">
                     <button
                         type="button"
                         onClick={onBackToPlayer}
@@ -143,7 +154,7 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) 
                     >
                         <ChevronRight size={21} />
                     </button>
-                </Tooltip>
+                </Tooltip>}
             </div>
         </div>
     );

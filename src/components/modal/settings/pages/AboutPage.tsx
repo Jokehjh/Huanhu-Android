@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Users } from 'lucide-react';
+import { Radio, Users } from 'lucide-react';
 import { CopyButton, CopyValue, Group, Link, Row, Value, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
-import { QQ_COMMUNITY_GROUP_NUMBER } from '../../../shared/qqCommunity';
+import { QQ_COMMUNITY_GROUP_NUMBER, QQ_OFFICIAL_CHANNEL_ID } from '../../../shared/qqCommunity';
 import { iconLabel } from './iconLabel';
 import { AboutUpdateRow } from '../../../appUpdate/AboutUpdateRow';
 
@@ -40,6 +40,9 @@ const AboutPage: React.FC = () => {
                 <AboutUpdateRow />
                 <Row label={iconLabel(Users, t('about.community'))} hint={t('about.communityDesc')}>
                     <CopyValue value={QQ_COMMUNITY_GROUP_NUMBER} />
+                </Row>
+                <Row label={iconLabel(Radio, t('about.officialChannel'))} hint={t('about.officialChannelDesc')}>
+                    <CopyValue value={QQ_OFFICIAL_CHANNEL_ID} />
                 </Row>
                 <Row label={t('about.packageName')}>
                     <Value>{PACKAGE_NAME}</Value>

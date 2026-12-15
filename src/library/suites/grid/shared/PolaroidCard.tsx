@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Pencil } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { SongResult, Theme, UnifiedSong } from '../../../../types';
@@ -8,6 +8,7 @@ import { resolveTrackAlbumTargetId } from '../../../core/shared/trackLinks';
 import { CARD_TITLE_ATTR, MORPH_FRAME_ATTR } from '../transitions/gridMorphContract';
 import {
     formatCardDuration,
+    PolaroidCardActionBar,
     PolaroidCardActions,
     PolaroidCardArtists,
     PolaroidCardQuickActions,
@@ -133,34 +134,9 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
             )
         );
 
-        const textLength = useMemo(() => {
-            let len = 0;
-            if (typeof item.name === 'string') {
-                len += item.name.length;
-            }
-            if (item.subtitle) {
-                len += item.subtitle.length;
-            }
-            if (item.description) {
-                len += item.description.length;
-            }
-            if (mode === 'tracks' && item.rawTrack) {
-                const albumName = item.rawTrack.album?.name || '';
-                len += albumName.length;
-            }
-            return len;
-        }, [item.name, item.subtitle, item.description, item.rawTrack, mode]);
-
-        // Only the polaroid frame grows with its label; the full-bleed layout clamps its copy over a
-        // fixed box instead, which is also what keeps that wall of covers on one uniform grid.
-        const scaleFactor = useMemo(() => {
-            if (fullBleedCover) return 1.0;
-            if (textLength > 100) return 1.18;
-            if (textLength > 65) return 1.12;
-            if (textLength > 35) return 1.06;
-            return 1.0;
-        }, [fullBleedCover, textLength]);
-
+        // 卡片全是同一个大小：标题搬到了封面左下角、两行截断，底下只剩一行按钮，
+        // 框子不再跟着字数长高（从前长到 1.18 倍，正好把上下两张压住）。
+        const scaleFactor = 1.0;
         const dynamicWidth = cardWidth * scaleFactor;
         const dynamicHeight = cardHeight * scaleFactor;
 
@@ -294,17 +270,48 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
         return (
             <div
                 {...{ [MORPH_FRAME_ATTR]: '' }}
-                className="group/card rounded-xl p-3 flex flex-col items-center border transition-shadow duration-300 shadow-lg hover:shadow-2xl theme-polaroid-card"
+                className="group/card relative rounded-xl p-1.5 flex flex-col border transition-shadow duration-300 shadow-lg hover:shadow-2xl theme-polaroid-card"
                 style={{
                     width: dynamicWidth,
-                    minHeight: dynamicHeight,
-                    height: 'auto',
+                    height: dynamicHeight,
                 }}
                 onClick={handleCardClick}
             >
-                {/* Square Polaroid Photo Area */}
-                <div className="w-full aspect-square rounded-lg overflow-hidden bg-zinc-200/60 dark:bg-zinc-800/60 relative shadow-inner flex items-center justify-center shrink-0">
+                {/* 封面：正方形，边上的白边只剩一圈细线 */}
+                <div className="relative w-full aspect-square rounded-lg overflow-hidden bg-zinc-200/60 dark:bg-zinc-800/60 shadow-inner shrink-0">
                     <PolaroidCardCover item={item} isUnavailable={isUnavailable} />
+
+                    {/* 歌名压在封面左下角，底下垫一层压在封面下半张的深色渐变：
+                        深浅封面都是白字，黑封面也读得清（渐变要给高度，只写 bottom-0 是零高，等于没垫）。 */}
+                    <div className="absolute inset-x-0 bottom-0 z-10 pointer-events-none" style={{
+                        backgroundImage: 'linear-gradient(180deg, rgb(0 0 0 / 0%) 0%, rgb(0 0 0 / 30%) 30%, rgb(0 0 0 / 70%) 62%, rgb(0 0 0 / 92%) 100%)',
+                        height: '66%',
+                    }} />
+                    <div className="absolute inset-x-0 bottom-0 z-10 px-2 pb-1.5 pt-3 text-left">
+                        <div className="group/song-title relative max-w-full">
+                            <div
+                                {...{ [CARD_TITLE_ATTR]: '' }}
+                                style={{ fontSize: Math.min(18, Math.max(12.5, cardWidth * 0.086)) }}
+                                className="font-bold tracking-tight leading-snug line-clamp-2 whitespace-normal break-words text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)]"
+                            >
+                                {item.name}
+                            </div>
+                            {editMetadataButton}
+                        </div>
+                        {item.description && (
+                            <div
+                                style={{ fontSize: Math.min(11.5, Math.max(9, cardWidth * 0.058)) }}
+                                className="mt-0.5 font-medium line-clamp-1 whitespace-normal break-words text-white/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
+                            >
+                                <PolaroidCardArtists
+                                    item={item}
+                                    mode={mode}
+                                    onSelectArtist={onSelectArtist}
+                                    onBeforeNestedNavigate={onBeforeNestedNavigate}
+                                />
+                            </div>
+                        )}
+                    </div>
 
                     {/* Unavailable Mask/Badge */}
                     {isUnavailable && (
@@ -320,63 +327,17 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                     {quickActions}
                 </div>
 
-                {/* Bottom Polaroid Frame Label Details */}
-                <div className="w-full flex-1 flex flex-col justify-between pt-3 text-left min-w-0">
-                    <div className="space-y-1 mb-2">
-                        {/* Title */}
-                        <div className="group/song-title relative max-w-full">
-                            <div
-                                {...{ [CARD_TITLE_ATTR]: '' }}
-                                className="text-s font-bold tracking-tight opacity-90 max-w-full line-clamp-4 whitespace-normal break-words"
-                            >
-                                {item.name}
-                            </div>
-                            {editMetadataButton}
-                        </div>
-                        {/* Clickable Artists */}
-                        {item.description && (
-                            <div className="text-[10px] opacity-55 max-w-full font-medium line-clamp-3 whitespace-normal break-words">
-                                <PolaroidCardArtists
-                                    item={item}
-                                    mode={mode}
-                                    onSelectArtist={onSelectArtist}
-                                    onBeforeNestedNavigate={onBeforeNestedNavigate}
-                                />
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="flex items-end justify-between mt-auto pt-1.5 w-full">
-                        {/* Left: Clickable Album name & Duration */}
-                        <div className="flex flex-col min-w-0 flex-1 pr-2">
-                            {mode === 'tracks' && item.rawTrack && (
-                                <>
-                                    <span
-                                        onClick={openAlbum}
-                                        className={`text-[9px] opacity-35 font-mono line-clamp-2 whitespace-normal break-words max-w-full ${
-                                            canOpenAlbum ? 'hover:underline hover:opacity-85 cursor-pointer' : ''
-                                        }`}
-                                    >
-                                        {item.rawTrack.album?.name || ''}
-                                    </span>
-                                    <span className="text-[9px] opacity-35 font-mono">
-                                        {formatCardDuration(item.rawTrack.durationMs)}{item.rawTrack.isVideo && !isUnavailable && ` · ${t('status.songVideoTag')}`}{listenCountText}{sourceTag}
-                                    </span>
-                                </>
-                            )}
-                        </div>
-
-                        {/* Right: Buttons in bottom right corner */}
-                        <PolaroidCardActions
-                            mode={mode}
-                            isEditMode={isEditMode}
-                            isUnavailable={isUnavailable}
-                            onSelect={onSelect}
-                            onAddQueue={onAddQueue}
-                            playbackMark={playbackMark}
-                            t={t}
-                        />
-                    </div>
+                {/* 白边底下那一行：左播放、右加入队列 */}
+                <div className="flex min-h-0 flex-1 items-center px-0.5">
+                    <PolaroidCardActionBar
+                        mode={mode}
+                        isEditMode={isEditMode}
+                        isUnavailable={isUnavailable}
+                        onSelect={onSelect}
+                        onAddQueue={onAddQueue}
+                        playbackMark={playbackMark}
+                        t={t}
+                    />
                 </div>
             </div>
         );

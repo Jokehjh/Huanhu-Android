@@ -5,7 +5,7 @@ import { LyricParserFactory } from '../../../../utils/lyrics/LyricParserFactory'
 import { getFromCacheWithMigration, getLocalSong, getLocalSongs, removeFromCache, saveLocalSong, saveToCache } from '../../../../services/db';
 import { getCachedCoverUrl, loadCachedOrFetchCover } from '../../../../services/coverCache';
 import { ensureLocalSongCoverAsset } from '../../../../services/localMusicService';
-import { createFoliaPlaylistFromPickedSongs, toggleFoliaSongFavorite, toggleLocalSongFavorite } from '../../../../services/foliaPlaylist/foliaPlaylistService';
+import { createFoliaPlaylistFromPickedSongs, setFoliaSongFavorite, toggleFoliaSongFavorite, toggleLocalSongFavorite } from '../../../../services/foliaPlaylist/foliaPlaylistService';
 import { likesGoToFolia } from '../../../../utils/foliaHeart';
 import { buildCanonicalLocalSongIdIndex } from '../../../../services/foliaPlaylist/localSongDuplicates';
 import { applyLocalLibraryEntityDisplay, buildLocalQueue, buildNavidromeQueue, buildUnifiedLocalSong, buildUnifiedNavidromeSong, resolveLocalSongMetadata } from '../../../../services/playbackAdapters';
@@ -1749,6 +1749,15 @@ export function useLibraryPlaybackController({
             // to hear of a failure says it: one failure, one message.
             const press = omni.pressSongLike(currentSong);
             setStatusMsg({ type: 'success', text: press.wanted ? t('status.liked') : t('status.unliked') || 'Removed from Liked' });
+            // 平台的喜欢写成了，同时记一份进幻湖的「我喜欢的音乐」：播放页红心过的歌，在幻湖里都看得到
+            // （聚合歌单本来就是混着各个来源的；平台那边关掉音源后这一份也还在）。
+            const mirrored = press.settled.then(outcome => {
+                if (!outcome.ok) return;
+                return setFoliaSongFavorite(currentSong, outcome.liked).catch(error => {
+                    console.warn('[Like] Folia favorite mirror failed', error);
+                });
+            });
+            void mirrored;
             void press.settled.then(outcome => {
                 if (outcome.ok || failedLikeRunsSaid.has(press.settled)) return;
                 failedLikeRunsSaid.add(press.settled);

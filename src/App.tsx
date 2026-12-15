@@ -2389,6 +2389,11 @@ export default function App() {
         stageIsNextUp,
         stageTrackPillOnScreen,
         openSongCardPanel,
+        // 手机档播放卡上的播放队列
+        playQueueSong: (song: any) => { void playSong(song, playQueue, false, { shouldNavigateToPlayer: false }); },
+        playQueueSongNext: moveQueueSongToNext,
+        removeQueueSong,
+        accentColor: theme.accentColor,
     });
     const settingsDialog = useSettingsDialogModel({
         themeController,

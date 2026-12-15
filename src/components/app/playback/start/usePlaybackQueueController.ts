@@ -1525,7 +1525,7 @@ export function usePlaybackQueueController({
         }
     }, [audioRef, currentSong, endHeldTransition, getDisplaySong, isFmMode, isNowPlayingStageActive, loopMode, playQueue, playSong, setPlayQueue, setPlayerState, shouldNavigateToPlayerOnTrackChange]);
 
-    const handlePrevTrack = useCallback(() => {
+    const handlePrevTrack = useCallback((options?: { shouldNavigateToPlayer?: boolean }) => {
         if (isNowPlayingStageActive) return;
         if (!currentSong || playQueue.length === 0) return;
 
@@ -1540,7 +1540,7 @@ export function usePlaybackQueueController({
 
         if (prevIndex >= 0) {
             void playSong(playQueue[prevIndex], playQueue, isFmMode, {
-                shouldNavigateToPlayer: shouldNavigateToPlayerOnTrackChange,
+                shouldNavigateToPlayer: options?.shouldNavigateToPlayer ?? shouldNavigateToPlayerOnTrackChange,
                 manualQueueStep: true,
             });
         }

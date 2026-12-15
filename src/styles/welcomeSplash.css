@@ -1,335 +1,330 @@
 /* src/styles/welcomeSplash.css
-   幻湖开屏（v4「光环」）——整套换掉，旧的水流、锥形水光、水丝、颗粒层全部删除。
+ *
+ * 开屏（v5「荡入」）。参考屿灵那一套的节奏重做：
+ *   图标从屏幕左侧荡进来，冲过中心再荡回来几次，落定时压一下（果冻）；
+ *   文案随后一行一行展开；
+ *   点「开始体验」时，按钮先退，接着三道带碎粒的水环从中间推开，整层跟着化掉。
+ *
+ * 两条硬约束：
+ *   1. 只用 transform / opacity。安卓 WebView 会把这两样交给合成层，
+ *      不会像旧的 mask 挖洞那样每帧重绘整屏（那就是之前「进软件抽搐」的原因）。
+ *   2. 这一层比视口大 8px（inset: -8px），屏幕边缘那 1–3px 若真有缝，也盖在我们的图里。
+ */
 
-   顺序只有四拍，拍与拍之间不重叠：
-   1. 深湖底先亮起一团中心微光（1200ms，只动 opacity）。
-   2. 一圈细光环从 12 点方向顺时针画满整圈（860ms，stroke-dashoffset，只画一个小圆）。
-   3. 环里落出图标：0.88 → 1，环自己也淡掉（520ms）。
-   4. 「幻」「湖」两个字先后上浮，说明、按钮、版本号跟着出现。
-
-   点「开始体验」：中间开一个洞，洞沿着一圈水波一直涨到四角，下面就是软件本体。
-   性能：没有 filter: blur，没有逐帧改 background-position，没有大面积混合层；
-   动的东西只有 opacity / transform / 一个圆圈的 dashoffset。 */
-
-/* 开屏期间把页面底也压成深湖：#root 或窗口只要比视口小一圈，
-   浅色底就会从四边透出来变成一条白边。 */
-html.hl-splash-active,
-html.hl-splash-active body,
-html.hl-splash-active #root {
-    background-color: #04121b !important;
-    background-image: none !important;
-}
-
-.hl-launch {
+.wl-launch {
     position: fixed;
-    inset: 0;
-    z-index: 2147482900;
-    display: grid;
-    place-items: center;
+    inset: -8px;
+    z-index: 2147483000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
     background-color: #04121b;
     color: #ffffff;
-    color-scheme: dark;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
-    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    backface-visibility: hidden;
+    user-select: none;
 }
 
-/* 底：一层不透明深湖渐变。主题、系统强制配色都改不动它。 */
-.hl-veil {
+/* 底：一层深湖渐变 + 中心一团微光 */
+.wl-veil {
     position: absolute;
     inset: 0;
-    z-index: 0;
-    background: linear-gradient(180deg, #071b24 0%, #04121b 52%, #020a0f 100%);
-    pointer-events: none;
+    background:
+        radial-gradient(120% 74% at 50% 42%, rgba(38, 132, 158, 0.30) 0%, rgba(6, 30, 42, 0) 62%),
+        linear-gradient(180deg, #08202b 0%, #04121b 52%, #020a0f 100%);
 }
 
-/* 中心微光：先亮，然后一直很淡地待在那儿，给画面一点深度。 */
-.hl-glow {
-    position: absolute;
-    z-index: 0;
-    width: 148vmin;
-    height: 148vmin;
-    border-radius: 50%;
-    pointer-events: none;
-    background: radial-gradient(circle, rgba(96, 208, 238, 0.2) 0%, rgba(96, 208, 238, 0.07) 36%, rgba(96, 208, 238, 0) 68%);
-    opacity: 0;
-    animation: hl-glow-in 1200ms cubic-bezier(0.3, 0.4, 0.3, 1) both;
-}
-
-@keyframes hl-glow-in {
-    0% { opacity: 0; transform: scale(0.92); }
-    55% { opacity: 0.85; }
-    100% { opacity: 0.5; transform: scale(1); }
-}
-
-/* ------------------------------------------------------------- 中间一组 */
-
-.hl-stage {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 24px;
-    transform: translateY(-4vh);
-}
-
-.hl-mark {
-    position: relative;
-    width: clamp(108px, 31vw, 132px);
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
-}
-
-/* 光环：一个 240 视角的圆，靠 dashoffset 从 0 画满。只画这一个圈，面积很小。 */
-.hl-ring {
+.wl-glow {
     position: absolute;
     left: 50%;
-    top: 50%;
-    width: 152%;
-    height: 152%;
-    transform: translate(-50%, -50%) rotate(-90deg);
-    animation: hl-ring-out 520ms ease 980ms both;
-}
-
-.hl-ring circle {
-    fill: none;
-    stroke: rgba(178, 244, 255, 0.66);
-    stroke-width: 1.1;
-    stroke-linecap: round;
-    stroke-dasharray: 704;
-    stroke-dashoffset: 704;
-    animation: hl-draw 860ms cubic-bezier(0.32, 0.08, 0.2, 1) 180ms both;
-}
-
-@keyframes hl-draw {
-    from { stroke-dashoffset: 704; }
-    to { stroke-dashoffset: 0; }
-}
-
-@keyframes hl-ring-out {
-    0% { opacity: 1; }
-    100% { opacity: 0; }
-}
-
-.hl-icon {
-    width: 100%;
-    height: 100%;
-    display: block;
-    border-radius: 24%;
-    object-fit: cover;
+    top: 44%;
+    width: 460px;
+    height: 460px;
+    margin: -230px 0 0 -230px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(96, 208, 236, 0.20) 0%, rgba(96, 208, 236, 0.06) 42%, rgba(4, 18, 27, 0) 70%);
     opacity: 0;
-    transform: scale(0.88);
-    box-shadow:
-        0 18px 44px rgba(1, 10, 16, 0.6),
-        0 0 0 1px rgba(150, 236, 255, 0.14),
-        0 0 28px rgba(86, 198, 236, 0.18);
-    -webkit-user-drag: none;
-    user-select: none;
-    animation: hl-icon-in 560ms cubic-bezier(0.2, 0.9, 0.24, 1) 700ms both;
+    animation: wl-glow-in 700ms ease-out 60ms both;
 }
 
-@keyframes hl-icon-in {
-    0% { opacity: 0; transform: scale(0.88); }
-    62% { opacity: 1; transform: scale(1.025); }
-    100% { opacity: 1; transform: scale(1); }
+@keyframes wl-glow-in {
+    from { opacity: 0; transform: scale(0.86); }
+    to { opacity: 1; transform: scale(1); }
 }
 
-/* 名字：两个字分开上浮，间距就是品牌字距。 */
-.hl-title {
-    margin: 0;
-    display: flex;
-    align-items: baseline;
-    gap: 0.3em;
-    font-size: clamp(30px, 8.4vw, 36px);
-    font-weight: 600;
-    line-height: 1.1;
-    color: #ffffff;
-    letter-spacing: 0;
-}
-
-.hl-title span {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
-    animation: hl-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.hl-title span:nth-child(1) { animation-delay: 1010ms; }
-.hl-title span:nth-child(2) { animation-delay: 1090ms; }
-
-.hl-pitch {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-}
-
-.hl-tagline {
-    margin: 0;
-    max-width: min(88vw, 352px);
-    text-align: center;
-    font-size: 13.5px;
-    line-height: 1.65;
-    letter-spacing: 0.02em;
-    color: #dceffa;
-    opacity: 0;
-    animation: hl-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) 1180ms both;
-}
-
-.hl-tagline.is-second { animation-delay: 1260ms; }
-.hl-tagline.is-third { animation-delay: 1340ms; }
-
-@keyframes hl-rise {
-    0% { opacity: 0; transform: translate3d(0, 10px, 0); }
-    100% { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-/* --------------------------------------------------------------- 底部 */
-
-.hl-foot {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: max(42px, env(safe-area-inset-bottom));
+/* 内容：图标 + 名字 + 说明 + 两条卖点 */
+.wl-body {
+    position: relative;
     z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
-    opacity: 0;
-    animation: hl-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) 1380ms both;
+    width: 100%;
+    padding: 0 28px;
+    box-sizing: border-box;
 }
 
-.hl-cta {
+/* 两层：外层管位移和旋转，内层管缩放，两套动画互不抢 transform。 */
+.wl-mark {
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 176px;
-    height: 46px;
-    padding: 0 30px;
-    border: 1px solid rgba(150, 236, 255, 0.32);
-    border-radius: 999px;
-    background: rgba(9, 46, 60, 0.72);
-    color: #f2feff;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: transform 180ms cubic-bezier(0.2, 0.9, 0.24, 1), background-color 180ms ease, border-color 180ms ease;
+    width: 116px;
+    height: 116px;
+    animation: wl-slide 1180ms cubic-bezier(0.32, 0.72, 0.24, 1) both;
+    will-change: transform;
 }
 
-.hl-cta.is-press {
-    transform: scale(0.965);
-    background: rgba(16, 74, 94, 0.9);
-    border-color: rgba(178, 244, 255, 0.5);
+.wl-mark-scale {
+    position: absolute;
+    inset: 0;
+    animation: wl-settle 1240ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
+    will-change: transform;
 }
 
-.hl-cta.is-pop {
-    animation: hl-cta-pop 380ms cubic-bezier(0.2, 1.4, 0.4, 1);
+/* 图标自带外发光，不再另加投影板：多一块暗色会让落定时显得脏。 */
+
+.wl-icon {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 26%;
+    object-fit: cover;
 }
 
-@keyframes hl-cta-pop {
-    0% { transform: scale(0.965); }
-    55% { transform: scale(1.035); }
+@keyframes wl-slide {
+    0% { transform: translate3d(calc(-100vw - 140px), 0, 0) rotate(-16deg); }
+    34% { transform: translate3d(15px, 0, 0) rotate(-2deg); }
+    52% { transform: translate3d(-9px, 0, 0) rotate(1deg); }
+    68% { transform: translate3d(6px, 0, 0) rotate(-0.5deg); }
+    84% { transform: translate3d(-2px, 0, 0) rotate(0.2deg); }
+    100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+
+@keyframes wl-settle {
+    0% { transform: scale(0.24); }
+    30% { transform: scale(0.64); }
+    56% { transform: scale(1.17); }
+    72% { transform: scale(0.94); }
+    86% { transform: scale(1.05); }
     100% { transform: scale(1); }
 }
 
-.hl-cta-label {
-    position: relative;
-    z-index: 1;
+.wl-title {
+    margin: 26px 0 0;
+    display: flex;
+    gap: 0.12em;
+    font-size: 38px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    animation: wl-up 620ms cubic-bezier(0.22, 0.72, 0.28, 1) 560ms both;
 }
 
-/* ------------------------------------------------- 点「开始体验」后的一镜到底 */
-
-/* 洞的半径放到一个自定义属性上，keyframes 直接把它从 0 推到 58vmax。 */
-@property --hl-hole {
-    syntax: '<length>';
-    inherits: false;
-    initial-value: 0px;
+.wl-tagline {
+    margin: 14px 0 0;
+    max-width: min(88vw, 360px);
+    font-size: 14.5px;
+    line-height: 1.7;
+    text-align: center;
+    color: #bcddec;
+    animation: wl-up 620ms cubic-bezier(0.22, 0.72, 0.28, 1) 700ms both;
 }
 
-.hl-launch.is-opening {
-    -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--hl-hole), rgba(0, 0, 0, 0.62) calc(var(--hl-hole) + 22px), #000 calc(var(--hl-hole) + 46px));
-    mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--hl-hole), rgba(0, 0, 0, 0.62) calc(var(--hl-hole) + 22px), #000 calc(var(--hl-hole) + 46px));
-    animation: hl-open 820ms cubic-bezier(0.42, 0.12, 0.28, 1) 120ms both, hl-out 200ms linear 860ms both;
+.wl-points {
+    margin: 30px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-width: min(90vw, 380px);
 }
 
-@keyframes hl-open {
-    0% { --hl-hole: 0vmax; }
-    100% { --hl-hole: 58vmax; }
+.wl-points li {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e4f4fb;
+    animation: wl-up 620ms cubic-bezier(0.22, 0.72, 0.28, 1) both;
 }
 
-/* 兜底：遮罩万一被老 WebView 忽略，最后两百毫秒也会整层淡掉，不留一条边。 */
-@keyframes hl-out {
+.wl-points li::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #7fe3f0;
+    box-shadow: 0 0 10px rgba(127, 227, 240, 0.55);
+}
+
+.wl-points li:nth-child(1) { animation-delay: 840ms; }
+.wl-points li:nth-child(2) { animation-delay: 980ms; }
+.wl-points li:nth-child(3) { animation-delay: 1120ms; }
+
+@keyframes wl-up {
+    from { opacity: 0; transform: translate3d(0, 18px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* 按钮 */
+.wl-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: max(46px, calc(env(safe-area-inset-bottom, 0px) + 34px));
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    animation: wl-up 620ms cubic-bezier(0.22, 0.72, 0.28, 1) 1120ms both;
+}
+
+.wl-cta {
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 208px;
+    padding: 15px 30px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #b6f2fa 0%, #7fe3f0 100%);
+    color: #04121b;
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    box-shadow: 0 10px 26px rgba(60, 190, 214, 0.28);
+    transform-origin: 50% 50%;
+    transition: transform 220ms cubic-bezier(0.22, 0.9, 0.28, 1.3);
+}
+
+.wl-cta.is-press {
+    transform: scale(0.93);
+    transition-duration: 110ms;
+}
+
+.wl-cta.is-pop {
+    animation: wl-cta-pop 420ms cubic-bezier(0.22, 0.9, 0.28, 1.35) both;
+}
+
+@keyframes wl-cta-pop {
+    0% { transform: scale(0.93); }
+    45% { transform: scale(1.045); }
+    100% { transform: scale(1); }
+}
+
+/* ---------------------------------------------------- 点「开始体验」之后 */
+
+/* 按钮先退，接着水环推开、整层化掉。全过程只有 transform / opacity。 */
+.wl-launch.is-leaving .wl-body,
+.wl-launch.is-leaving .wl-foot {
+    animation: wl-body-out 340ms cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+
+@keyframes wl-body-out {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.985); }
+}
+
+.wl-launch.is-leaving {
+    will-change: opacity;
+    animation: wl-out 760ms cubic-bezier(0.4, 0, 0.2, 1) 300ms both;
+}
+
+@keyframes wl-out {
     from { opacity: 1; }
     to { opacity: 0; }
 }
 
-.hl-launch.is-opening .hl-stage,
-.hl-launch.is-opening .hl-foot {
-    opacity: 0;
-    transition: opacity 140ms linear;
-}
-
-/* 洞边那一圈水：两道很薄的环，从图标大小推出去。它在遮罩里面，会跟着洞一起长。 */
-.hl-wave {
+.wl-wipe {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    z-index: 1;
+    inset: 0;
+    z-index: 3;
     pointer-events: none;
 }
 
-.hl-wave span {
+/* 三道薄环：从图标大小推到能盖住四角 */
+.wl-ring {
     position: absolute;
     left: 50%;
-    top: 50%;
-    width: 136px;
-    height: 136px;
-    margin: -68px 0 0 -68px;
+    top: 44%;
+    width: 132px;
+    height: 132px;
+    margin: -66px 0 0 -66px;
     border-radius: 50%;
-    border: 1px solid rgba(178, 244, 255, 0.46);
-    opacity: 0.8;
-    animation: hl-wave 860ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+    border: 1px solid rgba(190, 244, 255, 0.55);
+    box-shadow: 0 0 26px rgba(120, 224, 246, 0.22) inset;
+    opacity: 0;
+    will-change: transform, opacity;
 }
 
-.hl-wave span:nth-child(2) {
-    border-color: rgba(178, 244, 255, 0.26);
-    animation-delay: 110ms;
+/* 两层碎粒：预渲染的一张环纹，用 transform 推出去，不逐帧画点 */
+.wl-grain {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: 340px;
+    height: 340px;
+    margin: -170px 0 0 -170px;
+    background: url('/hl-grain.png') center / 100% 100% no-repeat;
+    opacity: 0;
+    will-change: transform, opacity;
 }
 
-@keyframes hl-wave {
-    0% { transform: scale(0.94); opacity: 0.8; }
-    100% { transform: scale(6.2); opacity: 0; }
+.wl-launch.is-leaving .wl-ring {
+    animation: wl-push 760ms cubic-bezier(0.16, 0.72, 0.28, 1) 300ms both;
 }
 
-/* ----------------------------------------------------------- 降低动态效果 */
+.wl-launch.is-leaving .wl-grain {
+    animation: wl-grain-push 760ms cubic-bezier(0.16, 0.72, 0.28, 1) 330ms both;
+}
 
-.hl-launch.is-quiet .hl-glow,
-.hl-launch.is-quiet .hl-icon,
-.hl-launch.is-quiet .hl-title span,
-.hl-launch.is-quiet .hl-tagline,
-.hl-launch.is-quiet .hl-foot {
+.wl-launch.is-leaving .wl-wipe .wl-ring:nth-child(2) { animation-delay: 380ms; }
+.wl-launch.is-leaving .wl-wipe .wl-ring:nth-child(3) { animation-delay: 470ms; }
+.wl-launch.is-leaving .wl-wipe .wl-grain:nth-child(5) { animation-delay: 430ms; }
+
+@keyframes wl-push {
+    0% { opacity: 0; transform: scale(0.9); }
+    18% { opacity: 0.85; }
+    100% { opacity: 0; transform: scale(6.4); }
+}
+
+@keyframes wl-grain-push {
+    0% { opacity: 0; transform: scale(0.32); }
+    22% { opacity: 0.9; }
+    100% { opacity: 0; transform: scale(6.1); }
+}
+
+/* 不要动效的人：没有荡入、没有水环，只留一次 200ms 的淡出 */
+.wl-launch.is-quiet .wl-mark,
+.wl-launch.is-quiet .wl-mark-scale,
+.wl-launch.is-quiet .wl-glow,
+.wl-launch.is-quiet .wl-title,
+.wl-launch.is-quiet .wl-tagline,
+.wl-launch.is-quiet .wl-points li,
+.wl-launch.is-quiet .wl-foot {
     animation: none;
     opacity: 1;
-    transform: none;
 }
 
-.hl-launch.is-quiet .hl-ring {
-    display: none;
+.wl-launch.is-quiet.is-leaving {
+    animation: wl-out 200ms linear both;
 }
 
-.hl-launch.is-quiet.is-opening .hl-stage,
-.hl-launch.is-quiet.is-opening .hl-foot {
-    transition: none;
+.wl-launch.is-quiet.is-leaving .wl-body,
+.wl-launch.is-quiet.is-leaving .wl-foot {
+    animation: none;
     opacity: 1;
 }
 
-.hl-launch.is-fading {
-    opacity: 0;
-    transition: opacity 160ms linear;
+/* 开屏挂着的这段时间，把整页底色一起压深：主题或系统配色都改不动它。 */
+html.wl-splash-active,
+html.wl-splash-active body,
+html.wl-splash-active #root {
+    background-color: #04121b !important;
+    background-image: none !important;
 }

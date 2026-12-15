@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Map as MapIcon } from 'lucide-react';
+import { useIsBottomLayoutCompact } from '../../../../stores/useBottomDockStore';
 import GridMap, { type GridMapBatchConfig } from '../directory/GridMap';
 import { Theme } from '../../../../types';
 import { Grid3DSlider, Grid3DSliderItem } from './Grid3DSlider';
@@ -54,6 +55,8 @@ interface DesktopGrid3DSurfaceProps {
     batchConfig?: GridMapBatchConfig;
     ponderControls?: 'local-grid-controls';
     gridMapPonderScope?: 'local-grid-map-page';
+    /** 不画小胶囊最左边那个「全部」地图入口（首页在线的歌单页要它走开，只留几个类型）。 */
+    hideMapEntry?: boolean;
     /** 卡与卡之间的空隙（px），缺省照滑轨自己的。 */
     cardGap?: number;
 }
@@ -75,6 +78,7 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
     theme,
     isDaylight,
     hasFloatingPlayer = false,
+    hideMapEntry = false,
     playlistVisibilityScope = 'default',
     directoryKey = DEFAULT_DIRECTORY_SESSION_ID,
     declaredHomeActions,
@@ -120,6 +124,8 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
         closingDirectoryKeyRef.current = null;
         if (closedKey) useLibraryDirectorySessionStore.getState().closeDirectory(closedKey);
     }, []);
+    // 紧凑档（手机）：这一行换成一条横排，动作缩成圆钮，免得胶囊被右侧动作挤扁、两者叠在一起。
+    const compactChrome = useIsBottomLayoutCompact();
     const chrome = gridChromeClassesFor(isDaylight);
     const { hiddenIds: hiddenPlaylistIds, toggleHidden: togglePlaylistHidden } = useHiddenCollections(playlistVisibilityScope);
     const { focusedIndex, onFocusedIndexChange } = useHomeCardPosition(
@@ -153,7 +159,47 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
                 types) sits right under the header's view capsule, the library actions on the right
                 under the search box. The row itself lets clicks through to the grid; only the
                 controls take them. */}
-            <div className="pointer-events-none absolute inset-x-0 top-2 z-10">
+            {/* 横屏矮窗（手机横过来）：这一行整条往上提 92px，小胶囊落进状态栏那一带的空位里
+                （时间是靠左、信号靠右，中间本来就空着），不再压在中间那张卡的上沿上。竖屏与桌面不动。
+                92 是照着手机横屏量的：再往上就压到状态栏的字了。 */}
+            <div
+                data-folia-grid-tabs-row
+                className="pointer-events-none absolute inset-x-0 top-2 z-10 [@media(orientation:landscape)_and_(max-height:600px)]:-translate-y-[92px]"
+            >
+                {compactChrome ? (
+                    // 紧凑档（手机）：整条居中——页签胶囊，右边接着「新建 / 导入」两颗圆钮（同一只胶囊，一条分隔线隔开）。
+                    // 原来三列网格（1fr auto 1fr）在手机上会被中间那只胶囊挤扁，右边的动作挤成两三行压到胶囊上；
+                    // 现在它们在同一只胶囊里，宽度不够就整体居中缩，不会再叠在一起，也不会顶到页头右上那颗齿轮。
+                    <div className="mx-auto flex w-full max-w-7xl justify-center px-4">
+                        {(!isLoading || tabs.length > 0) && (
+                            <GridViewTabs
+                                tabs={tabs}
+                                isDaylight={isDaylight}
+                                onOpenMap={isLoading || hideMapEntry ? undefined : openGridMap}
+                                mapLabel={mapButtonLabel}
+                                mapIcon={<MapIcon size={13} />}
+                                ponderId={ponderControls}
+                                label={tabsLabel}
+                                trailing={actions.length > 0 ? (
+                                    <div data-ponder={ponderControls} className="pointer-events-auto flex items-center gap-1">
+                                        {actions.map(action => (
+                                            <button
+                                                key={action.id}
+                                                onClick={action.onClick}
+                                                disabled={action.disabled}
+                                                title={action.title ?? action.label}
+                                                aria-label={action.label}
+                                                className={`grid h-6 w-7 place-items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${action.active ? chrome.strongText : chrome.softText}`}
+                                            >
+                                                {action.icon}
+                                            </button>
+                                        ))}
+                                    </div>
+                                ) : undefined}
+                            />
+                        )}
+                    </div>
+                ) : (
                 <div className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 md:px-8">
                     <div />
                     <div className="flex justify-center">
@@ -161,7 +207,7 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
                             <GridViewTabs
                                 tabs={tabs}
                                 isDaylight={isDaylight}
-                                onOpenMap={isLoading ? undefined : openGridMap}
+                                onOpenMap={isLoading || hideMapEntry ? undefined : openGridMap}
                                 mapLabel={mapButtonLabel}
                                 mapIcon={<MapIcon size={13} />}
                                 ponderId={ponderControls}
@@ -191,6 +237,7 @@ export const DesktopGrid3DSurface: React.FC<DesktopGrid3DSurfaceProps> = ({
                         )}
                     </div>
                 </div>
+                )}
             </div>
 
             <Grid3DSlider

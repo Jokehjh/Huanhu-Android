@@ -131,6 +131,18 @@ type SheetProps = {
      * centred, so content that unfolds makes it taller downwards only.
      */
     restHeight?: number;
+    /**
+     * With `restHeight`: where the sheet sits. 'top' (default) keeps the padding that pushes it below
+     * the top edge; 'center' centres it. centring has to be the sheet's own doing — the padding is
+     * worked out from the unscaled height, so anything that scales the sheet (the sign-in window on a
+     * short landscape screen) lands it too high if the padding stays.
+     */
+    anchor?: 'top' | 'center';
+    /**
+     * With anchor 'center': how far below the middle to sit, in px. Implemented as extra top padding —
+     * the sheet centres inside what is left, so twice the offset is what pushes it down that much.
+     */
+    anchorOffset?: number;
     /** Drawn over everything in the sheet but the close button: a picture the sheet ends on. It takes no pointer. */
     overlay?: React.ReactNode;
     /** The title fades out: the sheet is about to show something over itself. The close button stays. */
@@ -178,6 +190,8 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
     aside,
     underlay,
     restHeight,
+    anchor = 'top',
+    anchorOffset = 0,
     overlay,
     quiet = false,
     leave,
@@ -283,10 +297,12 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
             // What hasOpenSheet (utils/keyboardTargets) looks for.
             data-folia-sheet={isPresent ? 'true' : undefined}
             inert={!isPresent}
-            className={`fixed inset-0 z-[200] flex justify-center p-4 ${restHeight ? 'items-start' : 'items-center'}`}
-            style={restHeight
+            className={`fixed inset-0 z-[200] flex justify-center p-4 ${restHeight && anchor !== 'center' ? 'items-start' : 'items-center'}`}
+            style={restHeight && anchor !== 'center'
                 ? { ...overlayTokens(isDaylight, theme), paddingTop: `max(16px, calc(50vh - ${restHeight / 2}px))` }
-                : overlayTokens(isDaylight, theme)}
+                : anchorOffset > 0
+                    ? { ...overlayTokens(isDaylight, theme), paddingTop: anchorOffset * 2, paddingBottom: 0 }
+                    : overlayTokens(isDaylight, theme)}
             onMouseDown={(event) => {
                 isMouseDownOnOverlayRef.current = event.target === event.currentTarget;
             }}

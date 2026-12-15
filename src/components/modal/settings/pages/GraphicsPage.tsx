@@ -130,7 +130,7 @@ const GraphicsPage: React.FC = () => {
                 {IS_WINDOWS_DESKTOP && <GpuPreferenceRow option={O.gpuPreference} />}
             </Group>
 
-            <Group def={MOTION} foot={t('options.reduceMotionSectionDesc')}>
+            <Group def={MOTION}>
                 <Row option={O.followSystem} hint={t('options.reduceMotionFollowSystemDesc')}>
                     <Toggle checked={motion.followSystem} onChange={motion.setFollowSystem} />
                 </Row>

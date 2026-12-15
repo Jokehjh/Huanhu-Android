@@ -281,7 +281,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                         note={note}
                         quote={quote}
                         methods={login && login.methods.length > 0 && chosen?.lead === 'sign-in' && scene !== 'reading' && scene !== 'checking' && scene !== 'setup' ? {
-                            options: login.methods.map(method => ({ value: method.id, label: t(method.labelKey), icon: loginMethodIcon(method.iconKey) })),
+                            options: login.methods.map(method => ({ value: method.id, label: t(method.labelKey), icon: loginMethodIcon(method.iconKey, method.id) })),
                             value: login.selectedMethodId,
                             onChange: onSelectMethod,
                         } : undefined}

@@ -107,8 +107,8 @@ export type AppOverlaysDeps = {
     onSeekMainAudio: (time: number) => void;
     onStagePlayerSeek: () => Promise<unknown>;
     isNowPlayingStageActive: boolean;
-    handlePrevTrack: () => void;
-    handleNextTrack: () => void;
+    handlePrevTrack: (options?: { shouldNavigateToPlayer?: boolean }) => void;
+    handleNextTrack: (options?: { shouldNavigateToPlayer?: boolean }) => void;
     shuffleQueue: () => void;
     handleLike: () => void;
     isDisplaySongLiked: boolean;
@@ -122,6 +122,12 @@ export type AppOverlaysDeps = {
     stageTrackPillOnScreen: boolean;
     /** 点卡片时展开右侧面板的歌曲卡片（切到 cover 页并打开） */
     openSongCardPanel: () => void;
+    /** 手机档播放卡上那颗「列表」按钮打开的播放队列：点一行就换歌，不跳播放页 */
+    playQueueSong: (song: SongResult) => void;
+    playQueueSongNext: (index: number) => void;
+    removeQueueSong: (index: number) => void;
+    /** 当前主题强调色（队列面板里标出正在唱的那一行） */
+    accentColor: string;
 };
 
 type BuildAppOverlaysModelParams = AppOverlaysAmbient & AppOverlaysDeps;
@@ -190,6 +196,10 @@ export const buildAppOverlaysModel = ({
     playerControlSlotSecondary,
     playerControlSlotContext,
     onCommitPlayerBottomBarOffset,
+    playQueueSong,
+    playQueueSongNext,
+    removeQueueSong,
+    accentColor,
 }: BuildAppOverlaysModelParams): AppOverlaysModel => {
     // Gated on stageTrackPillOnScreen (computed in App: display mode plus which page allows the
     // card) rather than on the view directly, so the countdown that feeds the "up next" preview
@@ -330,8 +340,9 @@ export const buildAppOverlaysModel = ({
 
                     return {
                         currentTrackKey: getPlaybackSongKey(currentSong),
-                        onPrev: handlePrevTrack,
-                        onNext: handleNextTrack,
+                        // 播放条上的上一首 / 下一首只换歌，不把人带去播放页
+                        onPrev: () => handlePrevTrack({ shouldNavigateToPlayer: false }),
+                        onNext: () => handleNextTrack({ shouldNavigateToPlayer: false }),
                         canPrev: neighbors.prev.canGo && !isNowPlayingControlDisabled,
                         canNext: neighbors.next.canGo && !isNowPlayingControlDisabled,
                         prevTitle: neighbors.prev.title,
@@ -340,6 +351,10 @@ export const buildAppOverlaysModel = ({
                         nextLabel: nextTrackLabel,
                     };
                 })(),
+                onPlayQueueSong: (song: SongResult) => playQueueSong(song),
+                onPlayQueueSongNext: (index: number) => playQueueSongNext(index),
+                onRemoveQueueSong: (index: number) => removeQueueSong(index),
+                accentColor,
             }
             : null,
     };
