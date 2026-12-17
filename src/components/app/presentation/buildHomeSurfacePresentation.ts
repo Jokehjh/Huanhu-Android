@@ -25,7 +25,8 @@ export const buildHomeSurfacePresentation = ({
     const shouldKeepHomeMounted = currentView === 'home' || keepsHomeForHandoff;
     const shouldShowHomeSurface = currentView === 'home' && !isSettingsModalOpen && !isPanelOpen;
     // 显示比可交互多两种情况：设置弹窗盖着首页（墙在遮罩下面看得见），交接进 Lattice 时首页墙还看得见；两者都不接输入。
-    const shouldRevealHomeSurface = (currentView === 'home' && !isPanelOpen) || keepsHomeForHandoff;
+    // 首页播放面板（播放卡滑杆）打开时同样保留首页作为浮层背景，只是不接收点击；面板自带透明遮罩拦截外部点击。
+    const shouldRevealHomeSurface = currentView === 'home' || keepsHomeForHandoff;
 
     return {
         shouldKeepHomeMounted,

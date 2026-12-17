@@ -71,6 +71,7 @@ import {
     createSearchResultCollection,
 } from './components/app/search/searchCollectionAdapters';
 import { usePlayerPanelModel } from './components/app/player-panel/usePlayerPanelModel';
+import { useBottomDockStore } from './stores/useBottomDockStore';
 import { createQueueMutations } from './components/app/player-panel/createQueueMutations';
 import { Album, Artist, LyricData, Theme, PlayerState, SongResult, ReplayGainMode, StatusMessage, PlaybackContext, StageLoopMode, UnifiedSong } from './types';
 import type { LocalSong } from './types';
@@ -2457,6 +2458,8 @@ export default function App() {
         const timer = setTimeout(() => { void loadLattice(); }, 1500);
         return () => clearTimeout(timer);
     }, [hasHomeWallPeer]);
+    // 手机紧凑档：首页播放卡滑杆直接在当前页浮起同一套播放面板（桌面档仍走各自的底栏布局）。
+    const isCompactDock = useBottomDockStore(state => state.layout === 'compact');
     const { shouldKeepHomeMounted, shouldShowHomeSurface, shouldRevealHomeSurface } = buildHomeSurfacePresentation({
         currentView,
         isSettingsModalOpen,
@@ -2982,7 +2985,17 @@ export default function App() {
             {/* 旧版 automix 模型留在用户自选目录里时，问一次要不要删；没有就什么都不画。 */}
             <LegacyModelsPrompt isDaylight={isDaylight} />
 
-            {currentView === 'player' && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && (
+            {/* 首页浮层遮罩：只拦截面板外的点击并支持点外部关闭；底部播放胶囊层级更高，关闭钮不受影响。 */}
+            {currentView === 'home' && isCompactDock && isPanelOpen && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && (
+                <div
+                    className="fixed inset-0 z-[55]"
+                    onClick={() => setIsPanelOpen(false)}
+                    aria-hidden="true"
+                />
+            )}
+
+            {/* 手机紧凑档：首页点播放卡滑杆也挂载同一套面板，直接浮在当前页，不跳全屏播放页。 */}
+            {(currentView === 'player' || (currentView === 'home' && isCompactDock)) && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && (
                 <PlayerPanel model={playerPanelModel} />
             )}
 

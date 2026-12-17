@@ -84,6 +84,11 @@ const pressEscape = (): boolean => {
 /* The page on screen steps back, as its own back button does; false on the home page with nothing open. */
 const stepPageBack = (navigation: FoliumBackNavigation): boolean => {
     const view = useAppViewStore.getState();
+    // 首页浮着播放面板（播放卡滑杆）时，返回键先收面板，不退出当前页。
+    if (view.view === 'home' && view.isPanelOpen) {
+        view.setIsPanelOpen(false);
+        return true;
+    }
     if (view.view === 'player') {
         if (view.isPanelOpen) view.setIsPanelOpen(false);
         else navigation.backFromPlayer();
