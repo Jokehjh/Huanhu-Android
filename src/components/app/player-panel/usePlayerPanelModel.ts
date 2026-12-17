@@ -10,6 +10,7 @@ import { useThemeSettingsStore } from '../../../stores/useThemeSettingsStore';
 import { useAudioSettingsStore } from '../../../stores/useAudioSettingsStore';
 import { useVisualizerSettingsStore } from '../../../stores/useVisualizerSettingsStore';
 import { usePlayerChromeSettingsStore } from '../../../stores/usePlayerChromeSettingsStore';
+import { useBottomDockStore } from '../../../stores/useBottomDockStore';
 
 import { useOnlineProviderAccountStore } from '../../../stores/useOnlineProviderAccountStore';
 import { selectDisplayCoverUrl, selectDisplayLyrics, selectDisplayPlayerState, usePlaybackStore } from '../../../stores/usePlaybackStore';
@@ -55,6 +56,8 @@ export const usePlayerPanelModel = ({
     const { t } = useTranslation();
     const isPanelOpen = useAppViewStore(state => state.isPanelOpen);
     const isPlayerChromeHidden = useAppChromeStore(state => state.isPlayerChromeHidden);
+    // 手机紧凑档用 DiscPlayer 播放卡，面板开关已移到卡片歌名右侧；右下角悬浮钮不再画。
+    const isCompactDock = useBottomDockStore(state => state.layout === 'compact');
 
     const isPanelGuideHotspotActive = useAppChromeStore(state => state.isPlayerPanelGuideHotspotActive);
     const starredNavidromeSongIds = useLibraryStore(state => state.starredNavidromeSongIds);
@@ -125,7 +128,7 @@ export const usePlayerPanelModel = ({
         isMuted,
         showOpenPanelCloseButton,
         isPanelGuideHotspotActive,
-        hideToggleButton: isPlayerChromeHidden || shouldHidePlayerRightPanelButton,
+        hideToggleButton: isPlayerChromeHidden || shouldHidePlayerRightPanelButton || isCompactDock,
         activePlaybackContext,
         audioQuality,
         useCoverColorBg,
@@ -155,6 +158,7 @@ export const usePlayerPanelModel = ({
         isPlayerChromeHidden,
 
         shouldHidePlayerRightPanelButton,
+        isCompactDock,
         activePlaybackContext,
         audioQuality,
         useCoverColorBg,

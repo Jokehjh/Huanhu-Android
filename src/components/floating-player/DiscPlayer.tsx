@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'framer-motion';
-import { Crosshair, List, Music, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { Crosshair, List, Music, Pause, Play, Settings2, SkipBack, SkipForward, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PlayerState } from '../../types';
 import type { LyricData, SongResult } from '../../types';
@@ -9,6 +9,7 @@ import { usePlaybackStore, selectDisplayCoverUrl, selectDisplaySong } from '../.
 import { selectWallLocate, useBottomDockStore } from '../../stores/useBottomDockStore';
 import { useSettingsModalStore } from '../../stores/useSettingsModalStore';
 import { useJokePlayerBarStore } from '../../stores/useJokePlayerBarStore';
+import { useAppViewStore } from '../../stores/useAppViewStore';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 import { playPlayerHandoff } from './playerHandoff';
@@ -108,6 +109,9 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     const centerExpanded = useJokePlayerBarStore(state => state.centerExpanded);
     // 设置窗口铺满整屏时，这颗角上的封面只会压在面板上，直接不画。
     const settingsOpen = useSettingsModalStore(state => state.settingsModalState.isOpen);
+    // 播放面板（滑杆/队列/歌词等）的开关：卡片上那颗滑杆钮直接切它，替代右下角悬浮钮。
+    const isPanelOpen = useAppViewStore(state => state.isPanelOpen);
+    const setIsPanelOpen = useAppViewStore(state => state.setIsPanelOpen);
     const coverUrl = usePlaybackStore(selectDisplayCoverUrl);
     const coverSrc = (() => {
         const url = coverUrl ? getSizedCoverUrl(coverUrl, 160) : '';
@@ -493,9 +497,32 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                     <div className="mt-0.5 truncate text-[12px] leading-4" style={{ color: subText }}>{artistLine || '\u00A0'}</div>
                                 </div>
 
-                                {(wallLocate || !isFmMode) && (
-                                    <div className="flex shrink-0 items-center gap-1.5">
-                                        {wallLocate && (
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                    {/* 播放面板开关：原右下角悬浮滑杆钮在手机紧凑档移入播放卡，面板打开时变 X 关闭。 */}
+                                    <motion.button
+                                        type="button"
+                                        whileTap={{ scale: 0.9 }}
+                                        onClick={() => {
+                                            if (isPanelOpen) {
+                                                setIsPanelOpen(false);
+                                            } else {
+                                                setQueueOpen(false);
+                                                setIsPanelOpen(true);
+                                            }
+                                        }}
+                                        className="flex h-9 w-9 items-center justify-center rounded-full"
+                                        style={{
+                                            background: isPanelOpen
+                                                ? (isDaylight ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.22)')
+                                                : softFill,
+                                        }}
+                                        aria-label={isPanelOpen ? t('ui.closePanel', { defaultValue: '关闭播放面板' }) : t('ui.openPanel', { defaultValue: '打开播放面板' })}
+                                        title={isPanelOpen ? t('ui.closePanel', { defaultValue: '关闭播放面板' }) : t('ui.openPanel', { defaultValue: '打开播放面板' })}
+                                        aria-expanded={isPanelOpen}
+                                    >
+                                        {isPanelOpen ? <X size={17} /> : <Settings2 size={17} />}
+                                    </motion.button>
+                                    {wallLocate && (
                                             <motion.button
                                                 type="button"
                                                 whileTap={{ scale: 0.9 }}
@@ -536,8 +563,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                                 <List size={17} />
                                             </motion.button>
                                         )}
-                                    </div>
-                                )}
+                                </div>
                             </div>
 
                             {/* 歌词和走带同一行：这句歌词靠左，三个键靠右（照主人给的那张样子排） */}
