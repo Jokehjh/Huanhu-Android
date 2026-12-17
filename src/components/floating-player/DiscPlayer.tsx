@@ -112,6 +112,8 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     // 播放面板（滑杆/队列/歌词等）的开关：卡片上那颗滑杆钮直接切它，替代右下角悬浮钮。
     const isPanelOpen = useAppViewStore(state => state.isPanelOpen);
     const setIsPanelOpen = useAppViewStore(state => state.setIsPanelOpen);
+    // 播放面板只在全屏播放页挂载：首页点卡片上的面板钮，要先导航进播放页再展开。
+    const currentView = useAppViewStore(state => state.view);
     const coverUrl = usePlaybackStore(selectDisplayCoverUrl);
     const coverSrc = (() => {
         const url = coverUrl ? getSizedCoverUrl(coverUrl, 160) : '';
@@ -505,10 +507,22 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                         onClick={() => {
                                             if (isPanelOpen) {
                                                 setIsPanelOpen(false);
-                                            } else {
-                                                setQueueOpen(false);
-                                                setIsPanelOpen(true);
+                                                return;
                                             }
+                                            setQueueOpen(false);
+                                            // 首页（歌单/网格）没有挂载播放面板，直接置 true 会“点了没反应”。
+                                            // 先收起卡片、一镜到底进播放页，导航落地后再展开面板。
+                                            if (currentView !== 'player') {
+                                                setOpen(false);
+                                                playPlayerHandoff({
+                                                    onNavigate: () => {
+                                                        onNavigateToPlayer();
+                                                        setIsPanelOpen(true);
+                                                    },
+                                                });
+                                                return;
+                                            }
+                                            setIsPanelOpen(true);
                                         }}
                                         className="flex h-9 w-9 items-center justify-center rounded-full"
                                         style={{
