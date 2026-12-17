@@ -168,10 +168,12 @@ export const AboutUpdateRow: React.FC = () => {
                 setPhase({ kind: 'error', reason: 'download', manifest });
             }, 45000);
         };
-        const result = await downloadUpdate(manifest, (value) => {
+        const result = await downloadUpdate(manifest, (value, reset) => {
             if (!mounted.current || seq !== downloadSeq.current) return;
             setPhase((current) => (current.kind === 'downloading' ? { ...current, progress: value } : current));
-            if (value >= 0.99) armStallTimer();
+            // 只要还在持续收字节（含换源重置后的新下载），就把看门狗往后顺延；
+            // 连续 45 秒一个字节都不动才判定卡死。
+            armStallTimer();
 
             // 原生进度到 100% 后，下载 Promise 还可能在解析 APK。若文件已落盘且版本正确，
             // 不必继续等回调，直接进入安装流程；旧 Promise 稍后结束时用 installStarted 挡住。
@@ -226,7 +228,7 @@ export const AboutUpdateRow: React.FC = () => {
             case 'downloading':
                 return (
                     <Status tone="warn">
-                        {phase.progress >= 0.99
+                        {phase.progress >= 0.999
                             ? t('about.updateVerifying')
                             : t('about.updateDownloading', { percent: Math.round(phase.progress * 100) })}
                     </Status>

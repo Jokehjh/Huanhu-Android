@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.app.DownloadManager;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
@@ -71,6 +73,8 @@ public class JokeUpdaterPlugin extends Plugin {
     private volatile boolean cancelled = false;
     private volatile Thread downloadThread = null;
     private volatile HttpURLConnection activeConnection = null;
+    /** 系统 DownloadManager 当前任务 id，stop() 时用来取消。 */
+    private volatile long activeDownloadId = -1L;
     /** 分段下载时每一段各自的连接，stop() 要一起断开。 */
     private volatile List<HttpURLConnection> activeConnections = null;
 
@@ -529,6 +533,8 @@ public class JokeUpdaterPlugin extends Plugin {
             // 每个源都给一次完整机会（哈希不对/包损坏就换下一个）；最多试 5 个，
             // 避免最快的那个镜像恰好给了坏包时，后面几个好镜像根本没轮到。
             if (++sourcesUsed > Math.min(5, ordered.size())) break;
+            // 换到下一个源重新下载：明确告诉前端进度归零，别被「只增不减」的守卫钉在 99%。
+            if (sourcesUsed > 1) emitProgress(0.0, 0L, 0L, true);
             if (System.currentTimeMillis() > deadline) {
                 failure = new IllegalStateException("download timeout");
                 break;
@@ -603,6 +609,123 @@ public class JokeUpdaterPlugin extends Plugin {
      * 真正稳的是「一条连接、跟清单用同一套 DNS」（见 downloadViaOkHttp）。
      */
     private long fetchFromSource(String url, File temp, String fileName, int lanes) throws Exception {
+        // 主路径交给系统 DownloadManager：它自己处理断点续传、弱网重试、网络切换，
+        // 不会出现「字节下完了但连接不收尾、界面钉在 100% 校验」的自写流边界问题。
+        DownloadManager manager = (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
+        File externalDir = getContext().getExternalFilesDir(null);
+        if (manager != null && externalDir != null) {
+            try {
+                return fetchViaDownloadManager(manager, url, temp, fileName);
+            } catch (Exception dmError) {
+                // 系统下载器在个别 ROM 上被禁用/无法建任务：退回原来的一条流，不把更新彻底卡死。
+                String message = dmError.getMessage() == null ? "" : dmError.getMessage();
+                boolean setupProblem = message.contains("enqueue") || message.contains("unavailable")
+                        || message.contains("download gone") || message.contains("permission");
+                if (!setupProblem) throw dmError;
+            }
+        }
+        return fetchViaOkHttp(url, temp, fileName, lanes);
+    }
+
+    /** 用系统下载器把包下到外部私有目录，再复制进 files/updates 的 .part，复用后面的校验/改名逻辑。 */
+    private long fetchViaDownloadManager(DownloadManager manager, String url, File temp, String fileName) throws Exception {
+        File dmDir = new File(getContext().getExternalFilesDir(null), DIR_NAME + "-dm");
+        if (!dmDir.exists()) dmDir.mkdirs();
+        File dmFile = new File(dmDir, fileName + ".dm");
+        if (dmFile.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            dmFile.delete();
+        }
+
+        DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+        request.setDestinationUri(Uri.fromFile(dmFile));
+        request.setTitle("Huanhu update");
+        request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_HIDDEN);
+        request.setAllowedNetworkTypes(DownloadManager.Request.NETWORK_WIFI | DownloadManager.Request.NETWORK_MOBILE);
+        request.setAllowedOverRoaming(true);
+
+        long id;
+        try {
+            id = manager.enqueue(request);
+        } catch (Exception enqueueError) {
+            throw new IllegalStateException("enqueue " + enqueueError.getMessage());
+        }
+        activeDownloadId = id;
+
+        long lastBytes = -1L;
+        long lastChangeAt = System.currentTimeMillis();
+        try {
+            while (true) {
+                if (cancelled) {
+                    manager.remove(id);
+                    throw new IllegalStateException("cancelled");
+                }
+                DownloadManager.Query query = new DownloadManager.Query().setFilterById(id);
+                int status;
+                long got;
+                long total;
+                try (Cursor cursor = manager.query(query)) {
+                    if (cursor == null || !cursor.moveToFirst()) {
+                        throw new IllegalStateException("download gone");
+                    }
+                    status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                    got = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                    total = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                }
+
+                if (total > 0) {
+                    emitProgress(Math.min(0.999, (double) got / total), got, total);
+                }
+
+                if (status == DownloadManager.STATUS_SUCCESSFUL) break;
+                if (status == DownloadManager.STATUS_FAILED) {
+                    int reason = -1;
+                    try (Cursor cursor = manager.query(query)) {
+                        if (cursor != null && cursor.moveToFirst()) {
+                            reason = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
+                        }
+                    } catch (Exception ignored) {
+                        // 读不到原因就用通用失败。
+                    }
+                    throw new IllegalStateException("dm failed " + reason);
+                }
+
+                long now = System.currentTimeMillis();
+                if (got != lastBytes) {
+                    lastBytes = got;
+                    lastChangeAt = now;
+                }
+                // 系统下载器长时间一个字节都不动（且不是在等网络）：取消后换源重试。
+                if (now - lastChangeAt > 60_000L) {
+                    manager.remove(id);
+                    throw new IllegalStateException("dm stalled");
+                }
+                Thread.sleep(500);
+            }
+        } finally {
+            activeDownloadId = -1L;
+        }
+
+        if (!dmFile.exists() || dmFile.length() < 1024 * 1024) {
+            throw new IllegalStateException("empty download");
+        }
+        copyFile(dmFile, temp);
+        return temp.length();
+    }
+
+    private void copyFile(File source, File target) throws Exception {
+        File parent = target.getParentFile();
+        if (parent != null && !parent.exists()) parent.mkdirs();
+        try (java.io.FileInputStream in = new java.io.FileInputStream(source);
+             FileOutputStream out = new FileOutputStream(target, false)) {
+            byte[] buffer = new byte[256 * 1024];
+            int read;
+            while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+            out.flush();
+        }
+    }
+
+    private long fetchViaOkHttp(String url, File temp, String fileName, int lanes) throws Exception {
         long total = contentLengthOkHttp(url);
         boolean resume = total > 0 && metaMatches(fileName, url, total);
         if (!resume) clearParts(fileName);
@@ -1065,10 +1188,15 @@ public class JokeUpdaterPlugin extends Plugin {
     }
 
     private void emitProgress(double progress, long written, long total) {
+        emitProgress(progress, written, total, false);
+    }
+
+    private void emitProgress(double progress, long written, long total, boolean reset) {
         JSObject payload = new JSObject();
         payload.put("progress", progress);
         payload.put("written", written);
         payload.put("total", total);
+        if (reset) payload.put("reset", true);
         notifyListeners("downloadProgress", payload);
     }
 
@@ -1076,6 +1204,15 @@ public class JokeUpdaterPlugin extends Plugin {
     public void stop(PluginCall call) {
         cancelled = true;
         dropConnections();
+        long id = activeDownloadId;
+        if (id >= 0) {
+            try {
+                DownloadManager manager = (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
+                if (manager != null) manager.remove(id);
+            } catch (Exception ignored) {
+                // 取消失败无所谓，下载线程会自己收尾。
+            }
+        }
         call.resolve();
     }
 

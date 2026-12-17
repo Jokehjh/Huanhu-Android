@@ -400,7 +400,7 @@ export const checkForUpdate = async (options?: { force?: boolean }): Promise<Upd
 
 export const downloadUpdate = async (
     manifest: UpdateManifest,
-    onProgress: (value: number) => void,
+    onProgress: (value: number, reset?: boolean) => void,
 ): Promise<{ ok: boolean; error?: string }> => {
     const native = nativeUpdater();
     if (native) {
@@ -412,6 +412,12 @@ export const downloadUpdate = async (
             // 进度只往前：换源重下时底层会从 0 再报一遍，界面照原样显示就成了「进度条蹦迪」。
             let shown = 0;
             listener = await native.addListener('downloadProgress', (event) => {
+                // 换源重下时原生会显式发 reset：允许进度从高位回到 0，避免被单调守卫钉住。
+                if (event?.reset === true) {
+                    shown = 0;
+                    onProgress(0, true);
+                    return;
+                }
                 const value = Number(event?.progress);
                 if (!Number.isFinite(value)) return;
                 const next = Math.min(1, Math.max(0, value));

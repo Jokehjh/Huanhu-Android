@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { isCapacitorAndroid } from '../../platform/runtime';
@@ -349,8 +350,12 @@ const AppShell: React.FC<AppShellProps> = ({
                     {children}
                 </SheetLayerContext.Provider>
             </SettingsKitThemeContext.Provider>
-            {/* Dialogs are drawn here: after every page and window of the app, inside its colour variables. */}
-            <div ref={setSheetLayer} />
+            {/* 弹层宿主挂到 body：播放队列、系统安装/收藏对话框都在这一层，
+                才能和同样挂 body 的播放卡遮罩按 z 序正确叠放（遮罩 58 < 队列 74 < 对话框 200）。
+                CSS 变量在 :root 上、React 上下文随 portal 保留，挪到 body 不丢主题。 */}
+            {typeof document !== 'undefined'
+                ? createPortal(<div ref={setSheetLayer} />, document.body)
+                : null}
         </div>
     );
 };

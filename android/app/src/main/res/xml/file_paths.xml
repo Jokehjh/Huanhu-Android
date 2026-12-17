@@ -4,4 +4,6 @@
     <cache-path name="my_cache_images" path="." />
     <!-- 更新包存在 files/updates 下，安装时必须能被 FileProvider 分享出去。 -->
     <files-path name="my_files" path="." />
+    <!-- 系统下载器临时目录在 external-files 下，兜底分享时也要覆盖。 -->
+    <external-files-path name="my_external_files" path="." />
 </paths>
