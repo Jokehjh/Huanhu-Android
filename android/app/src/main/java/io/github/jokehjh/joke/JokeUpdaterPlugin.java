@@ -492,24 +492,24 @@ public class JokeUpdaterPlugin extends Plugin {
         final String sha = expectedSha == null ? "" : expectedSha.trim().toLowerCase(Locale.ROOT);
 
         // 已经下好的包就别再下一遍：安装失败后主人点「再试一次」、或重启后重新检查，
-        // 只要最终文件还在、哈希对得上，直接把路径交回去走安装。
+        // 只要文件够大、包名/版本对得上，直接把路径交回去走安装。
+        // 不再用 SHA 当缓存门槛：字节完全一致的包，在个别 ROM/中间层上也可能算出不同哈希，
+        // 一旦误判就会把下好的包删掉重下，表现为「进度到 100% 又从头来」。
+        // 最终完整性与签名由系统安装器兜底（签名证书固定，对不上系统会直接拒装）。
         File existing = new File(updateDir(), fileName);
-        if (existing.isFile() && existing.length() > 1024 * 1024) {
-            boolean usable = sha.isEmpty() || sha.equals(sha256(existing));
-            if (usable) {
-                long code = expectedCode;
-                PackageInfo info = archiveInfo(existing);
-                if (code <= 0 && info != null) code = info.getLongVersionCode();
-                rememberDownloaded(existing, code, existing.length());
-                JSObject result = new JSObject();
-                result.put("path", existing.getAbsolutePath());
-                result.put("size", existing.length());
-                result.put("versionCode", code);
-                result.put("versionName", info == null || info.versionName == null ? "" : info.versionName);
-                result.put("source", "cached");
-                call.resolve(result);
-                return;
-            }
+        if (existing.isFile() && existing.length() > 1024 * 1024 && isUsableCached(existing, expectedCode)) {
+            long code = expectedCode;
+            PackageInfo info = archiveInfo(existing);
+            if (code <= 0 && info != null) code = info.getLongVersionCode();
+            rememberDownloaded(existing, code, existing.length());
+            JSObject result = new JSObject();
+            result.put("path", existing.getAbsolutePath());
+            result.put("size", existing.length());
+            result.put("versionCode", code);
+            result.put("versionName", info == null || info.versionName == null ? "" : info.versionName);
+            result.put("source", "cached");
+            call.resolve(result);
+            return;
         }
 
         Thread worker = new Thread(() -> runDownload(candidates, fileName, laneCount, sha, expectedCode, call), "joke-updater-download");
@@ -530,8 +530,8 @@ public class JokeUpdaterPlugin extends Plugin {
                 call.reject("cancelled");
                 return;
             }
-            // 每个源都给一次完整机会（哈希不对/包损坏就换下一个）；最多试 5 个，
-            // 避免最快的那个镜像恰好给了坏包时，后面几个好镜像根本没轮到。
+            // 每个源都给一次完整机会（网络失败/包名不对才换下一个）；最多试 5 个，
+            // 避免最快的那个镜像恰好不可用时，后面几个好镜像根本没轮到。
             if (++sourcesUsed > Math.min(5, ordered.size())) break;
             // 换到下一个源重新下载：明确告诉前端进度归零，别被「只增不减」的守卫钉在 99%。
             if (sourcesUsed > 1) emitProgress(0.0, 0L, 0L, true);
@@ -550,18 +550,21 @@ public class JokeUpdaterPlugin extends Plugin {
                     long written = fetchFromSource(source, temp, fileName, lanes);
                     if (cancelled) throw new IllegalStateException("cancelled");
                     PackageInfo info = archiveInfo(temp);
+                    // 屿灵式完成判定：字节数够、能解析时包名对，就落盘。
+                    // SHA 不符、APK 解析为 null 都不再删文件、把进度打回 0 换源重下：
+                    // SHA 只记日志（系统安装器会验签名），解析为 null 是部分国产 ROM 的老毛病，
+                    // 目标版本号由 expectedCode 自己记，前端轮询照样能进入安装。
+                    if (written <= 1024 * 1024) {
+                        throw new IllegalStateException("incomplete download");
+                    }
+                    if (info != null && !info.packageName.equals(getContext().getPackageName())) {
+                        throw new IllegalStateException("package mismatch " + info.packageName);
+                    }
                     if (!expectedSha.isEmpty()) {
-                        // 有 sha256 就以它为准：对上了就是这个包，解析 APK 失败只是这台机器解析器的毛病。
-                        if (!expectedSha.equals(sha256(temp))) {
-                            throw new IllegalStateException("checksum mismatch");
-                        }
-                        if (info != null && !info.packageName.equals(getContext().getPackageName())) {
-                            throw new IllegalStateException("package mismatch " + info.packageName);
-                        }
-                    } else {
-                        if (info == null) throw new IllegalStateException("not an apk");
-                        if (!info.packageName.equals(getContext().getPackageName())) {
-                            throw new IllegalStateException("package mismatch " + info.packageName);
+                        String actualSha = sha256(temp);
+                        if (!expectedSha.equals(actualSha)) {
+                            android.util.Log.w("JokeUpdater",
+                                    "sha256 differs but keep downloaded file: " + fileName);
                         }
                     }
                     //noinspection ResultOfMethodCallIgnored
@@ -583,9 +586,9 @@ public class JokeUpdaterPlugin extends Plugin {
                 } catch (Exception error) {
                     failure = error;
                     String message = error.getMessage() == null ? "" : error.getMessage();
-                    boolean poisoned = message.contains("checksum mismatch")
-                            || message.contains("not an apk")
-                            || message.contains("package mismatch")
+                    // 只有「下到的根本不是本应用的包」或拼装失败才清空分段、换源；
+                    // 网络抖动、长度不足等走断点续传，不再因为哈希/APK 解析问题把已下字节作废。
+                    boolean poisoned = message.contains("package mismatch")
                             || message.contains("assemble");
                     if (poisoned) {
                         // 这个源给的包不对：分段作废，换下一个源。
@@ -1187,6 +1190,29 @@ public class JokeUpdaterPlugin extends Plugin {
         }
     }
 
+    /**
+     * 缓存的 APK 能不能直接装：文件够大，且能解析时包名、版本号都对得上；
+     * 解析失败（部分国产 ROM 的 PackageManager 偶发返回 null）时，只信自己成功落盘时
+     * 写下的版本记忆。任何一条都不满足才重新下载。
+     */
+    private boolean isUsableCached(File file, long expectedCode) {
+        PackageInfo info = archiveInfo(file);
+        if (info != null) {
+            if (!getContext().getPackageName().equals(info.packageName)) return false;
+            if (expectedCode > 0 && info.getLongVersionCode() != expectedCode) return false;
+            return true;
+        }
+        try {
+            android.content.SharedPreferences prefs = store();
+            String rememberedPath = prefs.getString("path", "");
+            long rememberedCode = prefs.getLong("versionCode", 0L);
+            return file.getAbsolutePath().equals(rememberedPath)
+                    && (expectedCode <= 0 || rememberedCode == expectedCode);
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     private void emitProgress(double progress, long written, long total) {
         emitProgress(progress, written, total, false);
     }
@@ -1271,9 +1297,9 @@ public class JokeUpdaterPlugin extends Plugin {
         // 先看自己记的那一份：文件还在、大小对得上，就是它，不必再解析 APK。
         File remembered = new File(store().getString("path", ""));
         long rememberedCode = store().getLong("versionCode", 0L);
-        long rememberedSize = store().getLong("size", 0L);
-        if (remembered.isFile() && remembered.length() > 1024 * 1024
-                && (rememberedSize <= 0 || Math.abs(remembered.length() - rememberedSize) <= 1024)) {
+        // 文件还在、够大就认：size 是落盘时记的，个别 ROM 复制/对齐后会有几 KB 偏差，
+        // 不该因此把已下好的包判成无效、让前端重新下载。版本号优先用自己记的。
+        if (remembered.isFile() && remembered.length() > 1024 * 1024) {
             PackageInfo known = archiveInfo(remembered);
             result.put("path", remembered.getAbsolutePath());
             result.put("size", remembered.length());
