@@ -129,9 +129,17 @@ export const AboutUpdateRow: React.FC = () => {
             setPhase({ kind: 'permission', manifest });
             return;
         }
-        const canInstall = await canInstallPackages();
+        // 系统设置刚打开时授权还没发生；等主人在设置里打开开关、回到应用后自动继续，
+        // 不必再点一次按钮。设置页在前台时定时器会暂停，回来后自然继续轮询。
+        const deadline = Date.now() + 90_000;
+        let granted = await canInstallPackages();
+        while (!granted && Date.now() < deadline) {
+            await new Promise((resolve) => setTimeout(resolve, 700));
+            if (!mounted.current) return;
+            granted = await canInstallPackages();
+        }
         if (!mounted.current) return;
-        if (!canInstall) {
+        if (!granted) {
             setPhase({ kind: 'permission', manifest });
             return;
         }
@@ -147,11 +155,11 @@ export const AboutUpdateRow: React.FC = () => {
         setPhase({ kind: 'downloading', manifest, progress: 0 });
 
         let fullProgressTimer: number | undefined;
-        // 兜底看门狗：进度到了 99% 以上，45 秒还没把安装器拉起来，就断定这一笔卡住了，
-        // 主动停掉并把「用浏览器下载」露出来 —— 不能让主人对着 100% 干等。
+        // 兜底看门狗：进度到了 99% 以上，若连续 45 秒一个字节都没再动，才断定这一笔卡死，
+        // 主动停掉并给出「接着下载」。只要还在持续收字节就不断重置，慢但在走的下载不会被误杀。
         let stallTimer: number | undefined;
         const armStallTimer = () => {
-            if (stallTimer !== undefined) return;
+            if (stallTimer !== undefined) window.clearTimeout(stallTimer);
             stallTimer = window.setTimeout(async () => {
                 if (!mounted.current || seq !== downloadSeq.current || installStarted.current) return;
                 await stopDownload();

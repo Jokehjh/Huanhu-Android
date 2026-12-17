@@ -486,6 +486,28 @@ public class JokeUpdaterPlugin extends Plugin {
         cancelled = false;
         final int laneCount = lanes;
         final String sha = expectedSha == null ? "" : expectedSha.trim().toLowerCase(Locale.ROOT);
+
+        // 已经下好的包就别再下一遍：安装失败后主人点「再试一次」、或重启后重新检查，
+        // 只要最终文件还在、哈希对得上，直接把路径交回去走安装。
+        File existing = new File(updateDir(), fileName);
+        if (existing.isFile() && existing.length() > 1024 * 1024) {
+            boolean usable = sha.isEmpty() || sha.equals(sha256(existing));
+            if (usable) {
+                long code = expectedCode;
+                PackageInfo info = archiveInfo(existing);
+                if (code <= 0 && info != null) code = info.getLongVersionCode();
+                rememberDownloaded(existing, code, existing.length());
+                JSObject result = new JSObject();
+                result.put("path", existing.getAbsolutePath());
+                result.put("size", existing.length());
+                result.put("versionCode", code);
+                result.put("versionName", info == null || info.versionName == null ? "" : info.versionName);
+                result.put("source", "cached");
+                call.resolve(result);
+                return;
+            }
+        }
+
         Thread worker = new Thread(() -> runDownload(candidates, fileName, laneCount, sha, expectedCode, call), "joke-updater-download");
         downloadThread = worker;
         worker.start();
@@ -504,7 +526,9 @@ public class JokeUpdaterPlugin extends Plugin {
                 call.reject("cancelled");
                 return;
             }
-            if (++sourcesUsed > 2) break;
+            // 每个源都给一次完整机会（哈希不对/包损坏就换下一个）；最多试 5 个，
+            // 避免最快的那个镜像恰好给了坏包时，后面几个好镜像根本没轮到。
+            if (++sourcesUsed > Math.min(5, ordered.size())) break;
             if (System.currentTimeMillis() > deadline) {
                 failure = new IllegalStateException("download timeout");
                 break;
@@ -1365,7 +1389,24 @@ public class JokeUpdaterPlugin extends Plugin {
             }
 
             Context context = getContext();
-            Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", apk);
+            Uri uri;
+            try {
+                uri = FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", apk);
+            } catch (IllegalArgumentException providerMissing) {
+                // 个别 ROM 的 FileProvider 配置没覆盖 filesDir：复制到 cache（cache-path 一定配了）再分享。
+                File cacheDir = new File(context.getCacheDir(), "update-install");
+                //noinspection ResultOfMethodCallIgnored
+                cacheDir.mkdirs();
+                File copy = new File(cacheDir, apk.getName());
+                try (java.io.FileInputStream in = new java.io.FileInputStream(apk);
+                     java.io.FileOutputStream out = new java.io.FileOutputStream(copy, false)) {
+                    byte[] buf = new byte[256 * 1024];
+                    int n;
+                    while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                    out.flush();
+                }
+                uri = FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", copy);
+            }
             Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.setDataAndType(uri, "application/vnd.android.package-archive");
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);

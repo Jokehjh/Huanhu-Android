@@ -2,4 +2,6 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <external-path name="my_images" path="." />
     <cache-path name="my_cache_images" path="." />
+    <!-- 更新包存在 files/updates 下，安装时必须能被 FileProvider 分享出去。 -->
+    <files-path name="my_files" path="." />
 </paths>
