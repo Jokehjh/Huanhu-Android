@@ -13,7 +13,6 @@ import { colorWithAlpha } from '../../../../utils/colorMix';
 import { onlineFailureOf, type OnlineFailure } from '../../../../services/onlineMusic/failure/onlineFailureCase';
 import { onlineFailureMessage } from '../../../../services/onlineMusic/failure/onlineFailureTexts';
 import { getPlaybackSongKey } from '../../../../utils/appPlaybackGuards';
-import { GridLocateButton } from '../../../../components/app/playing-song-locator/GridLocateButton';
 import { usePlaybackStore } from '../../../../stores/usePlaybackStore';
 import { usePlayingSongLocatorStore } from '../../../../stores/usePlayingSongLocatorStore';
 import { answerLocateRequest, locatePlayingSongOnPage } from '../../../../components/app/playing-song-locator/playingSongLocator';
@@ -59,7 +58,6 @@ import TextInputDialog from '../../../../components/shared/TextInputDialog';
 import ConfirmDialog from '../../../../components/shared/ConfirmDialog';
 import GridDailyRecommendationControls from './GridDailyRecommendationControls';
 import { SidePanelList, TrackListItem } from '../../../../components/shared/SidePanelList';
-import { GridListSearchButton } from '../../../../components/shared/GridListSearchButton';
 import { LocalTrackSortDirectionButton, LocalTrackSortMenu } from '../../../../components/shared/LocalTrackSortMenu';
 import { deriveProgressiveLoadingState } from '../shared/progressiveGrid';
 import { useProgressiveItemEntrance } from '../shared/useProgressiveItemEntrance';
@@ -2330,27 +2328,6 @@ export const GridView: React.FC<GridViewProps> = ({
                 onClose={() => setIsDeletePlaylistOpen(false)}
                 isDaylight={isDaylight}
             />
-
-            {/* Bottom Right Floating Button */}
-            {mode === 'tracks' && displayTracks.length > 0 && (
-                <GridListSearchButton
-                    isDaylight={isDaylight}
-                    accentColor={theme.accentColor}
-                    listTitle={t('playlist.viewTracks')}
-                    searchTitle={t('home.gridSearchPlaceholder')}
-                    onOpenList={() => setShowSidePanel(true)}
-                    above={playingSongKey !== null && collection ? (
-                        <GridLocateButton
-                            isDaylight={isDaylight}
-                            accentColor={theme.accentColor}
-                            isHere={isPlayingSongHere}
-                            isSeeking={isLocateAsked}
-                            title={t('playlist.locatePlaying')}
-                            onLocate={locateOnThisPage}
-                        />
-                    ) : undefined}
-                />
-            )}
 
             {/* Tracks Cut-in Side Panel */}
             {mode === 'tracks' && (

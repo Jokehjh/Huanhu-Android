@@ -1,7 +1,7 @@
 import React from 'react';
 import { PANEL_SLIDE_CLAMP_PX, PANEL_SLIDE_TRACK_BASE_PX, PANEL_SLIDE_TRACK_FULL_PX, PANEL_SLIDE_TRIGGER_PX } from '../../../utils/panelSlideGesture';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings2, X, Command, ChevronDown } from 'lucide-react';
+import { Settings2, X, Command } from 'lucide-react';
 import type { Theme } from '../../../types';
 import { usePlayerBottomBarBottomPx } from '../../../hooks/usePlayerBottomBarBottomPx';
 import { useAndroidLayoutSettingsStore } from '../../../stores/useAndroidLayoutSettingsStore';
@@ -57,7 +57,6 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
     const trackFillRef = React.useRef<HTMLDivElement | null>(null);
     // 这颗按钮自己的展开 / 收起：收起来时滑到屏幕最右边，展开时弹回来。
     // 和中间那颗歌名胶囊无关，胶囊怎么变都不带动它。
-    const [handleExpanded, setHandleExpanded] = React.useState(true);
     const canSlideOpenCommandPalette = !isOpen && Boolean(onOpenCommandPalette);
     // 按钮这一刻画不画（下面 AnimatePresence 的条件）。它被拿掉时浏览器不会补发 pointerleave：
     // 不在这里清掉，胶囊会一直当作还在悬停、一直展开着。
@@ -350,50 +349,11 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
 
     return (
         <>
-        {/* 这颗小箭头只控制下面那颗滑杆按钮：收起来 / 展开，不碰中间的胶囊。 */}
-        <AnimatePresence initial={false}>
-            {isButtonShown && (
-                <motion.div
-                    key="panel-handle-toggle"
-                    initial={{ opacity: 0, y: 8, scale: 0.8 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.8 }}
-                    transition={{ type: 'spring', stiffness: 430, damping: 27, mass: 0.7 }}
-                    style={{
-                        bottom: bottomBarBottomPx + 56,
-                        paddingRight: 'max(16px, calc(env(safe-area-inset-right) + 12px))',
-                    }}
-                    className="pointer-events-auto fixed right-0 z-[62]"
-                >
-                    <motion.button
-                        type="button"
-                        aria-label={handleExpanded ? '收起右侧控制按钮' : '展开右侧控制按钮'}
-                        aria-expanded={handleExpanded}
-                        whileTap={{ scale: 0.86 }}
-                        onPointerDown={event => event.stopPropagation()}
-                        onClick={event => {
-                            event.stopPropagation();
-                            setHandleExpanded(value => !value);
-                        }}
-                        className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md shadow-lg border ${isDaylight ? 'bg-white/70 border-black/10 text-zinc-700' : 'bg-black/40 border-white/10 text-white/90'}`}
-                    >
-                        <motion.span
-                            animate={{ rotate: handleExpanded ? 0 : 180 }}
-                            transition={{ type: 'spring', stiffness: 380, damping: 24 }}
-                            className="flex items-center justify-center"
-                        >
-                            <ChevronDown size={18} />
-                        </motion.span>
-                    </motion.button>
-                </motion.div>
-            )}
-        </AnimatePresence>
         <AnimatePresence>
             {isButtonShown && (
                 <motion.div
                     initial={{ opacity: 0, x: 20, y: 12, scale: 0.92 }}
-                    // 收起时滑到屏幕最右边、稍微缩小，展开时弹回原位；横屏竖屏同一套。
-                    animate={{ opacity: handleExpanded ? 1 : 0.82, x: handleExpanded ? 0 : 26, y: 0, scale: handleExpanded ? 1 : 0.9 }}
+                    animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
                     exit={isCommandPaletteOpen
                         ? { opacity: 0, x: 0, y: 0, scale: 1 }
                         : { opacity: 0, x: 20, y: 12, scale: 0.92 }
