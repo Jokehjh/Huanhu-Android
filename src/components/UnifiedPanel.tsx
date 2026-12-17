@@ -249,30 +249,32 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
     const likeDisabled = likeAvailability.disabled;
 
     const foliumTabs = useFoliumPanelTabs();
+    // 底部页签按要求只保留「歌词」和「控制」；FM 电台是特殊播放模式，保留电台页。
+    // 封面、播放列表、音质（账号）不再作为底部入口；旧状态或外部跳转由下方 effect 安全回落到控制页。
     const tabs: { id: PanelTab; label: string; icon: React.ComponentType<{ size?: number }> }[] = [
-        { id: 'cover' as PanelTab, label: t('panel.cover'), icon: Disc },
         { id: 'controls' as PanelTab, label: t('panel.controls'), icon: SlidersHorizontal },
-        isFmMode 
-            ? { id: 'queue' as PanelTab, label: t('home.radio'), icon: Radio }
-            : { id: 'queue' as PanelTab, label: t('panel.playlist'), icon: ListMusic },
-        { id: 'account' as PanelTab, label: t('panel.account'), icon: AudioLines },
     ];
 
+    if (isFmMode) {
+        tabs.push({ id: 'queue' as PanelTab, label: t('home.radio'), icon: Radio });
+    }
+
     if (isLocal) {
-        tabs.splice(1, 0, { id: 'local' as PanelTab, label: t('localMusic.folder'), icon: FileAudio });
+        tabs.unshift({ id: 'local' as PanelTab, label: t('localMusic.folder'), icon: FileAudio });
     } else if (isNavidrome) {
-        tabs.splice(1, 0, { id: 'navi' as PanelTab, label: 'Navidrome', icon: Cloud });
+        tabs.unshift({ id: 'navi' as PanelTab, label: 'Navidrome', icon: Cloud });
     } else if (isOnline) {
-        tabs.splice(1, 0, { id: 'onlineLyrics' as PanelTab, label: t('localMusic.lyrics'), icon: FileText });
+        tabs.unshift({ id: 'onlineLyrics' as PanelTab, label: t('localMusic.lyrics'), icon: FileText });
     }
 
     foliumTabs.forEach((tab) => tabs.push({ id: tab.id, label: tab.label, icon: tab.icon }));
 
-    // A mod tab can vanish while open (mod disabled or reloaded): fall back to the cover tab.
+    // A tab can vanish while open (mod disabled/reloaded, or the cover/queue/account entries removed):
+    // fall back to the control tab, which is always present.
     const currentTabExists = tabs.some((tab) => tab.id === currentTab);
     React.useEffect(() => {
-        if (!currentTabExists && currentTab.startsWith(FOLIUM_PANEL_TAB_PREFIX)) {
-            onTabChange('cover');
+        if (!currentTabExists) {
+            onTabChange('controls');
         }
     }, [currentTabExists, currentTab, onTabChange]);
 
