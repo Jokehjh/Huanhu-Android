@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { List as VirtualList } from 'react-window';
 import { Music, Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { SheetLayerContext } from '../shared/Sheet';
 import type { SongResult } from '../../types';
 import { getSongArtistLabel, getSongCoverUrl } from '../../services/onlineMusic/songMetadata';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
@@ -190,6 +191,10 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     onRemove,
 }) => {
     const { t } = useTranslation();
+    // 队列和「收藏到歌单」这类对话框必须在同一个层叠上下文里：
+    // 对话框 z-200、队列 z-74。以前队列直接挂 document.body，而应用根节点是
+    // fixed 定位、自己形成层叠上下文，结果对话框整个被压在队列下面。
+    const sheetLayer = useContext(SheetLayerContext);
     const [viewport, setViewport] = React.useState(() => ({
         width: typeof window === 'undefined' ? 400 : window.innerWidth,
         height: typeof window === 'undefined' ? 800 : window.innerHeight,
@@ -484,7 +489,7 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
             )}
             </AnimatePresence>
         </>,
-        document.body,
+        sheetLayer ?? document.body,
     );
 };
 
