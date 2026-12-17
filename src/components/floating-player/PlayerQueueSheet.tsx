@@ -13,6 +13,8 @@ import { useAddToPlaylistStore } from '../../stores/useAddToPlaylistStore';
 import { useAudioSettingsStore } from '../../stores/useAudioSettingsStore';
 import { usePlaybackStore } from '../../stores/usePlaybackStore';
 import { glassSurface } from './GlassFlow';
+import { setStatusMessage } from '../../stores/useStatusMessageStore';
+import { haptic } from '../../utils/haptics';
 
 // src/components/floating-player/PlayerQueueSheet.tsx
 // 手机档播放卡上那颗「列表」按钮打开的播放队列：一张和播放卡同料的玻璃面板，
@@ -24,6 +26,8 @@ const ROW_H = 64;
 /** 循环药丸的四格：循环模式 / 单曲循环 / 列表循环 / 随机播放。 */
 type QueueLoopPill = 'loop' | 'one' | 'all' | 'shuffle';
 const LOOP_PILL_ORDER: QueueLoopPill[] = ['loop', 'one', 'all', 'shuffle'];
+/** 进入随机前的原始队列顺序（按歌曲 key）。离开随机时据此还原；模块级，面板关闭再开也不丢。 */
+let shuffleOriginalKeys: string[] | null = null;
 /** 面板最多占视口高度的比例：再高就把底下的播放条挤没了。 */
 const MAX_VIEWPORT_RATIO = 0.52;
 
@@ -270,8 +274,17 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
 
     // 队列里只留两件事：加进歌单（＋）和从队列移除（×）。喜欢/取消喜欢在播放页做。
     const onAddToPlaylist = useCallback((song: SongResult) => {
+        haptic('light');
         useAddToPlaylistStore.getState().open([song]);
     }, []);
+    const handleRowPlay = useCallback((song: SongResult, index: number) => {
+        haptic('light');
+        onPlay(song, index);
+    }, [onPlay]);
+    const handleRowRemove = useCallback((index: number) => {
+        haptic('medium');
+        onRemove(index);
+    }, [onRemove]);
     const labels = useMemo(() => ({
         remove: t('queue.remove', { defaultValue: '移除' }),
         addToPlaylist: t('queue.addToPlaylist', { defaultValue: '添加到歌单' }),
@@ -297,6 +310,8 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
     const shuffleQueueHere = useCallback(() => {
         const { playQueue, currentSong: playingSong, setPlayQueue, isFmMode } = usePlaybackStore.getState();
         if (isFmMode || playQueue.length < 2) return;
+        // 进随机前先记下原始顺序，关掉随机时原样还原（期间增删的歌按 key 合并）。
+        shuffleOriginalKeys = playQueue.map(song => getPlaybackSongKey(song));
         const playingKey = playingSong ? getPlaybackSongKey(playingSong) : null;
         const pinned = playingKey ? playQueue.find(song => getPlaybackSongKey(song) === playingKey) ?? null : null;
         const rest = playingKey ? playQueue.filter(song => getPlaybackSongKey(song) !== playingKey) : [...playQueue];
@@ -307,18 +322,53 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
         setPlayQueue(pinned ? [pinned, ...rest] : rest);
     }, []);
 
+    // 离开随机：按进随机前的顺序还原。删掉的歌自动跳过，随机期间新加的歌追加到队尾，
+    // 正在播放的那首仍在队列里，播放不中断。
+    const restoreOriginalOrder = useCallback(() => {
+        const originalKeys = shuffleOriginalKeys;
+        if (!originalKeys) return;
+        shuffleOriginalKeys = null;
+        const { playQueue, setPlayQueue } = usePlaybackStore.getState();
+        const byKey = new Map<string, SongResult>();
+        for (const song of playQueue) byKey.set(getPlaybackSongKey(song), song);
+        const restored: SongResult[] = [];
+        const seen = new Set<string>();
+        for (const key of originalKeys) {
+            const song = byKey.get(key);
+            if (song) {
+                restored.push(song);
+                seen.add(key);
+            }
+        }
+        for (const song of playQueue) {
+            const key = getPlaybackSongKey(song);
+            if (!seen.has(key)) restored.push(song);
+        }
+        setPlayQueue(restored);
+    }, []);
+
     const cycleLoopPill = useCallback(() => {
         const next = LOOP_PILL_ORDER[(LOOP_PILL_ORDER.indexOf(loopPill) + 1) % LOOP_PILL_ORDER.length];
+        const wasShuffle = loopPill === 'shuffle';
+        haptic('light');
         setLoopPill(next);
         if (next === 'shuffle') {
             setLoopMode('all');
             shuffleQueueHere();
+            // 随机只是把 loopMode 设成 all，模式值没变时 handleSetLoopMode 不会弹提示，这里显式弹。
+            setStatusMessage({
+                type: 'success',
+                text: t('queue.shufflePlay', { defaultValue: '随机播放' }),
+                nonce: Date.now(),
+            });
             return;
         }
+        if (wasShuffle) restoreOriginalOrder();
         setLoopMode(next === 'one' ? 'one' : next === 'all' ? 'all' : 'off');
-    }, [loopPill, setLoopMode, shuffleQueueHere]);
+    }, [loopPill, setLoopMode, shuffleQueueHere, restoreOriginalOrder, t]);
 
     const onLocate = useCallback(() => {
+        haptic('light');
         // 把正在唱的那一行滚到中间。
         window.requestAnimationFrame(() => window.requestAnimationFrame(() => scrollToCurrent('smooth')));
     }, [scrollToCurrent]);
@@ -339,10 +389,10 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
         isDaylight,
         labels,
         rowH: rowHeight,
-        onPlay,
-        onRemove,
+        onPlay: handleRowPlay,
+        onRemove: handleRowRemove,
         onAddToPlaylist,
-    }), [queue, currentSongKey, accent, isDaylight, labels, rowHeight, onPlay, onRemove, onAddToPlaylist]);
+    }), [queue, currentSongKey, accent, isDaylight, labels, rowHeight, handleRowPlay, handleRowRemove, onAddToPlaylist]);
 
     const rowComponent = useCallback((props: any) => <QueueRow {...props} />, []);
 
@@ -454,7 +504,7 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
                             <motion.button
                                 type="button"
                                 whileTap={{ scale: 0.9 }}
-                                onClick={onClose}
+                                onClick={() => { haptic('light'); onClose(); }}
                                 className={`flex shrink-0 items-center justify-center rounded-full ${wide ? 'h-7 w-7' : 'h-8 w-8'}`}
                                 style={{ background: softFill }}
                                 aria-label={t('ui.close', { defaultValue: '关闭' })}
