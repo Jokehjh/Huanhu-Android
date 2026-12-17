@@ -112,7 +112,6 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
     // 播放面板（滑杆/队列/歌词等）的开关：卡片上那颗滑杆钮直接切它，替代右下角悬浮钮。
     const isPanelOpen = useAppViewStore(state => state.isPanelOpen);
     const setIsPanelOpen = useAppViewStore(state => state.setIsPanelOpen);
-    const currentView = useAppViewStore(state => state.view);
     const coverUrl = usePlaybackStore(selectDisplayCoverUrl);
     const coverSrc = (() => {
         const url = coverUrl ? getSizedCoverUrl(coverUrl, 160) : '';
@@ -510,9 +509,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
                                             }
                                             setQueueOpen(false);
                                             // 首页（歌单/网格）直接在当前页浮起同一套播放面板，
-                                            // 不跳全屏播放页、不带播放背景；面板由 App 层在 home+紧凑档挂载。
-                                            // 先收起展开的播放卡，避免卡片浮在面板之上。
-                                            if (currentView !== 'player') setOpen(false);
+                                            // 不跳全屏播放页、不收起播放卡；面板由 App 层以高层级浮层盖在播放卡上。
                                             setIsPanelOpen(true);
                                         }}
                                         className="flex h-9 w-9 items-center justify-center rounded-full"

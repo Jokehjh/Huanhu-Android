@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, X } from 'lucide-react';
 import { loadCachedOrFetchCover } from './services/coverCache';
 import SceneHost from './components/scenes/engine/SceneHost';
 import CommandPalette from './components/command-palette/CommandPalette';
@@ -2985,17 +2985,33 @@ export default function App() {
             {/* 旧版 automix 模型留在用户自选目录里时，问一次要不要删；没有就什么都不画。 */}
             <LegacyModelsPrompt isDaylight={isDaylight} />
 
-            {/* 首页浮层遮罩：只拦截面板外的点击并支持点外部关闭；底部播放胶囊层级更高，关闭钮不受影响。 */}
-            {currentView === 'home' && isCompactDock && isPanelOpen && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && (
-                <div
-                    className="fixed inset-0 z-[55]"
-                    onClick={() => setIsPanelOpen(false)}
-                    aria-hidden="true"
-                />
+            {/* 手机紧凑档首页：播放卡保持展开，设置面板以高层级浮层盖在其上；
+                压暗遮罩拦截外部点击，左上圆钮 / 点外部 / 返回键均可关闭。 */}
+            {currentView === 'home' && isCompactDock && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && (
+                <div className="pointer-events-none fixed inset-0 z-[75]">
+                    {isPanelOpen && (
+                        <div
+                            className="pointer-events-auto absolute inset-0 bg-black/15"
+                            onClick={() => setIsPanelOpen(false)}
+                            aria-hidden="true"
+                        />
+                    )}
+                    {isPanelOpen && (
+                        <button
+                            type="button"
+                            onClick={() => setIsPanelOpen(false)}
+                            aria-label="关闭播放面板"
+                            className="pointer-events-auto absolute left-4 top-[max(12px,env(safe-area-inset-top))] z-[76] flex h-10 w-10 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-md transition-transform active:scale-90"
+                        >
+                            <X size={20} />
+                        </button>
+                    )}
+                    <PlayerPanel model={playerPanelModel} />
+                </div>
             )}
 
-            {/* 手机紧凑档：首页点播放卡滑杆也挂载同一套面板，直接浮在当前页，不跳全屏播放页。 */}
-            {(currentView === 'player' || (currentView === 'home' && isCompactDock)) && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && (
+            {/* 全屏播放页：面板照旧挂载。 */}
+            {currentView === 'player' && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && (
                 <PlayerPanel model={playerPanelModel} />
             )}
 

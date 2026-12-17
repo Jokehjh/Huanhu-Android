@@ -512,7 +512,16 @@ public class JokeUpdaterPlugin extends Plugin {
             return;
         }
 
-        Thread worker = new Thread(() -> runDownload(candidates, fileName, laneCount, sha, expectedCode, call), "joke-updater-download");
+        // 下载期间用前台服务保活：切后台/锁屏时线程不被冻结，通知栏显示进度。
+        UpdateDownloadService.start(getContext(), fileName);
+        Thread worker = new Thread(() -> {
+            try {
+                runDownload(candidates, fileName, laneCount, sha, expectedCode, call);
+            } finally {
+                // 成功、失败、取消都会走到这里，确保前台服务和 WakeLock 一定释放。
+                UpdateDownloadService.stop(getContext());
+            }
+        }, "joke-updater-download");
         downloadThread = worker;
         worker.start();
     }
@@ -1226,12 +1235,14 @@ public class JokeUpdaterPlugin extends Plugin {
         payload.put("total", total);
         if (reset) payload.put("reset", true);
         notifyListeners("downloadProgress", payload);
+        UpdateDownloadService.updateProgress(getContext(), progress, written, total);
     }
 
     @PluginMethod
     public void stop(PluginCall call) {
         cancelled = true;
         dropConnections();
+        UpdateDownloadService.stop(getContext());
         long id = activeDownloadId;
         if (id >= 0) {
             try {
