@@ -517,91 +517,93 @@ public class JokeUpdaterPlugin extends Plugin {
         worker.start();
     }
 
+    /**
+     * 屿灵同款极简下载：一条连接把整包顺序写到临时文件，不测速、不分段、不断点续传、
+     * 不做 SHA 校验。只有「文件太小」或「能解析但包名不对」才换下一个镜像；
+     * 下完立刻改名落盘、记版本、把进度推到 100%，前端随即拉起系统安装器。
+     *
+     * 旧的多源测速 / DownloadManager / 分段拼接 / 哈希归零实现已停用，保留在文件里但不再调用。
+     */
     private void runDownload(List<String> candidates, String fileName, int lanes, String expectedSha, long expectedCode, PluginCall call) {
         File target = new File(updateDir(), fileName);
         File temp = new File(target.getPath() + ".part");
-        List<String> ordered = orderBySpeed(candidates);
         Exception failure = null;
-        int sourcesUsed = 0;
-        // 整笔下载的总时限：源一个接一个都半死不活时，宁可报错让人换浏览器下，也不在这里转一小时。
-        final long deadline = System.currentTimeMillis() + 8 * 60_000L;
-        for (String source : ordered) {
+        int index = 0;
+        for (String source : candidates) {
             if (cancelled) {
                 call.reject("cancelled");
                 return;
             }
-            // 每个源都给一次完整机会（网络失败/包名不对才换下一个）；最多试 5 个，
-            // 避免最快的那个镜像恰好不可用时，后面几个好镜像根本没轮到。
-            if (++sourcesUsed > Math.min(5, ordered.size())) break;
-            // 换到下一个源重新下载：明确告诉前端进度归零，别被「只增不减」的守卫钉在 99%。
-            if (sourcesUsed > 1) emitProgress(0.0, 0L, 0L, true);
-            if (System.currentTimeMillis() > deadline) {
-                failure = new IllegalStateException("download timeout");
-                break;
-            }
-            int attempt = 0;
-            while (attempt < 2) {
-                attempt++;
-                if (cancelled) {
-                    call.reject("cancelled");
-                    return;
+            if (++index > Math.min(5, candidates.size())) break;
+            // 只有上一个源没下成、要换源时才把进度归零；已经下完的包不会再走到这里。
+            if (index > 1) emitProgress(0.0, 0L, 0L, true);
+            try {
+                long written = downloadStream(source, temp);
+                if (cancelled) throw new IllegalStateException("cancelled");
+                if (written <= 1024 * 1024) throw new IllegalStateException("incomplete download");
+                PackageInfo info = archiveInfo(temp);
+                // 能解析时才核对包名；解析为 null（部分国产 ROM）不拦，交给系统安装器验签。
+                if (info != null && !getContext().getPackageName().equals(info.packageName)) {
+                    throw new IllegalStateException("package mismatch " + info.packageName);
                 }
-                try {
-                    long written = fetchFromSource(source, temp, fileName, lanes);
-                    if (cancelled) throw new IllegalStateException("cancelled");
-                    PackageInfo info = archiveInfo(temp);
-                    // 屿灵式完成判定：字节数够、能解析时包名对，就落盘。
-                    // SHA 不符、APK 解析为 null 都不再删文件、把进度打回 0 换源重下：
-                    // SHA 只记日志（系统安装器会验签名），解析为 null 是部分国产 ROM 的老毛病，
-                    // 目标版本号由 expectedCode 自己记，前端轮询照样能进入安装。
-                    if (written <= 1024 * 1024) {
-                        throw new IllegalStateException("incomplete download");
-                    }
-                    if (info != null && !info.packageName.equals(getContext().getPackageName())) {
-                        throw new IllegalStateException("package mismatch " + info.packageName);
-                    }
-                    if (!expectedSha.isEmpty()) {
-                        String actualSha = sha256(temp);
-                        if (!expectedSha.equals(actualSha)) {
-                            android.util.Log.w("JokeUpdater",
-                                    "sha256 differs but keep downloaded file: " + fileName);
-                        }
-                    }
-                    //noinspection ResultOfMethodCallIgnored
-                    if (target.exists()) target.delete();
-                    if (!temp.renameTo(target)) throw new IllegalStateException("rename failed");
-                    pruneOldApks(target);
-                    long code = expectedCode;
-                    if (code <= 0 && info != null) code = info.getLongVersionCode();
-                    rememberDownloaded(target, code, written);
-                    emitProgress(1.0, written, written);
-                    JSObject result = new JSObject();
-                    result.put("path", target.getAbsolutePath());
-                    result.put("size", written);
-                    result.put("versionCode", code);
-                    result.put("versionName", info == null || info.versionName == null ? "" : info.versionName);
-                    result.put("source", source);
-                    call.resolve(result);
-                    return;
-                } catch (Exception error) {
-                    failure = error;
-                    String message = error.getMessage() == null ? "" : error.getMessage();
-                    // 只有「下到的根本不是本应用的包」或拼装失败才清空分段、换源；
-                    // 网络抖动、长度不足等走断点续传，不再因为哈希/APK 解析问题把已下字节作废。
-                    boolean poisoned = message.contains("package mismatch")
-                            || message.contains("assemble");
-                    if (poisoned) {
-                        // 这个源给的包不对：分段作废，换下一个源。
-                        clearParts(fileName);
-                        //noinspection ResultOfMethodCallIgnored
-                        if (temp.exists()) temp.delete();
-                        break;
-                    }
-                    // 网络问题：分段都还在，同一个源接着下（下一次从断点续）。
-                }
+                //noinspection ResultOfMethodCallIgnored
+                if (target.exists()) target.delete();
+                if (!temp.renameTo(target)) throw new IllegalStateException("rename failed");
+                pruneOldApks(target);
+                long code = expectedCode;
+                if (code <= 0 && info != null) code = info.getLongVersionCode();
+                rememberDownloaded(target, code, written);
+                emitProgress(1.0, written, written);
+                JSObject result = new JSObject();
+                result.put("path", target.getAbsolutePath());
+                result.put("size", written);
+                result.put("versionCode", code);
+                result.put("versionName", info == null || info.versionName == null ? "" : info.versionName);
+                result.put("source", source);
+                call.resolve(result);
+                return;
+            } catch (Exception error) {
+                failure = error;
+                // 这个源没下成：删掉半成品，顺序试下一个镜像。
+                //noinspection ResultOfMethodCallIgnored
+                if (temp.exists()) temp.delete();
             }
         }
-        call.reject(failure == null ? "cancelled" : (failure.getMessage() == null ? failure.toString() : failure.getMessage()));
+        call.reject(failure == null ? "download failed"
+                : (failure.getMessage() == null ? failure.toString() : failure.getMessage()));
+    }
+
+    /** 单条流下载到 temp，按已写字节报进度；连接挂到 activeConnection 上，stop() 能立刻断开。 */
+    private long downloadStream(String url, File temp) throws Exception {
+        HttpURLConnection connection = open(url, -1, -1);
+        activeConnection = connection;
+        try {
+            int code = connection.getResponseCode();
+            if (code < 200 || code >= 300) throw new IllegalStateException("http " + code);
+            long total = connection.getContentLengthLong();
+            long written = 0L;
+            long lastEmit = 0L;
+            try (InputStream input = connection.getInputStream();
+                 FileOutputStream output = new FileOutputStream(temp, false)) {
+                byte[] buffer = new byte[64 * 1024];
+                int read;
+                while ((read = input.read(buffer)) != -1) {
+                    if (cancelled) throw new IllegalStateException("cancelled");
+                    output.write(buffer, 0, read);
+                    written += read;
+                    long now = System.currentTimeMillis();
+                    if (total > 0 && now - lastEmit > 120) {
+                        lastEmit = now;
+                        emitProgress(Math.min(0.999, (double) written / total), written, total);
+                    }
+                }
+                output.flush();
+            }
+            return written;
+        } finally {
+            activeConnection = null;
+            connection.disconnect();
+        }
     }
 
     /**
