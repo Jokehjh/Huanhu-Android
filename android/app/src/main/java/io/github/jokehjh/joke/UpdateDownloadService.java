@@ -92,7 +92,14 @@ public class UpdateDownloadService extends Service {
             if (fileName == null) fileName = "";
         }
         // 必须在启动后 5 秒内进入前台，否则系统会抛 ForegroundServiceDidNotStartInTimeException。
-        startForeground(NOTIFICATION_ID, buildNotification(0, 0L, 0L, true));
+        try {
+            startForeground(NOTIFICATION_ID, buildNotification(0, 0L, 0L, true));
+        } catch (Exception e) {
+            // 个别 ROM 或通知权限异常时无法进入前台：停止自身避免系统超时崩溃。
+            // 下载线程仍在插件中运行，只是失去保活与进度通知，不阻断更新。
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         if (wakeLock != null && !wakeLock.isHeld()) {
             try {
                 wakeLock.acquire(WAKE_LOCK_TIMEOUT_MS);

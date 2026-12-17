@@ -74,6 +74,9 @@ public class MainActivity extends BridgeActivity {
         WebSettings settings = webView.getSettings();
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        // 关闭 WebView 自带的双指缩放与缩放控件：首页/列表不应被捏放。
+        // 专辑墙等页面的捏合缩放由 JS 手势自行处理，不受此开关影响。
+        settings.setSupportZoom(false);
         // 安卓 WebView 默认允许「拉伸回弹」：手指往下拖整页会跟着被拉出去再弹回来，
         // 页面在边缘一抽一抽地动，看起来像在抖。界面自己的滚动交给网页处理，
         // 这里把系统那层回弹关掉。

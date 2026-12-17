@@ -756,9 +756,10 @@ export default function App() {
     usePlayerBottomBarOffset(playerBottomBarOffset);
     usePlayerBottomBarPositioningEntry(navigateToPlayer);
 
-    // Auto-close the player panel when leaving the player view
+    // Auto-close the player panel when leaving the player view.
+    // 首页紧凑档允许面板作为浮层停留（播放卡保持展开），仅切到其他视图时才自动收起。
     useEffect(() => {
-        if (currentView !== 'player' && isPanelOpen) {
+        if (currentView !== 'player' && currentView !== 'home' && isPanelOpen) {
             setIsPanelOpen(false);
         }
     }, [currentView, isPanelOpen]);
