@@ -12,7 +12,7 @@ import { useDesktopSettingsStore } from '../../../../stores/useDesktopSettingsSt
 import { runsOnWindows } from '../../../../utils/platform';
 import { Chips, Group, Reveal, Row, Segmented, Slider, Status, Toggle, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 import HifiSettings, { HIFI_OPTIONS } from './hifi/HifiSettings';
-import OnlineQualityPicker, { onlineQualityLabel } from './OnlineQualityPicker';
+import OnlineQualityRow from './OnlineQualityRow';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/PlaybackPage.tsx
@@ -82,7 +82,6 @@ const PlaybackPage: React.FC = () => {
         setShuffleRoundNoRepeat: state.handleToggleShuffleRoundNoRepeat,
         setQuality: state.setAudioQuality,
     })));
-    const [qualityPickerOpen, setQualityPickerOpen] = React.useState(false);
     const preventSleep = useDesktopSettingsStore(state => state.preventDisplaySleepDuringPlayback);
     const setPreventSleep = useDesktopSettingsStore(state => state.handleTogglePreventDisplaySleepDuringPlayback);
 
@@ -188,14 +187,7 @@ const PlaybackPage: React.FC = () => {
                         <Toggle checked={audio.transcode} onChange={audio.setTranscode} />
                     </Row>
                 )}
-                <Row
-                    label={t('settings.onlineAudioQuality', { defaultValue: '在线播放音质' })}
-                    onClick={() => setQualityPickerOpen(true)}
-                >
-                    <span className="text-[13px] text-[color:var(--st-t2)]">
-                        {onlineQualityLabel(audio.quality)}
-                    </span>
-                </Row>
+                <OnlineQualityRow current={audio.quality} onSelect={audio.setQuality} />
             </Group>
 
             <Group def={BEHAVIOR}>
@@ -226,13 +218,6 @@ const PlaybackPage: React.FC = () => {
                     </Row>
                 )}
             </Group>
-
-            <OnlineQualityPicker
-                open={qualityPickerOpen}
-                current={audio.quality}
-                onSelect={audio.setQuality}
-                onClose={() => setQualityPickerOpen(false)}
-            />
         </>
     );
 };
