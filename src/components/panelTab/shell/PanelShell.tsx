@@ -167,8 +167,9 @@ const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) =
     // 紧凑档（progress-bar v3）：按钮挂在胶囊右端，面板从胶囊右端长出来，右边和胶囊对齐、底边在胶囊顶上
     // （bottomDock.css 平移这一层）。面板开着时胶囊不再悬停展开，免得两块玻璃叠在一起。
     const isDocked = useIsDockCompactWithCapsule();
-    // 挂件（开关圆钮）隐藏时，不再为胶囊右端的按钮预留 docked 上移，面板底边直接对齐播放条基线。
-    const docked = isDocked && surface.hasHandle;
+    // 竖屏：面板退到胶囊上方（docked 让位几何，不盖住播放卡）。横屏：面板在左侧与右下胶囊水平并排，
+    // 贴基线对齐，不再为胶囊上端预留上移，底部只留一小条缝隙。
+    const docked = isDocked && !isLandscape;
     useEffect(() => {
         useBottomDockStore.getState().setCompanionOpen('panel', isOpen);
         return () => useBottomDockStore.getState().setCompanionOpen('panel', false);
