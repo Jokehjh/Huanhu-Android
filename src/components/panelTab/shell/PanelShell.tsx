@@ -22,6 +22,8 @@ import { useMediaQuery } from '../../../hooks/useMediaQuery';
 const HANDLE_ROOM_PX = 60;
 /** Under the surface when no handle is drawn below it. */
 const BARE_GAP_PX = 8;
+/** 竖屏紧凑档：表面底边让到展开播放卡（高约 132）顶上，再留一小条缝。 */
+const PORTRAIT_DOCKED_CLEARANCE_PX = 140;
 /** What stays free between the surface and the top of the window. */
 const TOP_MARGIN_PX = 56;
 const PADDING_PX = 12;
@@ -67,8 +69,14 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey,
     // 顶部歌曲信息头已移除：没有头部时不再为它预留折叠行高度。
     const hasHeader = Boolean(header);
     // What is under the surface: the handle, or a small gap. A variable, so the two heights below follow it at once.
-    // Docked on the compact capsule the surface always clears the capsule, handle or not.
-    const underPx = hasHandle || isDocked ? HANDLE_ROOM_PX : BARE_GAP_PX;
+    // 横屏：表面贴基线、与右下胶囊水平并排，只留一小条缝。竖屏：紧凑挂胶囊时让到展开卡顶上。
+    const underPx = isLandscape
+        ? BARE_GAP_PX
+        : isDocked
+            ? PORTRAIT_DOCKED_CLEARANCE_PX
+            : hasHandle
+                ? HANDLE_ROOM_PX
+                : BARE_GAP_PX;
     // Never taller than the window allows, wherever the bottom bar's baseline has been lifted to.
     const maxHeight = useTransform(
         bottomBarBottomPx,
@@ -167,8 +175,9 @@ const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) =
     // 紧凑档（progress-bar v3）：按钮挂在胶囊右端，面板从胶囊右端长出来，右边和胶囊对齐、底边在胶囊顶上
     // （bottomDock.css 平移这一层）。面板开着时胶囊不再悬停展开，免得两块玻璃叠在一起。
     const isDocked = useIsDockCompactWithCapsule();
-    // 竖屏：面板退到胶囊上方（docked 让位几何，不盖住播放卡）。横屏：面板在左侧与右下胶囊水平并排，
-    // 贴基线对齐，不再为胶囊上端预留上移，底部只留一小条缝隙。
+    // 竖屏：面板退到播放卡上方（让位几何，不压住卡）。横屏：面板在左侧与右下胶囊水平并排，
+    // 贴基线对齐，底部只留一小条缝隙。表面底边位置只由 PanelSurface 的预留高度决定，
+    // 不再叠加 bottomDock.css 的 docked 平移。
     const docked = isDocked && !isLandscape;
     useEffect(() => {
         useBottomDockStore.getState().setCompanionOpen('panel', isOpen);
@@ -184,7 +193,7 @@ const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) =
         >
             {/* 平移只加在面板这一层：按钮（handle）是 fixed 的兄弟，外层一带 translate 就成了它的定位参照，会被一起带偏。 */}
             <div
-                className={`dock-companion dock-companion--panel-surface ${docked ? 'is-docked' : ''} ${isOpen ? 'is-open' : ''} ${isLandscape ? 'pl-4 md:pl-8' : 'pr-4 md:pr-8'}`}
+                className={`dock-companion dock-companion--panel-surface ${isOpen ? 'is-open' : ''} ${isLandscape ? 'pl-4 md:pl-8' : 'pr-4 md:pr-8'}`}
                 // 挂上、取下的平移走完再请 player.layout 量一次面板（CSS 平移不触发它自己的测量）。
                 onTransitionEnd={invalidateLayout}
             >
