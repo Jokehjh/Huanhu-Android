@@ -214,7 +214,9 @@ const VisPlayground: React.FC<VisPlaygroundProps> = ({
             duration: previewPlaceholder.loopDuration,
             currentLineIndex: previewClock.currentLineIndex,
             lines: previewPlaceholder.lines,
-            songTitle: previewPlaceholder.title,
+            // The sample song is only a playback clock for the style: its title/artist are not shown
+            // on the preview card, so the card shows the animation style alone.
+            songTitle: '',
             coverUrl: previewPlaceholder.coverUrl,
             // One seed per sample song, as the player's is the song's: a seed that changed
             // with the style would lay the background out again on every switch.

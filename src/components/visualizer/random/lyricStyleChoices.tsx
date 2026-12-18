@@ -4,16 +4,22 @@ import type { VisualizerMode } from '../../../types';
 import type { PictureState } from '../../modal/settings/kit';
 import { useVisualizerSettingsStore } from '../../../stores/useVisualizerSettingsStore';
 import LyricStylePicture from '../preview/LyricStylePicture';
+import { getLyricStyleCover } from '../preview/lyricStyleCovers';
 import { VisualizerModeGlyph } from '../modeGlyphs';
 
 // Random is a picker choice, never a renderer id or a separate set of style parameters.
 export const RANDOM_VISUALIZER_CHOICE = '__random__';
 
-export const drawLyricStyleChoice = (mode: VisualizerMode, state: PictureState) => (
-    mode === RANDOM_VISUALIZER_CHOICE
-        ? <span className="grid h-full w-full place-items-center text-[color:var(--st-accent)]"><Shuffle size={28} /></span>
-        : <LyricStylePicture mode={mode} {...state} />
-);
+export const drawLyricStyleChoice = (mode: VisualizerMode, state: PictureState) => {
+    if (mode === RANDOM_VISUALIZER_CHOICE) {
+        return <span className="grid h-full w-full place-items-center text-[color:var(--st-accent)]"><Shuffle size={28} /></span>;
+    }
+    const cover = getLyricStyleCover(mode);
+    // Built-in styles show a still cover matched to their name; anything else falls back to a live frame.
+    return cover
+        ? <img src={cover} alt="" draggable={false} className="h-full w-full object-cover" />
+        : <LyricStylePicture mode={mode} {...state} />;
+};
 
 export const drawLyricStyleChoiceGlyph = (mode: VisualizerMode) => (
     mode === RANDOM_VISUALIZER_CHOICE ? <Shuffle size={18} /> : <VisualizerModeGlyph mode={mode} size={18} />
