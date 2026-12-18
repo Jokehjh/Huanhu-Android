@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { UnifiedSong, ReplayGainMode } from '../../types';
+import { UnifiedSong } from '../../types';
 import { FileAudio, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getLyricProviderLabel } from '../../utils/lyrics/lyricSourceLabels';
@@ -20,8 +20,6 @@ interface LocalTabProps {
     onMatchOnline: () => void;
     onUpdateLocalLyrics: (content: string, isTranslation: boolean, fileName?: string) => void;
     onChangeLyricsSource: (source: 'local' | 'embedded' | 'online') => void;
-    replayGainMode: ReplayGainMode;
-    onChangeReplayGainMode: (mode: ReplayGainMode) => void;
     lyricTimelineOffsetMs: number;
     onLyricTimelineOffsetChange: (offsetMs: number) => void;
     isDaylight: boolean;
@@ -40,8 +38,6 @@ const LocalTab: React.FC<LocalTabProps> = ({
     onMatchOnline,
     onUpdateLocalLyrics,
     onChangeLyricsSource,
-    replayGainMode,
-    onChangeReplayGainMode,
     lyricTimelineOffsetMs,
     onLyricTimelineOffsetChange,
     isDaylight
@@ -141,12 +137,6 @@ const LocalTab: React.FC<LocalTabProps> = ({
                 onChangeLyricSource={onChangeLyricsSource}
                 onMatchOnline={onMatchOnline}
                 onImportLyrics={(content, fileName) => onUpdateLocalLyrics(content, false, fileName)}
-                gainValues={{
-                    trackGain: localData.replayGainTrackGain ?? localData.replayGain,
-                    albumGain: localData.replayGainAlbumGain,
-                }}
-                replayGainMode={replayGainMode}
-                onChangeReplayGainMode={onChangeReplayGainMode}
                 lyricTimelineOffsetMs={lyricTimelineOffsetMs}
                 onLyricTimelineOffsetChange={onLyricTimelineOffsetChange}
                 facts={[

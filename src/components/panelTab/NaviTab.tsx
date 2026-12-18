@@ -1,5 +1,5 @@
 import React from 'react';
-import { ReplayGainMode, SongResult } from '../../types';
+import { SongResult } from '../../types';
 import { Cloud } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getLyricProviderLabel } from '../../utils/lyrics/lyricSourceLabels';
@@ -17,8 +17,6 @@ interface NaviTabProps {
     onMatchOnline: () => void;
     lyricTimelineOffsetMs: number;
     onLyricTimelineOffsetChange: (offsetMs: number) => void;
-    replayGainMode: ReplayGainMode;
-    onChangeReplayGainMode: (mode: ReplayGainMode) => void;
     isDaylight: boolean;
 }
 
@@ -28,8 +26,6 @@ const NaviTab: React.FC<NaviTabProps> = ({
     onMatchOnline,
     lyricTimelineOffsetMs,
     onLyricTimelineOffsetChange,
-    replayGainMode,
-    onChangeReplayGainMode,
     isDaylight,
 }) => {
     const { t } = useTranslation();
@@ -65,12 +61,6 @@ const NaviTab: React.FC<NaviTabProps> = ({
             key={navidromeData.id}
             lyricSources={lyricSources}
             onMatchOnline={onMatchOnline}
-            gainValues={{
-                trackGain: navidromeData.replayGain?.trackGain,
-                albumGain: navidromeData.replayGain?.albumGain,
-            }}
-            replayGainMode={replayGainMode}
-            onChangeReplayGainMode={onChangeReplayGainMode}
             lyricTimelineOffsetMs={lyricTimelineOffsetMs}
             onLyricTimelineOffsetChange={onLyricTimelineOffsetChange}
             facts={[{ label: 'Song ID', value: navidromeData.id, mono: true }]}

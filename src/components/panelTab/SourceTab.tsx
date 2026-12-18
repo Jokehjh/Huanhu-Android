@@ -1,11 +1,9 @@
 import React from 'react';
 import { RotateCcw, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { ReplayGainMode } from '../../types';
 import AudioEqualizerDialog from './AudioEqualizerDialog';
 import LyricFileButton from './LyricFileButton';
 import LyricTimelineOffsetControl from './LyricTimelineOffsetControl';
-import ReplayGainControl, { type ReplayGainValues } from './ReplayGainControl';
 import SoundTiles from './controls/SoundTiles';
 import { FactList, type Fact } from './shell/FactList';
 import { GroupLine } from './shell/GroupLine';
@@ -16,8 +14,8 @@ import { Segments } from './shell/Segments';
 
 // src/components/panelTab/SourceTab.tsx
 // The panel tab that follows the playing song, as one layout for every kind of song: where the
-// lyrics come from, the timeline offset, online matching and the lyric file window, the audio gain,
-// and what is known about the file. LocalTab, NaviTab and OnlineLyricsTab each work out these
+// lyrics come from, the timeline offset, online matching and the lyric file window, the sound
+// tiles, and what is known about the file. LocalTab, NaviTab and OnlineLyricsTab each work out these
 // things for their kind of song and hand them over; a new kind of song is one more such file.
 // Each of them keys this layout by the song: a number half typed in the offset field and an open
 // lyric file window belong to one song, and go when another song starts.
@@ -33,10 +31,6 @@ type SourceTabProps<K extends string> = {
     onMatchOnline: () => void;
     /** Left out for a song that cannot take a lyric file; the lyric file window then only exports. */
     onImportLyrics?: (content: string, fileName: string) => void;
-    /** The gains measured for the song. */
-    gainValues?: ReplayGainValues;
-    replayGainMode: ReplayGainMode;
-    onChangeReplayGainMode: (mode: ReplayGainMode) => void;
     lyricTimelineOffsetMs: number;
     onLyricTimelineOffsetChange: (offsetMs: number) => void;
     /** What is known about the song's file or its copy on a server. */
@@ -51,9 +45,6 @@ export const SourceTab = <K extends string>({
     onClearLyrics,
     onMatchOnline,
     onImportLyrics,
-    gainValues,
-    replayGainMode,
-    onChangeReplayGainMode,
     lyricTimelineOffsetMs,
     onLyricTimelineOffsetChange,
     facts,
@@ -92,10 +83,6 @@ export const SourceTab = <K extends string>({
                 </PanelButton>
                 <LyricFileButton isDaylight={isDaylight} onImportLyrics={onImportLyrics} />
             </div>
-
-            <GroupLine />
-
-            <ReplayGainControl values={gainValues} mode={replayGainMode} onChangeMode={onChangeReplayGainMode} />
 
             <GroupLine />
             <SoundTiles />

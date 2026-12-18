@@ -1,79 +1,37 @@
 import React from 'react';
-import { Theme, ThemeMode, VisualizerMode } from '../../types';
-import type { ThemeSourceModel } from '../../hooks/themeControllerState';
+import { Theme, VisualizerMode } from '../../types';
 import AppearanceSection from './controls/AppearanceSection';
-import ThemeNameRow from './controls/ThemeNameRow';
-import ThemeSourceRow from './controls/ThemeSourceRow';
-import VolumeRow from './controls/VolumeRow';
-import { GroupLine } from './shell/GroupLine';
 
 // src/components/panelTab/ControlsTab.tsx
-// 控制标签页只负责装配，三组：声音（音量）、外观（歌词样式、背景、播放页透明背景）、主题（来源和当前主题那一行）。
+// 控制标签页只负责装配：外观（歌词样式、背景、播放页透明背景）。
+// 音量、场景、主题来源/日夜间/生成 AI 主题等已收进设置窗口，这里不再重复摆放。
 
 interface ControlsTabProps {
-    onGenerateAITheme: () => void;
-    isGeneratingTheme: boolean;
-    canGenerateAITheme: boolean;
     theme: Theme;
     onThemeChange: (theme: Theme) => void;
-    onBgModeChange: (mode: ThemeMode) => void;
-    hasCustomTheme: boolean;
-    themeSourceModel: ThemeSourceModel;
-    defaultTheme: Theme;
-    daylightTheme: Theme;
+    isDaylight: boolean;
     visualizerMode: VisualizerMode;
     onVisualizerModeChange: (mode: VisualizerMode) => void;
     useCoverColorBg: boolean;
     onToggleCoverColorBg: (enable: boolean) => void;
     transparentPlayerBackground: boolean;
     onToggleTransparentPlayerBackground: (enable: boolean) => void;
-    isDaylight: boolean;
-    onToggleDaylight: () => void;
-    volume: number;
-    isMuted: boolean;
-    onVolumePreview: (val: number) => void;
-    onVolumeChange: (val: number) => void;
-    onToggleMute: () => void;
     onClosePanel?: () => void;
 }
 
 const ControlsTab: React.FC<ControlsTabProps> = ({
-    onGenerateAITheme,
-    isGeneratingTheme,
-    canGenerateAITheme,
     theme,
     onThemeChange,
-    onBgModeChange,
-    hasCustomTheme,
-    themeSourceModel,
-    defaultTheme,
-    daylightTheme,
+    isDaylight,
     visualizerMode,
     onVisualizerModeChange,
     useCoverColorBg,
     onToggleCoverColorBg,
     transparentPlayerBackground,
     onToggleTransparentPlayerBackground,
-    isDaylight,
-    onToggleDaylight,
-    volume,
-    isMuted,
-    onVolumePreview,
-    onVolumeChange,
-    onToggleMute,
     onClosePanel,
 }) => (
     <div>
-        <VolumeRow
-            volume={volume}
-            isMuted={isMuted}
-            onVolumePreview={onVolumePreview}
-            onVolumeChange={onVolumeChange}
-            onToggleMute={onToggleMute}
-        />
-
-        <GroupLine />
-
         <AppearanceSection
             theme={theme}
             onThemeChange={onThemeChange}
@@ -85,28 +43,6 @@ const ControlsTab: React.FC<ControlsTabProps> = ({
             transparentPlayerBackground={transparentPlayerBackground}
             onToggleTransparentPlayerBackground={onToggleTransparentPlayerBackground}
             onClosePanel={onClosePanel}
-        />
-
-        <GroupLine />
-
-        <ThemeSourceRow
-            themeSourceModel={themeSourceModel}
-            onBgModeChange={onBgModeChange}
-            hasCustomTheme={hasCustomTheme}
-            defaultTheme={defaultTheme}
-            daylightTheme={daylightTheme}
-            isDaylight={isDaylight}
-        />
-        <ThemeNameRow
-            theme={theme}
-            themeSourceModel={themeSourceModel}
-            defaultTheme={defaultTheme}
-            daylightTheme={daylightTheme}
-            onGenerateAITheme={onGenerateAITheme}
-            isGeneratingTheme={isGeneratingTheme}
-            canGenerateAITheme={canGenerateAITheme}
-            isDaylight={isDaylight}
-            onToggleDaylight={onToggleDaylight}
         />
     </div>
 );

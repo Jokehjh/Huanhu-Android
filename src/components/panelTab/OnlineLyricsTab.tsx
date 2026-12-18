@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { OnlineLyricsState, ReplayGainMode, SongResult } from '../../types';
+import type { OnlineLyricsState, SongResult } from '../../types';
 import { getOnlineLyricSourceLabel } from '../../utils/lyrics/lyricSourceLabels';
 import { omni } from '../../services/onlineMusic/omni';
 import SourceTab from './SourceTab';
@@ -17,8 +17,6 @@ interface OnlineLyricsTabProps {
     onClearOnlineLyricsState: () => void;
     lyricTimelineOffsetMs: number;
     onLyricTimelineOffsetChange: (offsetMs: number) => void;
-    replayGainMode: ReplayGainMode;
-    onChangeReplayGainMode: (mode: ReplayGainMode) => void;
     isDaylight: boolean;
 }
 
@@ -31,8 +29,6 @@ const OnlineLyricsTab: React.FC<OnlineLyricsTabProps> = ({
     onClearOnlineLyricsState,
     lyricTimelineOffsetMs,
     onLyricTimelineOffsetChange,
-    replayGainMode,
-    onChangeReplayGainMode,
     isDaylight,
 }) => {
     const { t } = useTranslation();
@@ -65,9 +61,6 @@ const OnlineLyricsTab: React.FC<OnlineLyricsTabProps> = ({
             onClearLyrics={hasOverride ? onClearOnlineLyricsState : undefined}
             onMatchOnline={onMatchOnlineLyrics}
             onImportLyrics={onImportLyrics}
-            gainValues={song.replayGain}
-            replayGainMode={replayGainMode}
-            onChangeReplayGainMode={onChangeReplayGainMode}
             lyricTimelineOffsetMs={lyricTimelineOffsetMs}
             onLyricTimelineOffsetChange={onLyricTimelineOffsetChange}
             isDaylight={isDaylight}

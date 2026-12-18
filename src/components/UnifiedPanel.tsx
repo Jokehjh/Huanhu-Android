@@ -373,29 +373,15 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
         >
             {currentTab === 'controls' && (
                 <ControlsTab
-                    onGenerateAITheme={onGenerateAITheme}
-                    isGeneratingTheme={isGeneratingTheme}
-                    canGenerateAITheme={canGenerateAITheme}
                     theme={theme}
                     onThemeChange={onThemeChange}
-                    onBgModeChange={onBgModeChange}
-                    hasCustomTheme={hasCustomTheme}
-                    themeSourceModel={themeSourceModel}
-                    defaultTheme={defaultTheme}
-                    daylightTheme={daylightTheme}
+                    isDaylight={isDaylight}
                     visualizerMode={visualizerMode}
                     onVisualizerModeChange={onVisualizerModeChange}
                     useCoverColorBg={useCoverColorBg}
                     onToggleCoverColorBg={onToggleCoverColorBg}
                     transparentPlayerBackground={transparentPlayerBackground}
                     onToggleTransparentPlayerBackground={onToggleTransparentPlayerBackground}
-                    isDaylight={isDaylight}
-                    onToggleDaylight={onToggleDaylight}
-                    volume={volume}
-                    isMuted={isMuted}
-                    onVolumePreview={onVolumePreview}
-                    onVolumeChange={onVolumeChange}
-                    onToggleMute={onToggleMute}
                     onClosePanel={onToggle}
                 />
             )}
@@ -460,8 +446,6 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
                     onMatchOnline={onMatchOnline}
                     onUpdateLocalLyrics={onUpdateLocalLyrics}
                     onChangeLyricsSource={onChangeLyricsSource}
-                    replayGainMode={replayGainMode}
-                    onChangeReplayGainMode={onChangeReplayGainMode}
                     lyricTimelineOffsetMs={lyricTimelineOffsetMs}
                     onLyricTimelineOffsetChange={onLyricTimelineOffsetChange}
                     isDaylight={isDaylight}
@@ -474,8 +458,6 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
                     onMatchOnline={onMatchOnline}
                     lyricTimelineOffsetMs={lyricTimelineOffsetMs}
                     onLyricTimelineOffsetChange={onLyricTimelineOffsetChange}
-                    replayGainMode={replayGainMode}
-                    onChangeReplayGainMode={onChangeReplayGainMode}
                     isDaylight={isDaylight}
                 />
             )}
@@ -490,8 +472,6 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
                     onClearOnlineLyricsState={onClearOnlineLyricsState}
                     lyricTimelineOffsetMs={lyricTimelineOffsetMs}
                     onLyricTimelineOffsetChange={onLyricTimelineOffsetChange}
-                    replayGainMode={replayGainMode}
-                    onChangeReplayGainMode={onChangeReplayGainMode}
                     isDaylight={isDaylight}
                 />
             )}
