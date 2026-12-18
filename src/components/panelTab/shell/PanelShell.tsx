@@ -11,6 +11,7 @@ import { useMeasuredSize } from './useMeasuredSize';
 import { useBottomDockStore, useIsDockCompactWithCapsule } from '../../../stores/useBottomDockStore';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { useDiscCorner } from '../../../hooks/useDiscCorner';
+import { usePlayerCardReservedPx } from '../../../hooks/usePlayerCardReservedPx';
 
 // src/components/panelTab/shell/PanelShell.tsx
 // The frame of the playing page's panel: where it sits, the glass surface, and how tall it is. The
@@ -22,7 +23,7 @@ import { useDiscCorner } from '../../../hooks/useDiscCorner';
 
 /** 竖屏：表面底边让到展开播放卡（底距 32 + 高 132 ≈ 164）顶上，再留一条小缝。外层基线 bottom 32，故预留 140。 */
 const PORTRAIT_CLEARANCE_PX = 140;
-/** 横屏：面板站到播放卡对面（卡在左则面板贴右，卡在右则面板贴左），二者左右并排不重叠；表面贴基线，底边与卡齐平。 */
+/** 横屏：面板贴到播放卡对面、紧挨卡侧长出去（间距 32，对齐队列面板），二者左右并排不重叠；表面贴基线，底边与卡齐平。 */
 const LANDSCAPE_BOTTOM_GAP_PX = 0;
 /** 横屏外层直接贴到胶囊底距（16），不叠全局基线，保证表面底边和右下卡齐平。 */
 const LANDSCAPE_OUTER_BOTTOM_PX = 16;
@@ -178,6 +179,8 @@ const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) =
     const isLandscape = useMediaQuery('(orientation: landscape)') || (typeof window !== 'undefined' && window.innerWidth > window.innerHeight);
     // 播放卡停在哪个下角：卡在左则面板贴右，卡在右则面板贴左。
     const cardSide = useDiscCorner();
+    // 横屏并排时给播放卡留出的宽度（卡宽 + 32 缝），面板贴着卡这一侧长出去。
+    const reservedPx = usePlayerCardReservedPx();
     // 紧凑档（progress-bar v3）：按钮挂在胶囊右端，面板从胶囊右端长出来，右边和胶囊对齐、底边在胶囊顶上
     // （bottomDock.css 平移这一层）。面板开着时胶囊不再悬停展开，免得两块玻璃叠在一起。
     const isDocked = useIsDockCompactWithCapsule();
@@ -192,10 +195,17 @@ const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) =
 
     return (
         <motion.div
-            style={{ bottom: isLandscape ? LANDSCAPE_OUTER_BOTTOM_PX : bottomBarBottomPx }}
+            style={{
+                bottom: isLandscape ? LANDSCAPE_OUTER_BOTTOM_PX : bottomBarBottomPx,
+                ...(isLandscape
+                    ? cardSide === 'left'
+                        ? { left: reservedPx, right: 0 }
+                        : { left: 0, right: reservedPx }
+                    : { right: 0 }),
+            }}
             onUpdate={invalidateLayout}
             className={`absolute z-[80] flex flex-col pointer-events-none ${isLandscape
-                ? cardSide === 'left' ? 'right-0 items-end' : 'left-0 items-start'
+                ? cardSide === 'left' ? 'items-start' : 'items-end'
                 : 'right-0 items-end'}`}
             onClick={(e) => e.stopPropagation()}
         >
