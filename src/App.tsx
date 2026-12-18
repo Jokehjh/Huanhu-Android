@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, X } from 'lucide-react';
@@ -2988,8 +2989,8 @@ export default function App() {
 
             {/* 手机紧凑档首页：播放卡保持展开，设置面板以高层级浮层盖在其上；
                 压暗遮罩拦截外部点击，左上圆钮 / 点外部 / 返回键均可关闭。 */}
-            {currentView === 'home' && isCompactDock && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && (
-                <div className="pointer-events-none fixed inset-0 z-[75]">
+            {currentView === 'home' && isCompactDock && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && createPortal(
+                <div className="pointer-events-none fixed inset-0 z-[80]">
                     {isPanelOpen && (
                         <div
                             className="pointer-events-auto absolute inset-0 bg-black/15"
@@ -3002,13 +3003,14 @@ export default function App() {
                             type="button"
                             onClick={() => setIsPanelOpen(false)}
                             aria-label="关闭播放面板"
-                            className="pointer-events-auto absolute left-4 top-[max(12px,env(safe-area-inset-top))] z-[76] flex h-10 w-10 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-md transition-transform active:scale-90"
+                            className="pointer-events-auto absolute left-4 top-[max(12px,env(safe-area-inset-top))] z-[85] flex h-10 w-10 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-md transition-transform active:scale-90"
                         >
                             <X size={20} />
                         </button>
                     )}
                     <PlayerPanel model={playerPanelModel} />
-                </div>
+                </div>,
+                document.body
             )}
 
             {/* 全屏播放页：面板照旧挂载。 */}
