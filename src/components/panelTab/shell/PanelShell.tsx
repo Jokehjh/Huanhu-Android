@@ -8,6 +8,7 @@ import { panelTokens } from './panelTheme';
 import { FOLDED_PX } from './SongHeader';
 import { useMeasuredSize } from './useMeasuredSize';
 import { useBottomDockStore, useIsDockCompactWithCapsule } from '../../../stores/useBottomDockStore';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
 
 // src/components/panelTab/shell/PanelShell.tsx
 // The frame of the playing page's panel: where it sits, the glass surface, and how tall it is. The
@@ -60,6 +61,8 @@ type PanelSurfaceProps = Omit<PanelShellProps, 'isOpen' | 'handle'> & {
 
 const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey, theme, isDaylight, header, dock, children, isDocked, layoutRef, onLayoutUpdate }) => {
     const reduced = useKitReducedMotion();
+    // 横屏（宽 > 高）下面板挪到左侧空白；竖屏保持右侧。换边后展开锚点从右下角改到左下角。
+    const isLandscape = useMediaQuery('(orientation: landscape)');
     const bottomBarBottomPx = usePlayerBottomBarBottomPx();
     // What is under the surface: the handle, or a small gap. A variable, so the two heights below follow it at once.
     // Docked on the compact capsule the surface always clears the capsule, handle or not.
@@ -116,9 +119,12 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey,
                 marginBottom: underPx,
                 // The centre of the handle, at the surface's right end. Docked on the compact capsule the
                 // 40px handle sits 8px in from the capsule's right edge, its centre 38px under the surface.
+                // 横屏换边后锚点改到左端。
                 transformOrigin: isDocked
-                    ? 'calc(100% - 28px) calc(100% + 38px)'
-                    : `calc(100% - 24px) calc(100% + ${underPx - 24}px)`,
+                    ? isLandscape ? 'calc(0% + 28px) calc(100% + 38px)' : 'calc(100% - 28px) calc(100% + 38px)'
+                    : isLandscape
+                        ? `calc(0% + 24px) calc(100% + ${underPx - 24}px)`
+                        : `calc(100% - 24px) calc(100% + ${underPx - 24}px)`,
             } as MotionStyle}
         >
             {header}
@@ -154,6 +160,8 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey,
 const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) => {
     const bottomBarBottomPx = usePlayerBottomBarBottomPx();
     const { ref: layoutRef, invalidate: invalidateLayout } = usePlayerOverlayObstacle('player-panel', 'panel');
+    // 横屏（宽 > 高）下面板挪到左侧空白；竖屏保持右侧。
+    const isLandscape = useMediaQuery('(orientation: landscape)');
     // 紧凑档（progress-bar v3）：按钮挂在胶囊右端，面板从胶囊右端长出来，右边和胶囊对齐、底边在胶囊顶上
     // （bottomDock.css 平移这一层）。面板开着时胶囊不再悬停展开，免得两块玻璃叠在一起。
     const isDocked = useIsDockCompactWithCapsule();
@@ -166,12 +174,12 @@ const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) =
         <motion.div
             style={{ bottom: bottomBarBottomPx }}
             onUpdate={invalidateLayout}
-            className="absolute right-0 z-[80] flex flex-col items-end pointer-events-none"
+            className={`absolute z-[80] flex flex-col pointer-events-none ${isLandscape ? 'left-0 items-start' : 'right-0 items-end'}`}
             onClick={(e) => e.stopPropagation()}
         >
             {/* 平移只加在面板这一层：按钮（handle）是 fixed 的兄弟，外层一带 translate 就成了它的定位参照，会被一起带偏。 */}
             <div
-                className={`dock-companion dock-companion--panel-surface ${isDocked ? 'is-docked' : ''} ${isOpen ? 'is-open' : ''} pr-4 md:pr-8`}
+                className={`dock-companion dock-companion--panel-surface ${isDocked ? 'is-docked' : ''} ${isOpen ? 'is-open' : ''} ${isLandscape ? 'pl-4 md:pl-8' : 'pr-4 md:pr-8'}`}
                 // 挂上、取下的平移走完再请 player.layout 量一次面板（CSS 平移不触发它自己的测量）。
                 onTransitionEnd={invalidateLayout}
             >
