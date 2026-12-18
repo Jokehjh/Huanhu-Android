@@ -1,20 +1,16 @@
 import React from 'react';
 import { Theme, ThemeMode, VisualizerMode } from '../../types';
 import type { ThemeSourceModel } from '../../hooks/themeControllerState';
-import AudioEqualizerDialog from './AudioEqualizerDialog';
 import AppearanceSection from './controls/AppearanceSection';
-import SoundTiles from './controls/SoundTiles';
 import ThemeNameRow from './controls/ThemeNameRow';
 import ThemeSourceRow from './controls/ThemeSourceRow';
 import VolumeRow from './controls/VolumeRow';
 import { GroupLine } from './shell/GroupLine';
 
 // src/components/panelTab/ControlsTab.tsx
-// 控制标签页只负责装配，三组：声音（音量和三块）、外观（歌词样式、背景、播放页透明背景）、主题（来源和当前主题那一行）。
+// 控制标签页只负责装配，三组：声音（音量）、外观（歌词样式、背景、播放页透明背景）、主题（来源和当前主题那一行）。
 
 interface ControlsTabProps {
-    loopMode: 'off' | 'all' | 'one';
-    onToggleLoop: () => void;
     onGenerateAITheme: () => void;
     isGeneratingTheme: boolean;
     canGenerateAITheme: boolean;
@@ -38,13 +34,10 @@ interface ControlsTabProps {
     onVolumePreview: (val: number) => void;
     onVolumeChange: (val: number) => void;
     onToggleMute: () => void;
-    loopToggleDisabled?: boolean;
     onClosePanel?: () => void;
 }
 
 const ControlsTab: React.FC<ControlsTabProps> = ({
-    loopMode,
-    onToggleLoop,
     onGenerateAITheme,
     isGeneratingTheme,
     canGenerateAITheme,
@@ -68,7 +61,6 @@ const ControlsTab: React.FC<ControlsTabProps> = ({
     onVolumePreview,
     onVolumeChange,
     onToggleMute,
-    loopToggleDisabled = false,
     onClosePanel,
 }) => (
     <div>
@@ -78,11 +70,6 @@ const ControlsTab: React.FC<ControlsTabProps> = ({
             onVolumePreview={onVolumePreview}
             onVolumeChange={onVolumeChange}
             onToggleMute={onToggleMute}
-        />
-        <SoundTiles
-            loopMode={loopMode}
-            onToggleLoop={onToggleLoop}
-            loopToggleDisabled={loopToggleDisabled}
         />
 
         <GroupLine />
@@ -121,8 +108,6 @@ const ControlsTab: React.FC<ControlsTabProps> = ({
             isDaylight={isDaylight}
             onToggleDaylight={onToggleDaylight}
         />
-
-        <AudioEqualizerDialog isDaylight={isDaylight} />
     </div>
 );
 

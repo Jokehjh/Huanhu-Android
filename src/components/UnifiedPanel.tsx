@@ -373,8 +373,6 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
         >
             {currentTab === 'controls' && (
                 <ControlsTab
-                    loopMode={loopMode}
-                    onToggleLoop={onToggleLoop}
                     onGenerateAITheme={onGenerateAITheme}
                     isGeneratingTheme={isGeneratingTheme}
                     canGenerateAITheme={canGenerateAITheme}
@@ -398,7 +396,6 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
                     onVolumePreview={onVolumePreview}
                     onVolumeChange={onVolumeChange}
                     onToggleMute={onToggleMute}
-                    loopToggleDisabled={playbackControlsDisabled}
                     onClosePanel={onToggle}
                 />
             )}

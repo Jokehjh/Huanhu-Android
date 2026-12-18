@@ -2,9 +2,11 @@ import React from 'react';
 import { RotateCcw, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ReplayGainMode } from '../../types';
+import AudioEqualizerDialog from './AudioEqualizerDialog';
 import LyricFileButton from './LyricFileButton';
 import LyricTimelineOffsetControl from './LyricTimelineOffsetControl';
 import ReplayGainControl, { type ReplayGainValues } from './ReplayGainControl';
+import SoundTiles from './controls/SoundTiles';
 import { FactList, type Fact } from './shell/FactList';
 import { GroupLine } from './shell/GroupLine';
 import { PanelButton } from './shell/PanelButton';
@@ -94,6 +96,10 @@ export const SourceTab = <K extends string>({
             <GroupLine />
 
             <ReplayGainControl values={gainValues} mode={replayGainMode} onChangeMode={onChangeReplayGainMode} />
+
+            <GroupLine />
+            <SoundTiles />
+            <AudioEqualizerDialog isDaylight={isDaylight} />
 
             {facts && facts.length > 0 && (
                 <>

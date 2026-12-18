@@ -9,17 +9,10 @@ import { useHifiSignalPath } from '../../hifi/useHifiSignalPath';
 import { QuickTile } from './QuickTile';
 
 // src/components/panelTab/controls/SoundTiles.tsx
-// 音量下面的两块：智能过渡、音频效果器（打开效果器窗口，处理开着时亮起）。
+// 歌词页里的两块：智能过渡、音频效果器（打开效果器窗口，处理开着时亮起）。
 // 原「关闭循环」快捷卡片已按要求移除；循环模式仍可在播放卡的队列弹层里切换。
 
-interface SoundTilesProps {
-    loopMode: 'off' | 'all' | 'one';
-    /** Receives the click so the handler can stop it from reaching the panel container. */
-    onToggleLoop: (event?: React.MouseEvent) => void;
-    loopToggleDisabled: boolean;
-}
-
-const SoundTiles: React.FC<SoundTilesProps> = () => {
+const SoundTiles: React.FC = () => {
     const { t } = useTranslation();
     const isEqualizerOn = useAudioSettingsStore(state => state.audioEqualizerSettings.enabled);
     const openAudioEqualizer = useAudioSettingsStore(state => state.openAudioEqualizer);
