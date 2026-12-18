@@ -10,6 +10,7 @@ import { selectWallLocate, useBottomDockStore } from '../../stores/useBottomDock
 import { useSettingsModalStore } from '../../stores/useSettingsModalStore';
 import { useJokePlayerBarStore } from '../../stores/useJokePlayerBarStore';
 import { useAppViewStore } from '../../stores/useAppViewStore';
+import { notifyDiscCornerChanged } from '../../hooks/useDiscCorner';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 import { playPlayerHandoff } from './playerHandoff';
@@ -298,6 +299,7 @@ const DiscPlayer: React.FC<DiscPlayerProps> = ({
             } catch {
                 /* 写不进去就只在这次会话里换边，不影响动作 */
             }
+            notifyDiscCornerChanged();
             return next;
         });
     }, []);

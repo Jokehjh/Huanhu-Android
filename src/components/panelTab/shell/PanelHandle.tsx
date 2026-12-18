@@ -8,6 +8,7 @@ import { useAndroidLayoutSettingsStore } from '../../../stores/useAndroidLayoutS
 import { usePlayerOverlayObstacle } from '../../../hooks/usePlayerOverlayLayout';
 import { holdCompanionHover, releaseCompanionHover, useBottomDockStore } from '../../../stores/useBottomDockStore';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
+import { useDiscCorner } from '../../../hooks/useDiscCorner';
 
 // src/components/panelTab/shell/PanelHandle.tsx
 // The round button at the bottom right of the playing page that opens the panel and, white, closes
@@ -50,8 +51,12 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
     const phoneFitEnabled = useAndroidLayoutSettingsStore(state => state.phoneFitEnabled);
     const phoneFitOrientation = useAndroidLayoutSettingsStore(state => state.phoneFitOrientation);
     const phoneFitFixedBottom = phoneFitEnabled && phoneFitOrientation === 'portrait';
-    // 横屏（宽 > 高）跟随面板挪到左侧；竖屏保持右侧。
+    // 横屏（宽 > 高）跟随面板站到播放卡对面；竖屏保持右侧。
     const isLandscape = useMediaQuery('(orientation: landscape)');
+    // 播放卡停在哪个下角：卡在左则把手贴右，卡在右则把手贴左。
+    const cardSide = useDiscCorner();
+    // 横屏把手贴在哪一侧：true 贴右，false 贴左。
+    const onRight = cardSide === 'left';
     const supportsHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const commandSlideRef = React.useRef<{ startX: number; startY: number; triggered: boolean; } | null>(null);
     const suppressToggleClickRef = React.useRef(false);
@@ -355,11 +360,11 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
         <AnimatePresence>
             {isButtonShown && (
                 <motion.div
-                    initial={{ opacity: 0, x: isLandscape ? -20 : 20, y: 12, scale: 0.92 }}
+                    initial={{ opacity: 0, x: isLandscape ? (onRight ? 20 : -20) : 20, y: 12, scale: 0.92 }}
                     animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
                     exit={isCommandPaletteOpen
                         ? { opacity: 0, x: 0, y: 0, scale: 1 }
-                        : { opacity: 0, x: isLandscape ? -20 : 20, y: 12, scale: 0.92 }
+                        : { opacity: 0, x: isLandscape ? (onRight ? 20 : -20) : 20, y: 12, scale: 0.92 }
                     }
                     transition={{ x: { type: 'spring', stiffness: 430, damping: 27, mass: 0.7 }, opacity: { duration: 0.24 }, y: { duration: 0.24 }, scale: { duration: 0.24 } }}
                     data-testid="panel-toggle"
@@ -372,10 +377,12 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
                         bottom: bottomBarBottomPx,
                         // 横屏挖孔/圆角机型的安全区要算进来，不然按钮会压到屏幕弧边上；换边后改算对应侧。
                         ...(isLandscape
-                            ? { paddingLeft: 'max(16px, calc(env(safe-area-inset-left) + 12px))' }
+                            ? onRight
+                                ? { paddingRight: 'max(16px, calc(env(safe-area-inset-right) + 12px))' }
+                                : { paddingLeft: 'max(16px, calc(env(safe-area-inset-left) + 12px))' }
                             : { paddingRight: 'max(16px, calc(env(safe-area-inset-right) + 12px))' }),
                     }}
-                    className={`dock-companion dock-companion--panel pointer-events-auto fixed z-[60] group w-20 flex ${isLandscape ? 'left-0 justify-start' : 'right-0 justify-end'}`}
+                    className={`dock-companion dock-companion--panel pointer-events-auto fixed z-[60] group w-20 flex ${isLandscape ? (onRight ? 'right-0 justify-end' : 'left-0 justify-start') : 'right-0 justify-end'}`}
                     onMouseEnter={handleToggleButtonMouseEnter}
                     onMouseLeave={handleToggleButtonMouseLeave}
                     onPointerEnter={handleCompanionPointerEnter}
@@ -390,7 +397,7 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
                                 width: '96px',
                                 transition: 'opacity 200ms ease-out',
                             }}
-                            className={`absolute top-0 h-12 rounded-full border pointer-events-none z-0 ${isLandscape ? 'left-0' : 'right-0'} ${
+                            className={`absolute top-0 h-12 rounded-full border pointer-events-none z-0 ${isLandscape ? (onRight ? 'right-0' : 'left-0') : 'right-0'} ${
                                 isGuideLineVisible || isDragging
                                     ? 'opacity-100'
                                     : 'opacity-0'
@@ -433,7 +440,7 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
                                 style={{
                                     width: '48px',
                                 }}
-                                className={`absolute top-0 bottom-0 rounded-full pointer-events-none ${isLandscape ? 'left-0' : 'right-0'} ${
+                                className={`absolute top-0 bottom-0 rounded-full pointer-events-none ${isLandscape ? (onRight ? 'right-0' : 'left-0') : 'right-0'} ${
                                     isDaylight ? 'bg-black/10' : 'bg-white/10'
                                 }`}
                             />
@@ -449,7 +456,7 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
                             onClick={handleToggleButtonClick}
                             style={{ touchAction: canSlideOpenCommandPalette ? 'none' : undefined }}
                             className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 transform
-                                border-none absolute top-0 z-10 ${isLandscape ? 'left-0' : 'right-0'} ${isOpen
+                                border-none absolute top-0 z-10 ${isLandscape ? (onRight ? 'right-0' : 'left-0') : 'right-0'} ${isOpen
                     ? 'bg-white text-black shadow-lg'
                     : `shadow-lg backdrop-blur-md ${isDaylight ? 'bg-white/70 text-zinc-900' : 'bg-black/40 text-white'}`}`}
                         >

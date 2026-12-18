@@ -4,11 +4,13 @@ import type { Theme } from '../../../types';
 import { usePlayerBottomBarBottomPx } from '../../../hooks/usePlayerBottomBarBottomPx';
 import { usePlayerOverlayObstacle } from '../../../hooks/usePlayerOverlayLayout';
 import { kitTransition, useKitReducedMotion } from '../../modal/settings/kit/motion';
+import type { DiscCorner } from '../../../hooks/useDiscCorner';
 import { panelTokens } from './panelTheme';
 import { FOLDED_PX } from './SongHeader';
 import { useMeasuredSize } from './useMeasuredSize';
 import { useBottomDockStore, useIsDockCompactWithCapsule } from '../../../stores/useBottomDockStore';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
+import { useDiscCorner } from '../../../hooks/useDiscCorner';
 
 // src/components/panelTab/shell/PanelShell.tsx
 // The frame of the playing page's panel: where it sits, the glass surface, and how tall it is. The
@@ -20,7 +22,7 @@ import { useMediaQuery } from '../../../hooks/useMediaQuery';
 
 /** 竖屏：表面底边让到展开播放卡（底距 32 + 高 132 ≈ 164）顶上，再留一条小缝。外层基线 bottom 32，故预留 140。 */
 const PORTRAIT_CLEARANCE_PX = 140;
-/** 横屏：面板在左侧、播放卡贴右下，二者左右并排不重叠；表面贴基线，底边与卡齐平，只留极小缝。 */
+/** 横屏：面板站到播放卡对面（卡在左则面板贴右，卡在右则面板贴左），二者左右并排不重叠；表面贴基线，底边与卡齐平。 */
 const LANDSCAPE_BOTTOM_GAP_PX = 0;
 /** 横屏外层直接贴到胶囊底距（16），不叠全局基线，保证表面底边和右下卡齐平。 */
 const LANDSCAPE_OUTER_BOTTOM_PX = 16;
@@ -55,15 +57,17 @@ type PanelShellProps = {
 type PanelSurfaceProps = Omit<PanelShellProps, 'isOpen' | 'handle'> & {
     /** The handle hangs on the compact capsule's right end (progress-bar v3): the surface grows from there. */
     isDocked: boolean;
+    /** 播放卡停在哪个下角；面板锚点朝它这一侧。 */
+    cardSide: DiscCorner;
     /** Registers the surface as an obstacle of the player layout. */
     layoutRef: (element: HTMLElement | null) => void;
     /** Tells the player layout that the surface moved. */
     onLayoutUpdate: () => void;
 };
 
-const PanelSurface: React.FC<PanelSurfaceProps> = ({ isCover, tabKey, theme, isDaylight, header, dock, children, isDocked, layoutRef, onLayoutUpdate }) => {
+const PanelSurface: React.FC<PanelSurfaceProps> = ({ isCover, tabKey, theme, isDaylight, header, dock, children, isDocked, cardSide, layoutRef, onLayoutUpdate }) => {
     const reduced = useKitReducedMotion();
-    // 横屏（宽 > 高）下面板挪到左侧空白；竖屏保持右侧。换边后展开锚点从右下角改到左下角。
+    // 横屏（宽 > 高）下面板站到播放卡对面；竖屏保持右侧。换边后展开锚点朝播放卡这一侧。
     const isLandscape = useMediaQuery('(orientation: landscape)') || (typeof window !== 'undefined' && window.innerWidth > window.innerHeight);
     const bottomBarBottomPx = usePlayerBottomBarBottomPx();
     // 顶部歌曲信息头已移除：没有头部时不再为它预留折叠行高度。
@@ -74,6 +78,9 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ isCover, tabKey, theme, isD
     const underPx = isLandscape
         ? LANDSCAPE_BOTTOM_GAP_PX
         : PORTRAIT_CLEARANCE_PX;
+    // 横屏面板站在播放卡对面，把手锚点朝播放卡这一侧：卡在左（面板贴右）锚左端，卡在右（面板贴左）锚右端。
+    const landscapeOriginX = cardSide === 'left' ? 'calc(0% + 24px)' : 'calc(100% - 24px)';
+    const landscapeDockedOriginX = cardSide === 'left' ? 'calc(0% + 28px)' : 'calc(100% - 28px)';
     // Never taller than the window allows, wherever the bottom bar's baseline has been lifted to.
     const maxHeight = useTransform(
         bottomBarBottomPx,
@@ -126,11 +133,11 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ isCover, tabKey, theme, isD
                 marginBottom: underPx,
                 // The centre of the handle, at the surface's right end. Docked on the compact capsule the
                 // 40px handle sits 8px in from the capsule's right edge, its centre 38px under the surface.
-                // 横屏换边后锚点改到左端。
+                // 横屏换边后锚点朝播放卡这一侧。
                 transformOrigin: isDocked
-                    ? isLandscape ? 'calc(0% + 28px) calc(100% + 38px)' : 'calc(100% - 28px) calc(100% + 38px)'
+                    ? isLandscape ? `${landscapeDockedOriginX} calc(100% + 38px)` : 'calc(100% - 28px) calc(100% + 38px)'
                     : isLandscape
-                        ? `calc(0% + 24px) calc(100% + ${underPx - 24}px)`
+                        ? `${landscapeOriginX} calc(100% + ${underPx - 24}px)`
                         : `calc(100% - 24px) calc(100% + ${underPx - 24}px)`,
             } as MotionStyle}
         >
@@ -167,12 +174,14 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ isCover, tabKey, theme, isD
 const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) => {
     const bottomBarBottomPx = usePlayerBottomBarBottomPx();
     const { ref: layoutRef, invalidate: invalidateLayout } = usePlayerOverlayObstacle('player-panel', 'panel');
-    // 横屏（宽 > 高）下面板挪到左侧空白；竖屏保持右侧。
+    // 横屏（宽 > 高）下面板站到播放卡对面；竖屏保持右侧。
     const isLandscape = useMediaQuery('(orientation: landscape)') || (typeof window !== 'undefined' && window.innerWidth > window.innerHeight);
+    // 播放卡停在哪个下角：卡在左则面板贴右，卡在右则面板贴左。
+    const cardSide = useDiscCorner();
     // 紧凑档（progress-bar v3）：按钮挂在胶囊右端，面板从胶囊右端长出来，右边和胶囊对齐、底边在胶囊顶上
     // （bottomDock.css 平移这一层）。面板开着时胶囊不再悬停展开，免得两块玻璃叠在一起。
     const isDocked = useIsDockCompactWithCapsule();
-    // 竖屏：面板退到播放卡上方（让位几何，不压住卡）。横屏：面板在左侧与右下胶囊水平并排，
+    // 竖屏：面板退到播放卡上方（让位几何，不压住卡）。横屏：面板站播放卡对面，水平并排、
     // 贴基线对齐，底部只留一小条缝隙。表面底边位置只由 PanelSurface 的预留高度决定，
     // 不再叠加 bottomDock.css 的 docked 平移。
     const docked = isDocked && !isLandscape;
@@ -185,17 +194,21 @@ const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) =
         <motion.div
             style={{ bottom: isLandscape ? LANDSCAPE_OUTER_BOTTOM_PX : bottomBarBottomPx }}
             onUpdate={invalidateLayout}
-            className={`absolute z-[80] flex flex-col pointer-events-none ${isLandscape ? 'right-[356px] items-start' : 'right-0 items-end'}`}
+            className={`absolute z-[80] flex flex-col pointer-events-none ${isLandscape
+                ? cardSide === 'left' ? 'right-0 items-end' : 'left-0 items-start'
+                : 'right-0 items-end'}`}
             onClick={(e) => e.stopPropagation()}
         >
             {/* 平移只加在面板这一层：按钮（handle）是 fixed 的兄弟，外层一带 translate 就成了它的定位参照，会被一起带偏。 */}
             <div
-                className={`dock-companion dock-companion--panel-surface ${isOpen ? 'is-open' : ''} ${isLandscape ? 'pl-0' : 'pr-4 md:pr-8'}`}
+                className={`dock-companion dock-companion--panel-surface ${isOpen ? 'is-open' : ''} ${isLandscape
+                    ? cardSide === 'left' ? 'pr-4 md:pr-8' : 'pl-4 md:pl-8'
+                    : 'pr-4 md:pr-8'}`}
                 // 挂上、取下的平移走完再请 player.layout 量一次面板（CSS 平移不触发它自己的测量）。
                 onTransitionEnd={invalidateLayout}
             >
                 <AnimatePresence>
-                    {isOpen && <PanelSurface {...surface} isDocked={docked} layoutRef={layoutRef} onLayoutUpdate={invalidateLayout} />}
+                    {isOpen && <PanelSurface {...surface} isDocked={docked} cardSide={cardSide} layoutRef={layoutRef} onLayoutUpdate={invalidateLayout} />}
                 </AnimatePresence>
             </div>
 
