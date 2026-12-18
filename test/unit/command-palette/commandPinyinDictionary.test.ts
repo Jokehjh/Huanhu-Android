@@ -62,8 +62,8 @@ describe('generated command pinyin dictionary', () => {
     });
 
     it('drops punctuation and keeps runs joined', () => {
-        // 可视化：心象 — 全角冒号不参与拼音，两段直接相连。
-        expect(PINYIN_BY_PHRASE['可视化：心象']).toEqual({ full: 'keshihuaxinxiang', initials: 'kshxx' });
+        // 可视化：华彩 — 全角冒号不参与拼音，两段直接相连。
+        expect(PINYIN_BY_PHRASE['可视化：华彩']).toEqual({ full: 'keshihuahuacai', initials: 'kshhc' });
     });
 
     it('spells ü as v, the way it is actually typed', () => {

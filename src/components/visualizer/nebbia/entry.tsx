@@ -36,7 +36,7 @@ export default defineVisualizer({
     mode: 'nebbia',
     order: 29,
     labelKey: 'ui.visualizerNebbia',
-    labelFallback: '雾笺',
+    labelFallback: '雨窗',
     previewSeed: 'nebbia',
     previewStartOffset: 0,
     // 雾笺：一扇窗，雾上手指写的一笔，几颗水珠
@@ -50,7 +50,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Nebbia',
         description: 'Switch to the Nebbia fogged-window writing',
-        keywords: ['nebbia', 'rain window', 'fog', 'bus window', 'writing on glass', 'raindrops', '雾笺', '起雾', '玻璃写字', '公交车', '雨夜'],
+        keywords: ['nebbia', 'rain window', 'fog', 'bus window', 'writing on glass', 'raindrops', '雨窗', '起雾', '玻璃写字', '公交车', '雨夜'],
     },
     // 画面自己画窗外的夜景时不要共用背景；窗外选了共用背景、或播放页透明时照常画它（nebbiaBehind.ts）。
     background: nebbiaBackgroundConfig,

@@ -44,7 +44,7 @@ export default defineVisualizer({
     mode: 'machi',
     order: 27,
     labelKey: 'ui.visualizerMachi',
-    labelFallback: '町景',
+    labelFallback: '街景',
     previewSeed: 'machi',
     previewStartOffset: 0,
     // 町景：一间小店，屋顶一块牌子，斜斜的雨
@@ -59,7 +59,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Machi',
         description: 'Switch to the Machi town dioramas',
-        keywords: ['machi', 'konbini', 'convenience store', 'town', 'street corner', 'diorama 3d', 'rain', '町景', '便利店', '街角', '雨夜'],
+        keywords: ['machi', 'konbini', 'convenience store', 'town', 'street corner', 'diorama 3d', 'rain', '街景', '便利店', '街角', '雨夜'],
     },
     // The scene draws its own sky: no shared background under it. On a see-through player page it leaves the sky out.
     background: false,

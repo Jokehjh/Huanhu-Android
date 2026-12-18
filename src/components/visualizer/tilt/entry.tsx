@@ -33,7 +33,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Tilt',
         description: 'Switch to tilt visualizer',
-        keywords: ['tilt', '倾诉'],
+        keywords: ['tilt', '错落'],
     },
     render: props => <VisualizerTilt {...props} />,
     renderSettingsPanel: props => <TiltSettingsPanel {...props} />,

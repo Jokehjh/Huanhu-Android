@@ -34,7 +34,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Fume',
         description: 'Switch to fume visualizer',
-        keywords: ['fume', '浮名'],
+        keywords: ['fume', '文卷'],
     },
     background: fumeBackgroundConfig,
     render: props => <VisualizerFume {...props} />,

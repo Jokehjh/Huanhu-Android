@@ -7,7 +7,7 @@ import { formatLocalDateStamp, sanitizeDownloadFileName } from '@/utils/download
 
 describe('sanitizeDownloadFileName', () => {
     it('replaces characters no desktop OS accepts', () => {
-        expect(sanitizeDownloadFileName('凝彩参数-画布图片备份')).toBe('凝彩参数-画布图片备份');
+        expect(sanitizeDownloadFileName('拼贴参数-画布图片备份')).toBe('拼贴参数-画布图片备份');
         expect(sanitizeDownloadFileName('a/b:c*d?')).toBe('a_b_c_d_');
     });
 

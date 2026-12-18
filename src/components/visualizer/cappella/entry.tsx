@@ -35,7 +35,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Cappella',
         description: 'Switch to cappella visualizer',
-        keywords: ['cappella', '群唱'],
+        keywords: ['cappella', '众声'],
     },
     render: props => <VisualizerCappella {...props} />,
     renderSettingsPanel: props => <CappellaSettingsPanel {...props} />,

@@ -23,7 +23,7 @@ export default defineVisualizer({
     mode: 'metaphor',
     order: 29.5,
     labelKey: 'ui.visualizerMetaphor',
-    labelFallback: '隐喻',
+    labelFallback: '墨流',
     previewSeed: 'metaphor',
     previewStartOffset: 0,
     // 隐喻：两颗融在一起的墨球，旁边一小滴，底下一排网点
@@ -37,7 +37,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Metaphor',
         description: 'Switch to the Metaphor ink, halftone and hard-cut visualizer',
-        keywords: ['metaphor', 'metaball', 'halftone', 'grain', 'fluid ink', 'experimental', 'hard cut', '隐喻', '融球', '半调', '颗粒', '实验', '硬切'],
+        keywords: ['metaphor', 'metaball', 'halftone', 'grain', 'fluid ink', 'experimental', 'hard cut', '墨流', '融球', '半调', '颗粒', '实验', '硬切'],
     },
     // 画面自己铺纸：不要共用背景。播放页透明时纸不画（VisualizerMetaphor.tsx 的 seeThrough）。
     background: false,

@@ -57,7 +57,7 @@ const LATENT_VARIANT_COMMANDS: CommandPaletteCommand[] = [
 ];
 
 // What finds any of 智能动感模式's three commands (Sonnet and Diorama on the beats, Pendolo on the drums).
-const SMART_BEAT_KEYWORDS = ['smart beat', 'beat fx', 'beat this', 'sonnet beat', 'diorama beat', 'pendolo drums', '智能动感模式', '动感', '节拍', '鼓点', '推镜裂光', '水镜涟漪', '仿真鼓面', '商籁动感', '镜台涟漪', '时计'];
+const SMART_BEAT_KEYWORDS = ['smart beat', 'beat fx', 'beat this', 'sonnet beat', 'diorama beat', 'pendolo drums', '智能动感模式', '动感', '节拍', '鼓点', '推镜裂光', '水镜涟漪', '仿真鼓面', '诗页动感', '立体涟漪', '钟摆'];
 
 export const visualizerCommands: CommandPaletteCommand[] = [
     lyricSegmentationCommand,
@@ -103,7 +103,7 @@ export const visualizerCommands: CommandPaletteCommand[] = [
         group: 'visualizer',
         title: 'Machi: Viewfinder',
         description: "Show or hide Machi's viewfinder bar on the player page to set the view, focus, aperture and drift",
-        keywords: ['viewfinder', 'photo mode', 'camera', 'aperture', 'bokeh', 'depth of field', 'focus', 'machi camera', '取景', '取景控制条', '拍照模式', '摄影机', '镜头', '光圈', '景深', '对焦', '町景'],
+        keywords: ['viewfinder', 'photo mode', 'camera', 'aperture', 'bokeh', 'depth of field', 'focus', 'machi camera', '取景', '取景控制条', '拍照模式', '摄影机', '镜头', '光圈', '景深', '对焦', '街景'],
         icon: Camera,
         isAvailable: context => (context ? context.scope.view === 'player' && context.visualizer.visualizerMode === 'machi' : false),
         execute: (_input, context) => {
@@ -118,7 +118,7 @@ export const visualizerCommands: CommandPaletteCommand[] = [
         group: 'visualizer',
         title: 'Nebbia: Switch window scene',
         description: "Switch what is outside Nebbia's window: night street, Dream Sea Glow or the background; the front glass stays as it is",
-        keywords: ['nebbia scene', 'window scene', 'outside the window', 'aquarium', 'night street', 'dream sea glow', '雾笺', '窗外', '切换窗外', '背景样式', '梦海流萤', '雨夜街景', '水族箱'],
+        keywords: ['nebbia scene', 'window scene', 'outside the window', 'aquarium', 'night street', 'dream sea glow', '雨窗', '窗外', '切换窗外', '背景样式', '梦海流萤', '雨夜街景', '水族箱'],
         icon: Wallpaper,
         isAvailable: context => (context ? context.visualizer.visualizerMode === 'nebbia' : false),
         execute: (_input, context) => {
@@ -133,7 +133,7 @@ export const visualizerCommands: CommandPaletteCommand[] = [
         group: 'visualizer',
         title: 'Nebbia: Switch front glass',
         description: "Switch the glass in front of Nebbia's window between rain and dew",
-        keywords: ['nebbia glass', 'front glass', 'glass style', 'rain glass', 'dew', 'condensation', '雾笺', '玻璃', '切换玻璃', '玻璃样式', '雨窗', '凝露'],
+        keywords: ['nebbia glass', 'front glass', 'glass style', 'rain glass', 'dew', 'condensation', '雨窗', '玻璃', '切换玻璃', '玻璃样式', '凝露'],
         icon: Wallpaper,
         isAvailable: context => (context ? context.visualizer.visualizerMode === 'nebbia' : false),
         execute: (_input, context) => {

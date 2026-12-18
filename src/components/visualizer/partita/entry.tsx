@@ -13,7 +13,7 @@ export default defineVisualizer({
     mode: 'partita',
     order: 50,
     labelKey: 'ui.visualizerPartita',
-    labelFallback: '云阶',
+    labelFallback: '乐章',
     previewSeed: 'partita',
     previewStartOffset: 0,
     // 云阶：逐行向右下错落的阶梯
@@ -27,7 +27,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Partita',
         description: 'Switch to partita visualizer',
-        keywords: ['partita', '云阶'],
+        keywords: ['partita', '乐章'],
     },
     usesWordSegmentation: true,
     render: props => <VisualizerPartita {...props} />,

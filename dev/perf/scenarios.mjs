@@ -27,24 +27,24 @@ const BACKGROUND_HOST_STYLE = 'tilt';
 
 /** [id, the name the app shows, how it draws] */
 const STYLES = [
-    ['classic', 'Luminous', 'DOM'],
-    ['sonnet', '商籁', 'Pixi'],
-    ['tempera', 'Tempera', 'Pixi'],
-    ['lumiere', '绘光', 'Pixi'],
-    ['hanabi', '花火', 'Pixi'],
-    ['machi', '町景', 'three.js'],
-    ['nebbia', '雾笺', 'WebGL2 + 2D 画布'],
-    ['metaphor', '隐喻', 'three.js'],
-    ['cadenza', 'Mindscape', 'DOM + 2D 画布'],
-    ['partita', '云阶', 'DOM'],
-    ['fume', 'Fume', 'DOM + 2D 画布'],
-    ['tilt', 'Tilt', 'DOM'],
-    ['claddagh', 'Claddagh', 'DOM'],
-    ['monet', 'Monet', 'DOM + 2D 画布'],
-    ['pendolo', 'Pendolo', 'DOM + 2D 画布'],
-    ['cappella', 'Cappella', 'DOM'],
-    ['diorama', '镜台', 'three.js'],
-    ['still', 'Still', 'DOM，不画背景'],
+    ['classic', '流光', 'DOM'],
+    ['sonnet', '诗页', 'Pixi'],
+    ['tempera', '拼贴', 'Pixi'],
+    ['lumiere', '聚光', 'Pixi'],
+    ['hanabi', '烟花', 'Pixi'],
+    ['machi', '街景', 'three.js'],
+    ['nebbia', '雨窗', 'WebGL2 + 2D 画布'],
+    ['metaphor', '墨流', 'three.js'],
+    ['cadenza', '华彩', 'DOM + 2D 画布'],
+    ['partita', '乐章', 'DOM'],
+    ['fume', '文卷', 'DOM + 2D 画布'],
+    ['tilt', '错落', 'DOM'],
+    ['claddagh', '环光', 'DOM'],
+    ['monet', '印象', 'DOM + 2D 画布'],
+    ['pendolo', '钟摆', 'DOM + 2D 画布'],
+    ['cappella', '众声', 'DOM'],
+    ['diorama', '立体', 'three.js'],
+    ['still', '留白', 'DOM，不画背景'],
 ];
 
 const style = ([id, name, drawsWith]) => ({
@@ -89,16 +89,16 @@ export const SCENARIOS = [
     background('nomand', 'Nomand，抖动'),
     background('sora', 'Sora'),
 
-    option('diorama-corridor', '镜台 粒子走廊（diorama，corridor，粒子开）', 'diorama', {
+    option('diorama-corridor', '立体 粒子走廊（diorama，corridor，粒子开）', 'diorama', {
         dioramaTuning: {
             geometryVisibility: { enabled: true, mode: 'corridor', strands: true, blobs: true, ribbons: true, rings: true },
             showParticles: true,
         },
     }),
-    option('lumiere-balanced', '绘光 画质 balanced', 'lumiere', { lumiereTuning: { renderQuality: 'balanced' } }),
-    option('lumiere-low', '绘光 画质 low', 'lumiere', { lumiereTuning: { renderQuality: 'low' } }),
-    option('sonnet-postprocess-on', '商籁 后处理开', 'sonnet', { sonnetTuning: { postProcessEnabled: true } }),
-    option('tempera-postprocess-off', 'Tempera 后处理关', 'tempera', { temperaTuning: { postProcessEnabled: false } }),
+    option('lumiere-balanced', '聚光 画质 balanced', 'lumiere', { lumiereTuning: { renderQuality: 'balanced' } }),
+    option('lumiere-low', '聚光 画质 low', 'lumiere', { lumiereTuning: { renderQuality: 'low' } }),
+    option('sonnet-postprocess-on', '诗页 后处理开', 'sonnet', { sonnetTuning: { postProcessEnabled: true } }),
+    option('tempera-postprocess-off', '拼贴 后处理关', 'tempera', { temperaTuning: { postProcessEnabled: false } }),
 
     background('nomand', 'Nomand，凹槽玻璃', { nomandBackgroundTuning: { effect: 'fluted-glass' } }, 'fluted-glass'),
     background('nomand', 'Nomand，纸纹', { nomandBackgroundTuning: { effect: 'paper-texture' } }, 'paper-texture'),
@@ -108,10 +108,10 @@ export const SCENARIOS = [
     background('latent', 'Latent，只有网格渐变层', { latentBackgroundTuning: { displayMode: 'mesh' } }, 'mesh'),
     background('monet', 'Monet，半幅渐变', { monetBackgroundTuning: { backgroundLayout: 'half-pane-gradient' } }, 'half-pane'),
 
-    songChange('diorama', '镜台'),
-    songChange('lumiere', '绘光'),
-    songChange('sonnet', '商籁'),
-    songChange('tempera', 'Tempera'),
+    songChange('diorama', '立体'),
+    songChange('lumiere', '聚光'),
+    songChange('sonnet', '诗页'),
+    songChange('tempera', '拼贴'),
 ];
 
 /** The two scenarios the noise check repeats: a light one and a heavy one. */

@@ -34,7 +34,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Monet',
         description: 'Switch to Monet visualizer',
-        keywords: ['monet', '莫奈', '切换到可视化：莫奈', '切换到可视化莫奈'],
+        keywords: ['monet', '印象', '切换到可视化：印象', '切换到可视化印象'],
     },
     seeksOnLineClick: true,
     // 混音过渡时背景和封面随过渡换成下一首，文字和歌词在交叉点换（VisualizerMonet）

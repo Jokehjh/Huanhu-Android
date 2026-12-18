@@ -348,8 +348,8 @@ test('visualizer picker switches the mode from the list', async ({ page }) => {
     await pressUntilPaletteOpens(page, 's');
     await openVisualizerPicker(page);
 
-    await paletteInput(page).fill('云阶');
-    const target = palette(page).getByRole('button').filter({ hasText: '云阶' }).first();
+    await paletteInput(page).fill('乐章');
+    const target = palette(page).getByRole('button').filter({ hasText: '乐章' }).first();
     await expect(target).toBeVisible();
     await target.click();
 

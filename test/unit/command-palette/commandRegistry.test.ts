@@ -559,8 +559,8 @@ describe('command palette registry', () => {
         expect(getCommandPaletteMatches('bendi bad apple')[0].command.id).toBe('search-local');
         expect(getCommandPaletteMatches('设置')[0].command.id).toBe('settings-options');
         expect(getCommandPaletteMatches('shezhi')[0].command.id).toBe('settings-options');
-        expect(getCommandPaletteMatches('心象')[0].command.id).toBe('visualizer-cadenza');
-        expect(getCommandPaletteMatches('xinxiang')[0].command.id).toBe('visualizer-cadenza');
+        expect(getCommandPaletteMatches('华彩')[0].command.id).toBe('visualizer-cadenza');
+        expect(getCommandPaletteMatches('huacai')[0].command.id).toBe('visualizer-cadenza');
     });
 
     it('executes transparent player background and daylight theme toggle commands', () => {
@@ -867,7 +867,7 @@ describe('command palette registry', () => {
     it('matches and executes background and visualizer monet switching commands', () => {
         const context = createContext();
 
-        const [matchMonet] = getCommandPaletteMatches('切换到可视化：莫奈');
+        const [matchMonet] = getCommandPaletteMatches('切换到可视化：印象');
         expect(matchMonet.command.id).toBe('visualizer-monet');
         matchMonet.command.execute('', context);
         expect(context.visualizer.setVisualizerMode).toHaveBeenCalledWith('monet');
@@ -907,7 +907,7 @@ describe('command palette registry', () => {
 
     it('matches and executes the Diorama visualizer command', () => {
         const context = createContext();
-        const [match] = getCommandPaletteMatches('镜台');
+        const [match] = getCommandPaletteMatches('立体');
 
         expect(match.command.id).toBe('visualizer-diorama');
         match.command.execute('', context);

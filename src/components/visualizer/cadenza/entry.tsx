@@ -41,7 +41,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Mindscape',
         description: 'Switch to cadenza visualizer',
-        keywords: ['visualizer cadenza', 'cadenza', 'mindscape', '心象'],
+        keywords: ['visualizer cadenza', 'cadenza', 'mindscape', '华彩'],
     },
     render: renderCadenza,
     renderSettingsPanel: props => <CadenzaSettingsPanel {...props} />,

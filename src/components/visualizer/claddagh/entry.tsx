@@ -26,7 +26,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Claddagh',
         description: 'Switch to Claddagh visualizer',
-        keywords: ['claddagh', '回环'],
+        keywords: ['claddagh', '环光'],
     },
     render: props => <VisualizerCladdagh {...props} />,
     renderSettingsPanel: props => <CladdaghSettingsPanel {...props} />,

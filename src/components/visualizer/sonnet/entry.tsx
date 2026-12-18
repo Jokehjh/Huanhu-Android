@@ -24,7 +24,7 @@ export default defineVisualizer({
     mode: 'sonnet',
     order: 10,
     labelKey: 'ui.visualizerSonnet',
-    labelFallback: '商籁',
+    labelFallback: '诗页',
     previewSeed: 'sonnet',
     previewStartOffset: 0,
     // 商籁：海报式边框与角标
@@ -37,7 +37,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Sonnet',
         description: 'Switch to Sonnet visualizer',
-        keywords: ['sonnet', '商籁', '文字 pv', 'mg pv', 'vocaloid'],
+        keywords: ['sonnet', '诗页', '文字 pv', 'mg pv', 'vocaloid'],
     },
     usesWordSegmentation: true,
     // 智能动感模式: beat_this' beats drive the camera, tear and glow (sonnetBeatFx.ts).

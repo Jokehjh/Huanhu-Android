@@ -124,10 +124,10 @@ test('steps lyric modes with the arrows and opens the full list from the name', 
     });
     await expect(list.getByRole('radio')).toHaveCount(modeCount + 1);
     await expect(list.getByRole('radio', { name: '随机', exact: true })).toBeVisible();
-    await expect(list.getByRole('radio', { name: '静止' })).toBeVisible();
+    await expect(list.getByRole('radio', { name: '留白' })).toBeVisible();
     await expect(page.getByText('更多设置', { exact: true })).toBeVisible();
 
-    await list.getByRole('radio', { name: '云阶' }).click();
+    await list.getByRole('radio', { name: '乐章' }).click();
     await page.waitForTimeout(200);
     expect(await readVisualizerMode(page)).toBe('partita');
 });

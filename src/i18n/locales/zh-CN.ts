@@ -130,7 +130,7 @@ export default {
     "showDetails": "详细数据",
     "hideDetails": "收起详细数据",
     "memory": "内存：整个应用占用 {{app}}，其中显卡进程 {{gpu}}；分析模型占用显存 {{models}}。",
-    "detailsHow": "屏幕刷新率 {{hz}} Hz。用的是歌词动画「凝彩」和一段测试歌词，不会改动你的播放和设置。「最卡时」是最慢的 1% 画面的帧率；分析速度是鼓点分离比播放快多少倍，低于 1 倍就跟不上。",
+    "detailsHow": "屏幕刷新率 {{hz}} Hz。用的是歌词动画「拼贴」和一段测试歌词，不会改动你的播放和设置。「最卡时」是最慢的 1% 画面的帧率；分析速度是鼓点分离比播放快多少倍，低于 1 倍就跟不上。",
     "offerTitle": "要不要测一下这台电脑？",
     "offerDescription": "分析音乐和歌词动画会同时用到显卡。花一分钟测一下，就知道帧率限制、分辨率和抗锯齿怎么设置最流畅。",
     "offerConfirm": "开始检测",
@@ -787,32 +787,32 @@ export default {
     "uiZoomOff": "已关闭界面缩放（100%）",
     "visualizerSwitched": "已切换到{{mode}}歌词",
     "classicReset": "流光参数已重置",
-    "cadenzaReset": "心象参数已重置",
-    "partitaReset": "云阶参数已重置",
-    "fumeReset": "浮名参数已重置",
-    "claddaghReset": "回环参数已重置",
-    "cappellaReset": "群唱参数已重置",
-    "tiltReset": "倾诉参数已重置",
+    "cadenzaReset": "华彩参数已重置",
+    "partitaReset": "乐章参数已重置",
+    "fumeReset": "文卷参数已重置",
+    "claddaghReset": "环光参数已重置",
+    "cappellaReset": "众声参数已重置",
+    "tiltReset": "错落参数已重置",
     "monetBgReset": "莫奈背景参数已重置",
     "nomandBgReset": "漫游背景参数已重置",
     "latentBgReset": "隐现背景参数已重置",
-    "monetReset": "莫奈参数已重置",
-    "pendoloReset": "时计参数已重置",
-    "sonnetReset": "商籁参数已重置",
-    "dioramaReset": "镜台参数已重置",
-    "temperaReset": "凝彩参数已重置",
-    "lumiereReset": "绘光参数已重置",
-    "nebbiaReset": "雾笺参数已重置",
-    "metaphorReset": "隐喻参数已重置",
-    "hanabiReset": "花火参数已重置",
-    "machiReset": "町景参数已重置",
+    "monetReset": "印象参数已重置",
+    "pendoloReset": "钟摆参数已重置",
+    "sonnetReset": "诗页参数已重置",
+    "dioramaReset": "立体参数已重置",
+    "temperaReset": "拼贴参数已重置",
+    "lumiereReset": "聚光参数已重置",
+    "nebbiaReset": "雨窗参数已重置",
+    "metaphorReset": "墨流参数已重置",
+    "hanabiReset": "烟花参数已重置",
+    "machiReset": "街景参数已重置",
     "uploadEmojiFirst": "请先上传自定义表情包",
     "monetBgUpdated": "Monet 背景图已更新",
     "monetBgCleared": "Monet 背景图已清空",
     "monetPortraitUpdated": "Monet 肖像图已更新",
     "monetPortraitCleared": "Monet 肖像图已清空",
-    "emojiPackAdded": "已新增 {{added}} 张群唱表情包，当前共 {{total}} 张",
-    "emojiPackCleared": "自定义群唱表情包已清空",
+    "emojiPackAdded": "已新增 {{added}} 张众声表情包，当前共 {{total}} 张",
+    "emojiPackCleared": "自定义众声表情包已清空",
     "avatarAdded": "已新增 {{added}} 张自定义头像，当前共 {{total}} 张",
     "avatarCleared": "自定义头像已清空",
     "fontEnabled": "已启用上传字体：{{fontName}}",
@@ -1504,16 +1504,16 @@ export default {
         "description": "歌曲切换时随机使用一种歌词动画模式"
       },
       "visualizer-machi-camera-bar": {
-        "title": "町景：取景",
-        "description": "在播放页显示或收起町景的取景控制条，调视角、对焦、光圈和运镜"
+        "title": "街景：取景",
+        "description": "在播放页显示或收起街景的取景控制条，调视角、对焦、光圈和运镜"
       },
       "visualizer-nebbia-behind-cycle": {
-        "title": "雾笺：切换窗外",
-        "description": "在雨夜街景、梦海流萤和背景之间切换雾笺的窗外，前面的玻璃不变"
+        "title": "雨窗：切换窗外",
+        "description": "在雨夜街景、梦海流萤和背景之间切换该样式的窗外，前面的玻璃不变"
       },
       "visualizer-nebbia-glass-cycle": {
-        "title": "雾笺：切换玻璃",
-        "description": "在雨窗、凝露和融雪之间切换雾笺前面的玻璃"
+        "title": "雨窗：切换玻璃",
+        "description": "在雨窗、凝露和融雪之间切换该样式前面的玻璃"
       },
       "visualizer-toggle-glow-blur-quantize": {
         "title": "修复 Linux 歌词动画卡死",
@@ -2172,7 +2172,7 @@ export default {
         "description": "浏览背景布局，点击即可切换"
       },
       "visualizer-still": {
-        "title": "可视化：静止",
+        "title": "可视化：留白",
         "description": "切换到低占用的静态可视化"
       },
       "settings-scene": {
@@ -2208,48 +2208,48 @@ export default {
         "description": "切换到经典可视化"
       },
       "visualizer-cadenza": {
-        "title": "可视化：心象",
-        "description": "切换到心象可视化"
+        "title": "可视化：华彩",
+        "description": "切换到华彩可视化"
       },
       "visualizer-partita": {
-        "title": "可视化：云阶",
-        "description": "切换到云阶可视化"
+        "title": "可视化：乐章",
+        "description": "切换到乐章可视化"
       },
       "visualizer-fume": {
-        "title": "可视化：浮名",
-        "description": "切换到浮名可视化"
+        "title": "可视化：文卷",
+        "description": "切换到文卷可视化"
       },
       "visualizer-cappella": {
-        "title": "可视化：群唱",
-        "description": "切换到群唱可视化"
+        "title": "可视化：众声",
+        "description": "切换到众声可视化"
       },
       "visualizer-tilt": {
-        "title": "可视化：倾诉",
-        "description": "切换到倾诉可视化"
+        "title": "可视化：错落",
+        "description": "切换到错落可视化"
       },
       "visualizer-claddagh": {
-        "title": "可视化：回环",
-        "description": "切换到回环可视化"
+        "title": "可视化：环光",
+        "description": "切换到环光可视化"
       },
       "visualizer-monet": {
-        "title": "切换到可视化：莫奈",
-        "description": "切换到莫奈可视化"
+        "title": "切换到可视化：印象",
+        "description": "切换到印象可视化"
       },
       "visualizer-diorama": {
-        "title": "切换到可视化：镜台",
-        "description": "切换到镜台可视化"
+        "title": "切换到可视化：立体",
+        "description": "切换到立体可视化"
       },
       "visualizer-pendolo": {
-        "title": "切换到可视化：时计",
-        "description": "切换到时计可视化"
+        "title": "切换到可视化：钟摆",
+        "description": "切换到钟摆可视化"
       },
       "visualizer-sonnet": {
-        "title": "切换到可视化：商籁",
-        "description": "切换到商籁可视化"
+        "title": "切换到可视化：诗页",
+        "description": "切换到诗页可视化"
       },
       "smart-beat-toggle": {
         "title": "智能动感模式 开 / 关",
-        "description": "开关智能动感模式（商籁、镜台按节拍，时计按鼓点驱动画面）"
+        "description": "开关智能动感模式（诗页、立体按节拍，钟摆按鼓点驱动画面）"
       },
       "smart-beat-off": {
         "title": "智能动感模式：关闭",
@@ -2261,31 +2261,31 @@ export default {
       },
       "smart-beat-on": {
         "title": "智能动感模式：开启",
-        "description": "开启智能动感模式（商籁、镜台按节拍，时计按鼓点驱动画面），没分析过的歌当场分析"
+        "description": "开启智能动感模式（诗页、立体按节拍，钟摆按鼓点驱动画面），没分析过的歌当场分析"
       },
       "visualizer-tempera": {
-        "title": "切换到可视化：凝彩",
-        "description": "切换到凝彩色块 PV 可视化"
+        "title": "切换到可视化：拼贴",
+        "description": "切换到拼贴色块 PV 可视化"
       },
       "visualizer-lumiere": {
-        "title": "切换到可视化：绘光",
-        "description": "切换到绘光舞台光 PV 可视化"
+        "title": "切换到可视化：聚光",
+        "description": "切换到聚光舞台光 PV 可视化"
       },
       "visualizer-nebbia": {
-        "title": "切换到可视化：雾笺",
-        "description": "切换到雾笺：在起雾的公交车窗上写歌词"
+        "title": "切换到可视化：雨窗",
+        "description": "切换到雨窗：在起雾的公交车窗上写歌词"
       },
       "visualizer-metaphor": {
-        "title": "切换到可视化：隐喻",
-        "description": "切换到隐喻：融球、半调网点和颗粒组成的歌词，镜头硬切"
+        "title": "切换到可视化：墨流",
+        "description": "切换到墨流：融球、半调网点和颗粒组成的歌词，镜头硬切"
       },
       "visualizer-hanabi": {
-        "title": "切换到可视化：花火",
-        "description": "切换到花火烟花歌词 PV 可视化"
+        "title": "切换到可视化：烟花",
+        "description": "切换到烟花歌词 PV 可视化"
       },
       "visualizer-machi": {
-        "title": "切换到可视化：町景",
-        "description": "切换到町景微缩街景可视化"
+        "title": "切换到可视化：街景",
+        "description": "切换到微缩街角可视化"
       },
       "desktop-toggle-remote-control": {
         "title": "切换妙控窗",
@@ -2556,27 +2556,27 @@ export default {
     "visualizerWorkbench": "歌词动画实验台",
     "visualizerTemporary": "临时工作台",
     "visualizerMode": "模式",
-    "visualizerStill": "静止",
+    "visualizerStill": "留白",
     "visualizerClassic": "流光",
-    "visualizerCadenze": "心象",
-    "visualizerPartita": "云阶",
-    "visualizerFume": "浮名",
-    "visualizerMonet": "莫奈",
-    "visualizerCappella": "群唱",
-    "visualizerTilt": "倾诉",
-    "visualizerCladdagh": "回环",
-    "visualizerDiorama": "镜台",
-    "visualizerPendolo": "时计",
-    "visualizerSonnet": "商籁",
-    "visualizerTempera": "凝彩",
-    "visualizerLumiere": "绘光",
-    "visualizerNebbia": "雾笺",
-    "visualizerMetaphor": "隐喻",
-    "visualizerHanabi": "花火",
-    "visualizerMachi": "町景",
-    "cadenzeTuning": "心象参数",
+    "visualizerCadenze": "华彩",
+    "visualizerPartita": "乐章",
+    "visualizerFume": "文卷",
+    "visualizerMonet": "印象",
+    "visualizerCappella": "众声",
+    "visualizerTilt": "错落",
+    "visualizerCladdagh": "环光",
+    "visualizerDiorama": "立体",
+    "visualizerPendolo": "钟摆",
+    "visualizerSonnet": "诗页",
+    "visualizerTempera": "拼贴",
+    "visualizerLumiere": "聚光",
+    "visualizerNebbia": "雨窗",
+    "visualizerMetaphor": "墨流",
+    "visualizerHanabi": "烟花",
+    "visualizerMachi": "街景",
+    "cadenzeTuning": "华彩参数",
     "resetVisualizerTuning": "重置歌词动画参数",
-    "cadenzeOnly": "仅心象",
+    "cadenzeOnly": "仅华彩",
     "background": "背景",
     "default": "默认",
     "aiTheme": "AI主题",
@@ -4704,7 +4704,7 @@ export default {
     "subtitleContentRomanization": "罗马音",
     "subtitleContentBoth": "罗马音 + 翻译",
     "subtitleContentNone": "不显示",
-    "subtitleContentModeDesc": "莫奈、时计、Lattice 和静止排进自己版面的副字幕，以及顶部和声字幕显示什么。底部字幕按上面的行数和每行内容显示。",
+    "subtitleContentModeDesc": "印象、钟摆、Lattice 和留白排进自己版面的副字幕，以及顶部和声字幕显示什么。底部字幕按上面的行数和每行内容显示。",
     "subtitleOverlayRows": "底部字幕行数",
     "subtitleOverlayRowsDesc": "第一行可选当前句、翻译或罗马音，后面每行可选下一句、翻译或罗马音。第一行不选当前句，就不显示这一句的原文。",
     "subtitleOverlayRowsOne": "单行",
@@ -4724,14 +4724,14 @@ export default {
     "classicLegacyLayoutOn": "旧版",
     "classicLegacyLayoutOff": "自适应",
     "classicWordSpacing": "单词间距",
-    "partitaSettings": "云阶参数",
+    "partitaSettings": "乐章参数",
     "partitaGuideLines": "引导线",
     "partitaSemanticLayout": "语义排列",
     "partitaStaggerMin": "错位最小值",
     "partitaStaggerMax": "错位最大值",
     "avoidOverlap": "防止文字重叠",
     "avoidOverlapHint": "按字放大、旋转后的大小留出间距",
-    "fumeSettings": "浮名参数",
+    "fumeSettings": "文卷参数",
     "fumeHidePrintSymbols": "隐藏打印方块",
     "fumeGeometricBackground": "通用几何图形",
     "fumeBackgroundObjectOpacity": "世界背景物体透明度",
@@ -4742,7 +4742,7 @@ export default {
     "fumeCameraTrackingSmooth": "平滑",
     "fumeGlowIntensity": "当前句辉光强度",
     "fumeHeroScale": "大标题比例",
-    "cappellaSettings": "群唱参数",
+    "cappellaSettings": "众声参数",
     "cappellaAvatarSource": "头像来源",
     "cappellaAvatarSourceCover": "封面",
     "cappellaAvatarSourceBuiltin": "内置头像",
@@ -4770,7 +4770,7 @@ export default {
     "cappellaEmojiImportSuccess": "自定义表情包已更新。",
     "cappellaEmojiImportFailed": "导入失败。",
     "cappellaEmojiCleared": "自定义表情包已清空。",
-    "tiltSettings": "倾诉参数",
+    "tiltSettings": "错落参数",
     "tiltSplitProbability": "分行概率",
     "tiltStyleProbability": "斜体强调概率",
     "tiltColorScheme": "配色方案",
@@ -4778,7 +4778,7 @@ export default {
     "tiltColorSchemeSwap": "双色2",
     "tiltColorSchemeAccentAll": "单色1",
     "tiltColorSchemePrimaryAll": "单色2",
-    "claddaghSettings": "回环参数",
+    "claddaghSettings": "环光参数",
     "claddaghFocusScaleRatio": "主歌词放大倍率",
     "claddaghRadiusScale": "轨道半径",
     "claddaghEllipseTiltDeg": "轨道倾斜度",
@@ -4789,7 +4789,7 @@ export default {
     "claddaghShowTranslation": "显示翻译",
     "claddaghTranslationScale": "翻译放大倍率",
     "claddaghTranslationLetterSpacingOffset": "翻译字符间距",
-    "pendoloSettings": "时计参数",
+    "pendoloSettings": "钟摆参数",
     "pendoloSettingsDesc": "调整歌词弧形轮盘圆心位置、轮盘半径、弧度角度与擒纵咬合力度。",
     "pendoloWheelCenterX": "轮盘水平位置 (0 = 左边缘)",
     "pendoloArcRadius": "轮盘半径",
@@ -4815,7 +4815,7 @@ export default {
     "sonnetMotionSection": "动态与构图",
     "sonnetDisplaySection": "显示内容",
     "sonnetQualitySection": "渲染质量",
-    "sonnetFontSizeAutoNotice": "商籁模式会根据画面尺寸、歌词量和布局自动计算字号；通用字体尺寸设置在此模式下无效。",
+    "sonnetFontSizeAutoNotice": "诗页模式会根据画面尺寸、歌词量和布局自动计算字号；通用字体尺寸设置在此模式下无效。",
     "sonnetCameraIntensity": "镜头运动强度",
     "sonnetTypographyMotion": "文字动势",
     "sonnetMgDensity": "背景短线密度",
@@ -4867,9 +4867,9 @@ export default {
     "beatEffect_pendoloDrumhead": "仿真鼓面",
     "beatEffect_pendoloDrumheadDesc": "跟着 HTDemucs 分离出的鼓声：底鼓让表盘鼓起，重的震屏；军鼓打在偏处，表盘朝那边倾；镲片点亮刻度和内圈。",
     "beatEffect_temperaInkFlash": "墨染奥行",
-    "beatEffect_temperaInkFlashDesc": "给凝彩加上景深和运镜：水印和背景图片在后、略虚，前景图片在前、更虚，随镜头前后错开；每个镜头朝上下左右随机一个方向平移；字越大越近越实，越小越远越淡。并跟着 HTDemucs 分离出的鼓声：平时纸面带一层浅灰水渍，底鼓、军鼓打下时漫过一片墨渍，约半秒淡回，墨色跟随凝彩配色的强调色。",
+    "beatEffect_temperaInkFlashDesc": "给拼贴加上景深和运镜：水印和背景图片在后、略虚，前景图片在前、更虚，随镜头前后错开；每个镜头朝上下左右随机一个方向平移；字越大越近越实，越小越远越淡。并跟着 HTDemucs 分离出的鼓声：平时纸面带一层浅灰水渍，底鼓、军鼓打下时漫过一片墨渍，约半秒淡回，墨色跟随拼贴配色的强调色。",
     "beatEffect_nebbiaDrizzleRide": "疏雨轻车",
-    "beatEffect_nebbiaDrizzleRideDesc": "雾笺的雨和车跟着 HTDemucs 分离出的歌走：雨跟人声，唱得越响，砸在玻璃上的小雨点越多，每个吐字砸下一颗大雨点，躲开正在唱的那句；车跟底鼓颠，不再随机颠簸。雨点和颠簸各有一条强度，拉到 0 就不下雨或不颠。歌还没分析完时，雨点跟着混音里人声那一段频率走，车照旧随机颠。",
+    "beatEffect_nebbiaDrizzleRideDesc": "雨窗的雨和车跟着 HTDemucs 分离出的歌走：雨跟人声，唱得越响，砸在玻璃上的小雨点越多，每个吐字砸下一颗大雨点，躲开正在唱的那句；车跟底鼓颠，不再随机颠簸。雨点和颠簸各有一条强度，拉到 0 就不下雨或不颠。歌还没分析完时，雨点跟着混音里人声那一段频率走，车照旧随机颠。",
     "beatEffectPart_nebbiaRain": "雨点强度",
     "beatEffectPart_nebbiaBump": "颠簸强度",
     "beatEffect_nebbiaAquaBeat": "舞潮踏拍",
@@ -4898,8 +4898,8 @@ export default {
     "temperaDisplaySection": "显示内容",
     "temperaLyricSection": "歌词分镜",
     "temperaQualitySection": "渲染质量",
-    "temperaFontSizeAutoNotice": "凝彩模式会根据画面尺寸、歌词量和排版区域自动计算字号；通用字体尺寸设置在此模式下无效。",
-    "lumiereFontSizeAutoNotice": "绘光模式会根据画面尺寸和每个光位的文字区自动计算歌词字号；通用字体尺寸设置在此模式下只影响底部字幕。",
+    "temperaFontSizeAutoNotice": "拼贴模式会根据画面尺寸、歌词量和排版区域自动计算字号；通用字体尺寸设置在此模式下无效。",
+    "lumiereFontSizeAutoNotice": "聚光模式会根据画面尺寸和每个光位的文字区自动计算歌词字号；通用字体尺寸设置在此模式下只影响底部字幕。",
     "temperaCameraIntensity": "镜头运动强度",
     "temperaGlyphMotion": "逐字动势",
     "temperaDepthStrength": "墨染奥行强度",
@@ -4949,7 +4949,7 @@ export default {
     "temperaExportImages": "导出备份",
     "temperaImportReplaceImages": "替换当前图片池",
     "temperaImportAppendImages": "追加到当前图片池",
-    "temperaExportBaseName": "凝彩参数-画布图片备份",
+    "temperaExportBaseName": "拼贴参数-画布图片备份",
     "temperaImportConfirmReplace": "替换导入会先清空当前 {{count}} 张图片，确定继续？",
     "temperaPoolWaitToSave": "还有图片在处理，完成后才能保存",
     "temperaPoolBusyAdd": "正在添加…",
@@ -5097,7 +5097,7 @@ export default {
     "lumiereSeamlessTransitions": "轨迹过渡",
     "lumiereSeamlessTransitionsHint": "轨迹过渡：段落之间也像段内换镜头一样在同一束光里交接（光束摆到新角度、线稿擦除重描、字沿轨迹飞到新位置），不再熄灯、闪白或交叉渐变。「所有换位都走轨迹线」让字在每次换行时都沿曲线飞行；是否显示轨迹线由「隐藏轨迹线」决定。",
     "lumiereThemeColorMix": "主题色占比",
-    "lumiereThemeColorMixHint": "主题色占比：0 是绘光原本的香槟金光；调高后光束、烟雾与线稿跟随主题强调色，点亮的字跟随主色，未唱的字跟随次色。",
+    "lumiereThemeColorMixHint": "主题色占比：0 是聚光原本的香槟金光；调高后光束、烟雾与线稿跟随主题强调色，点亮的字跟随主色，未唱的字跟随次色。",
     "lumiereKeywordColors": "关键字着色",
     "lumiereThemeIcons": "主题图标",
     "lumiereRenderQuality": "画质",
@@ -5105,8 +5105,8 @@ export default {
     "lumiereRenderQualityBalanced": "均衡",
     "lumiereRenderQualityLow": "省电",
     "lumiereRenderQualityHint": "均衡 / 省电会降低光场与辉光的分辨率并限制烟雾细节，画面略软但更省电。",
-    "hanabiFontSizeAutoNotice": "花火模式会根据画面尺寸和每个镜头的文字区自动计算歌词字号；通用字体尺寸设置在此模式下只影响底部字幕。",
-    "machiFontSizeAutoNotice": "町景会按场景里屏幕和招牌的大小自动排歌词字号；通用字体尺寸设置在此模式下只影响底部字幕。",
+    "hanabiFontSizeAutoNotice": "烟花模式会根据画面尺寸和每个镜头的文字区自动计算歌词字号；通用字体尺寸设置在此模式下只影响底部字幕。",
+    "machiFontSizeAutoNotice": "街景会按场景里屏幕和招牌的大小自动排歌词字号；通用字体尺寸设置在此模式下只影响底部字幕。",
     "machiSceneSection": "场景",
     "machiScene": "场景",
     "machiSceneHint": "自动：每首歌选一个场景，同一首歌总是同一个。",
@@ -5236,7 +5236,7 @@ export default {
     "decorNone": "无",
     "decorSubtle": "半透明",
     "decorFull": "完整",
-    "dioramaSettings": "镜台参数",
+    "dioramaSettings": "立体参数",
     "dioramaCameraSpeed": "镜头速度",
     "dioramaMotionAmount": "运动幅度",
     "dioramaAudioReactivity": "点云音频响应",
@@ -5338,14 +5338,14 @@ export default {
     "visualizerFrameRateValue": "限制档位",
     "lyricRenderScale": "歌词画布分辨率",
     "importFieldLyricRenderQuality": "歌词画布分辨率与抗锯齿",
-    "lyricRenderScaleDesc": "用 canvas / WebGL 画的歌词样式（町景、花火、绘光、雾笺等）按这个倍数渲染，1× 是各样式原来的清晰度；高于 1× 是超采样，边缘更细，也更吃显卡。各样式默认跟随这里，也能在样式自己的设置里单独指定。",
+    "lyricRenderScaleDesc": "用 canvas / WebGL 画的歌词样式（街景、烟花、聚光、雨窗等）按这个倍数渲染，1× 是各样式原来的清晰度；高于 1× 是超采样，边缘更细，也更吃显卡。各样式默认跟随这里，也能在样式自己的设置里单独指定。",
     "lyricAntialias": "歌词画布抗锯齿",
     "lyricAntialiasDesc": "自动是各样式自己的默认；打开时几何边缘（线条、卡片、色块）更平滑，代价是显存和一点帧率。各样式默认跟随这里。",
     "lyricAntialiasAuto": "自动",
     "lyricAntialiasOn": "开",
     "lyricAntialiasOff": "关",
     "lyricRenderSection": "渲染",
-    "metaphorFontSizeAutoNotice": "隐喻的歌词字号由每个镜头的机位决定；通用字体尺寸设置在此模式下只影响底部字幕。",
+    "metaphorFontSizeAutoNotice": "墨流的歌词字号由每个镜头的机位决定；通用字体尺寸设置在此模式下只影响底部字幕。",
     "metaphorCameraSection": "镜头",
     "metaphorCutPace": "切换快慢",
     "metaphorCutPaceHint": "一句歌词里切几个镜头：越大切得越勤。切点落在词开唱的时刻上。",
@@ -7556,7 +7556,7 @@ export default {
       "queue_shuffle": "幻湖没有随机播放模式，而是打乱队列；以及打乱队列的四个入口。",
       "audio_equalizer": "十段均衡和效果链；拖动推子会改写自定义槽。",
       "vis_playground": "预览上的三块隐藏点击区。",
-      "lyric_style": "每种样式的专属设置、莫奈部件的隐藏、背景搭配和通用副字幕。",
+      "lyric_style": "每种样式的专属设置、印象部件的隐藏、背景搭配和通用副字幕。",
       "theme_park": "配色编辑窗口，以及保存条件。",
       "custom_shortcut_settings": "Alt + 字母，以及可选命令范围。",
       "pinned_commands": "固定按钮和最近使用列表不是一回事。",
@@ -8219,7 +8219,7 @@ export default {
       "visPlaygroundVisuals": "样式与背景",
       "visPlaygroundSubtitle": "字幕",
       "lyricStylePerStyle": "每种样式有自己的设置",
-      "lyricStyleMonet": "莫奈：隐藏右侧部件",
+      "lyricStyleMonet": "印象：隐藏右侧部件",
       "lyricStyleCombine": "背景和歌词样式各选各的",
       "lyricStyleSubtitle": "通用底部副字幕",
       "sidePanelControlsModeList": "全部样式藏在中间那颗按钮后面",
@@ -8410,15 +8410,15 @@ export default {
         "perStyleOwn": "每种歌词样式都有一组专属设置，只对这个样式生效。右边这一页就是当前样式的那一组。",
         "perStyleSwitch": "换一种样式，预览和这一页设置一起整页换掉。不同样式的设置互不相通；旧样式调好的值会保留，换回去时还在。",
         "perStyleWhere": "在控制页点歌词样式那一行中间，弹出的那一格图底部的「更多设置」会直接打开这一页；也可以用下方按钮。",
-        "monetIntro": "莫奈样式：左边歌词，右边肖像。最常见的问题是右边这几样东西怎么关。它们都在莫奈自己的设置里。",
+        "monetIntro": "印象样式：左边歌词，右边肖像。最常见的问题是右边这几样东西怎么关。它们都在印象自己的设置里。",
         "monetDescription": "左下的文字是歌曲描述。把「歌曲描述」设为「隐藏」即可隐藏；默认的「自动隐藏」只在鼠标移上去时出现。",
         "monetHanger": "肖像上方的圆钮是拖拽调整按钮，用来挪动肖像。位置调好后，在「拖拽调整按钮」里把它隐藏。",
         "monetAudio": "肖像下方是音频图案。在「音频图案」里可以隐藏它，「频谱样式」可以在柱状和线条之间切换。",
-        "monetBare": "三项都关掉后，画面只剩歌词和肖像。这些开关只属于莫奈，换到别的样式时不会出现。",
+        "monetBare": "三项都关掉后，画面只剩歌词和肖像。这些开关只属于印象，换到别的样式时不会出现。",
         "combineTwo": "背景和歌词样式是两个独立的选择。控制页里它们是上下两行：「歌词样式」和「背景类型」，各切各的。",
         "combineBackground": "只换背景：歌词样式不动。背景自己的参数在歌词样式窗口的「背景」页。",
-        "combineStyle": "再只换歌词样式：刚选的背景留着。任意背景都能配任意歌词样式；只有「静止」样式不渲染背景。",
-        "subtitleShared": "多数歌词样式在底部共用这一条副字幕。莫奈、时计和静止把翻译排进自己的版面，不用这一条。",
+        "combineStyle": "再只换歌词样式：刚选的背景留着。任意背景都能配任意歌词样式；只有「留白」样式不渲染背景。",
+        "subtitleShared": "多数歌词样式在底部共用这一条副字幕。印象、钟摆和留白把翻译排进自己的版面，不用这一条。",
         "subtitleContent": "它的设置在歌词样式窗口的「字幕」页，对所有使用它的样式一起生效。可以显示单行、双行或三行，每行是当前句、下一句、翻译或罗马音。",
         "subtitleBlur": "关闭「下一句歌词添加模糊效果」，副字幕就不再模糊。",
         "subtitleFont": "关闭「字幕继承歌词字体」后，可以给字幕单独设置字体和字重；「字幕缩放」单独调整字号，随时可用。"
@@ -8437,7 +8437,7 @@ export default {
         "animation": "歌词样式在预览下面这一架图里选，点一张就换。样式比一章能讲完的多，值得你自己翻一遍，所以这里不把清单念一遍。",
         "perMode": "「歌词动画」页是当前样式自己的参数；换样式，这一页也跟着换。",
         "background": "「背景」页是同一套做法：先在这一格图里挑背景，再调这个背景。它和歌词样式是两层，各挑各的，任意组合都成立。",
-        "subtitleContent": "底部字幕先选行数：单行、双行或三行，再选每行显示当前句、下一句、翻译或罗马音。下面的「副字幕内容」只管莫奈、时计和静止排进自己版面的那一条。",
+        "subtitleContent": "底部字幕先选行数：单行、双行或三行，再选每行显示当前句、下一句、翻译或罗马音。下面的「副字幕内容」只管印象、钟摆和留白排进自己版面的那一条。",
         "subtitleLegibility": "下面三行管字幕看不看得清：「字幕透明度」「字幕背景」，以及「下一句歌词添加模糊效果」。",
         "subtitleFont": "字幕默认跟随歌词字体。关闭后，字幕自己的字体和字重设置才会出现；「字幕缩放」一直都在。"
       },

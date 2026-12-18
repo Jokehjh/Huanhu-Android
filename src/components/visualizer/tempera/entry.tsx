@@ -35,7 +35,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Tempera',
         description: 'Switch to Tempera visualizer',
-        keywords: ['tempera', '凝彩', 'dancai', 'dc', '色块 pv', 'block pv'],
+        keywords: ['tempera', '拼贴', 'dancai', 'dc', '色块 pv', 'block pv'],
     },
     usesWordSegmentation: true,
     // 智能动感模式「墨染奥行」: the paper rests under a faint grey stain and an ink blot in its palette's accent spreads

@@ -14,7 +14,7 @@ export default defineVisualizer({
     mode: 'lumiere',
     order: 25,
     labelKey: 'ui.visualizerLumiere',
-    labelFallback: '绘光',
+    labelFallback: '聚光',
     previewSeed: 'lumiere',
     previewStartOffset: 0,
     // 绘光：自顶而下的光柱照亮一行字
@@ -27,7 +27,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Lumiere',
         description: 'Switch to Lumiere visualizer',
-        keywords: ['lumiere', '绘光', '光束', '舞台光', 'stage light', 'light pv'],
+        keywords: ['lumiere', '聚光', '光束', '舞台光', 'stage light', 'light pv'],
     },
     usesWordSegmentation: true,
     // Deliberately unkeyed on the seed, like tempera: the runtime hands a track change over in

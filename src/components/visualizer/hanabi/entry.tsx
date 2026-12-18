@@ -17,7 +17,7 @@ export default defineVisualizer({
     mode: 'hanabi',
     order: 26,
     labelKey: 'ui.visualizerHanabi',
-    labelFallback: '花火',
+    labelFallback: '烟花',
     previewSeed: 'hanabi',
     previewStartOffset: 0,
     // 花火：一道升空尾迹，顶上开一朵花
@@ -30,7 +30,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Hanabi',
         description: 'Switch to Hanabi visualizer',
-        keywords: ['hanabi', '花火', '烟花', 'fireworks', 'lyric pv', 'anime pv'],
+        keywords: ['hanabi', '烟花', 'fireworks', 'lyric pv', 'anime pv'],
     },
     // 智能动感模式: beat_this' beat list schedules shells that burst on the beats, and the beat envelopes
     // punch the whole scene (hanabiBeatFx.ts).

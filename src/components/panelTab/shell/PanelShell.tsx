@@ -185,7 +185,7 @@ const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) =
         <motion.div
             style={{ bottom: isLandscape ? LANDSCAPE_OUTER_BOTTOM_PX : bottomBarBottomPx }}
             onUpdate={invalidateLayout}
-            className={`absolute z-[80] flex flex-col pointer-events-none ${isLandscape ? 'right-[444px] items-start' : 'right-0 items-end'}`}
+            className={`absolute z-[80] flex flex-col pointer-events-none ${isLandscape ? 'right-[356px] items-start' : 'right-0 items-end'}`}
             onClick={(e) => e.stopPropagation()}
         >
             {/* 平移只加在面板这一层：按钮（handle）是 fixed 的兄弟，外层一带 translate 就成了它的定位参照，会被一起带偏。 */}

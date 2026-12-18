@@ -23,7 +23,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Still',
         description: 'Switch to the static low-resource visualizer',
-        keywords: ['still', 'static', 'low resource', '静止', '静态', '低占用'],
+        keywords: ['still', 'static', 'low resource', '留白', '静态', '低占用'],
     },
     // No background, as VisualizerStill's own shell has none.
     background: false,

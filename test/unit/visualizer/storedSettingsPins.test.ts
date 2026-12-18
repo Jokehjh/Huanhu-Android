@@ -498,7 +498,7 @@ describe('what is written', () => {
         expect(app.keys()).toEqual([]);
     });
 
-    it('keeps the custom emoji choice of 群唱 only while a custom pack is there', async () => {
+    it('keeps the custom emoji choice of 众声 only while a custom pack is there', async () => {
         const app = await start({});
         app.assets.setState({ storedCappellaEmojiPack: [{ id: 'e', name: 'e', type: 'image/png' }] } as never);
         (app.state().handleSetCappellaTuning as (patch: object) => void)({ emojiPackSource: 'custom' });
