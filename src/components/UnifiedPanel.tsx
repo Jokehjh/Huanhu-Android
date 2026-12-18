@@ -1,6 +1,5 @@
 import React from 'react';
 import { AudioLines, Disc, SlidersHorizontal, ListMusic, FileAudio, FileText, Radio, Cloud } from 'lucide-react';
-import { locatePlayingSong } from './app/playing-song-locator/playingSongLocator';
 import { useTranslation } from 'react-i18next';
 import { Album, Artist, SongResult, Theme, PlayerState, ReplayGainMode, ThemeMode, VisualizerMode } from '../types';
 import type { LibraryAccountController } from '../library/core/account/account.contract';
@@ -14,11 +13,7 @@ import OnlineLyricsTab from './panelTab/OnlineLyricsTab';
 import { EmptyState } from './panelTab/shell/EmptyState';
 import PanelHandle from './panelTab/shell/PanelHandle';
 import PanelShell from './panelTab/shell/PanelShell';
-import SongActions from './panelTab/shell/SongActions';
-import SongCredits from './panelTab/shell/SongCredits';
-import SongHeader from './panelTab/shell/SongHeader';
 import TabDock from './panelTab/shell/TabDock';
-import type { SongLike } from './panelTab/shell/LikeButton';
 import type { OnlineLyricsState } from '../types';
 import type { AudioQualityPreference } from '../types/onlineMusic';
 import type { ThemeSourceModel } from '../hooks/themeControllerState';
@@ -288,21 +283,6 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
     // Theme Helper
     // const isDaylight = theme.name === 'Daylight Default'; // Deprecated
     const isCover = currentTab === 'cover';
-    const like: SongLike = { isLiked, onLike, disabled: likeDisabled, disabledReason: likeDisabledReason };
-    const handleNavigateHome = () => {
-        onToggle();
-        onNavigateHomeDirect();
-    };
-    const handleLocatePlayingSong = () => {
-        onToggle();
-        locatePlayingSong();
-    };
-
-    // 关闭面板并导航回首页，同时打开设置页面
-    const handleOpenSettings = () => {
-        onToggle();
-        onOpenSettings?.();
-    };
 
     return (
         <PanelShell
@@ -312,50 +292,7 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
             tabKey={currentTab}
             theme={theme}
             isDaylight={isDaylight}
-            header={(
-                <SongHeader
-                    isBig={isCover}
-                    currentSong={currentSong}
-                    coverUrl={coverUrl}
-                    like={like}
-                    onShowCover={() => onTabChange('cover')}
-                >
-                    <SongCredits
-                        currentSong={currentSong}
-                        onAlbumSelect={(song, album) => {
-                            onAlbumSelect(song, album);
-                            onToggle();
-                        }}
-                        onSelectArtist={(song, artist) => {
-                            onSelectArtist(song, artist);
-                            onToggle();
-                        }}
-                        onOpenCurrentLocalAlbum={() => {
-                            onOpenCurrentLocalAlbum();
-                            onToggle();
-                        }}
-                        onOpenCurrentLocalArtist={(entityId) => {
-                            onOpenCurrentLocalArtist(entityId);
-                            onToggle();
-                        }}
-                        onOpenCurrentNavidromeAlbum={() => {
-                            onOpenCurrentNavidromeAlbum();
-                            onToggle();
-                        }}
-                        onOpenCurrentNavidromeArtist={() => {
-                            onOpenCurrentNavidromeArtist();
-                            onToggle();
-                        }}
-                        onCopySongInfoSuccess={onCopySongInfoSuccess}
-                    />
-                    <SongActions
-                        like={like}
-                        onLocatePlayingSong={handleLocatePlayingSong}
-                        onNavigateHome={handleNavigateHome}
-                        onOpenSettings={onOpenSettings ? handleOpenSettings : undefined}
-                    />
-                </SongHeader>
-            )}
+            header={null}
             dock={<TabDock tabs={tabs} currentTab={currentTab} onTabChange={onTabChange} />}
             handle={(
                 <PanelHandle

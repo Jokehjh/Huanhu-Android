@@ -64,6 +64,8 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey,
     // 横屏（宽 > 高）下面板挪到左侧空白；竖屏保持右侧。换边后展开锚点从右下角改到左下角。
     const isLandscape = useMediaQuery('(orientation: landscape)');
     const bottomBarBottomPx = usePlayerBottomBarBottomPx();
+    // 顶部歌曲信息头已移除：没有头部时不再为它预留折叠行高度。
+    const hasHeader = Boolean(header);
     // What is under the surface: the handle, or a small gap. A variable, so the two heights below follow it at once.
     // Docked on the compact capsule the surface always clears the capsule, handle or not.
     const underPx = hasHandle || isDocked ? HANDLE_ROOM_PX : BARE_GAP_PX;
@@ -104,14 +106,14 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey,
             exit={{ ...away, transition: kitTransition('move', reduced) }}
             data-testid="unified-panel-surface"
             data-still={isStill || undefined}
-            className="st-window pointer-events-auto @container hide-scrollbar flex w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-y-auto overflow-x-hidden rounded-[20px] bg-[var(--pn-glass)] text-[color:var(--st-t1)] shadow-[var(--pn-shadow)] backdrop-blur-[40px] backdrop-saturate-[1.3] [&[data-still]_*]:transition-none"
+            className="st-window pointer-events-auto @container hide-scrollbar flex w-[320px] max-w-[calc(100vw-2rem)] flex-col overflow-y-auto overflow-x-hidden rounded-[20px] bg-[var(--pn-glass)] text-[color:var(--st-t1)] shadow-[var(--pn-shadow)] backdrop-blur-[40px] backdrop-saturate-[1.3] [&[data-still]_*]:transition-none"
             style={{
                 ...panelTokens(isDaylight, theme, reduced),
                 '--pn-under': `${underPx}px`,
                 '--pn-room': headerRoom,
                 // What is left of that room under the song's one line and the hairline: a tab with a
                 // list of its own ends the list there, so the list scrolls and the tab does not.
-                '--pn-tab-room': `calc(var(--pn-room) - ${FOLDED_PX + BODY_TOP_PX.gap + BODY_TOP_PX.line + BODY_TOP_PX.under}px)`,
+                '--pn-tab-room': `calc(var(--pn-room) - ${(hasHeader ? FOLDED_PX : 0) + BODY_TOP_PX.gap + BODY_TOP_PX.line + BODY_TOP_PX.under}px)`,
                 // The tab's body shrinks and scrolls first. Only a window too short for the cover
                 // tab's least height makes the surface itself scroll, so the tab row stays in reach.
                 maxHeight,
@@ -165,6 +167,8 @@ const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) =
     // 紧凑档（progress-bar v3）：按钮挂在胶囊右端，面板从胶囊右端长出来，右边和胶囊对齐、底边在胶囊顶上
     // （bottomDock.css 平移这一层）。面板开着时胶囊不再悬停展开，免得两块玻璃叠在一起。
     const isDocked = useIsDockCompactWithCapsule();
+    // 挂件（开关圆钮）隐藏时，不再为胶囊右端的按钮预留 docked 上移，面板底边直接对齐播放条基线。
+    const docked = isDocked && surface.hasHandle;
     useEffect(() => {
         useBottomDockStore.getState().setCompanionOpen('panel', isOpen);
         return () => useBottomDockStore.getState().setCompanionOpen('panel', false);
@@ -179,12 +183,12 @@ const PanelShell: React.FC<PanelShellProps> = ({ isOpen, handle, ...surface }) =
         >
             {/* 平移只加在面板这一层：按钮（handle）是 fixed 的兄弟，外层一带 translate 就成了它的定位参照，会被一起带偏。 */}
             <div
-                className={`dock-companion dock-companion--panel-surface ${isDocked ? 'is-docked' : ''} ${isOpen ? 'is-open' : ''} ${isLandscape ? 'pl-4 md:pl-8' : 'pr-4 md:pr-8'}`}
+                className={`dock-companion dock-companion--panel-surface ${docked ? 'is-docked' : ''} ${isOpen ? 'is-open' : ''} ${isLandscape ? 'pl-4 md:pl-8' : 'pr-4 md:pr-8'}`}
                 // 挂上、取下的平移走完再请 player.layout 量一次面板（CSS 平移不触发它自己的测量）。
                 onTransitionEnd={invalidateLayout}
             >
                 <AnimatePresence>
-                    {isOpen && <PanelSurface {...surface} isDocked={isDocked} layoutRef={layoutRef} onLayoutUpdate={invalidateLayout} />}
+                    {isOpen && <PanelSurface {...surface} isDocked={docked} layoutRef={layoutRef} onLayoutUpdate={invalidateLayout} />}
                 </AnimatePresence>
             </div>
 

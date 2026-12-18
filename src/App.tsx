@@ -2988,12 +2988,12 @@ export default function App() {
             <LegacyModelsPrompt isDaylight={isDaylight} />
 
             {/* 手机紧凑档首页：播放卡保持展开，设置面板以高层级浮层盖在其上；
-                压暗遮罩拦截外部点击，点外部 / 返回键均可关闭。 */}
+                透明层拦截外部点击，点外部 / 返回键均可关闭；背景不再压暗。 */}
             {currentView === 'home' && isCompactDock && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && createPortal(
                 <div className="pointer-events-none fixed inset-0 z-[80]">
                     {isPanelOpen && (
                         <div
-                            className="pointer-events-auto absolute inset-0 bg-black/15"
+                            className="pointer-events-auto absolute inset-0"
                             onClick={() => setIsPanelOpen(false)}
                             aria-hidden="true"
                         />

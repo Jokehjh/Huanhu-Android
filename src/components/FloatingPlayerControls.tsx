@@ -14,6 +14,7 @@ import PlayerControlSlotSuggestion from './floating-player/PlayerControlSlotSugg
 import CapsuleQuickActions, { useCapsuleQuickActionsDwell } from './floating-player/CapsuleQuickActions';
 import { usePlayerControlSlotCustomization } from './floating-player/usePlayerControlSlotCustomization';
 import { usePlayerBottomBarBottomPx } from '../hooks/usePlayerBottomBarBottomPx';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { playerBottomBarLiveOffset } from '../stores/motionSignals';
 import { usePlayerBottomBarLayoutStore } from '../stores/usePlayerBottomBarLayoutStore';
 import { useAndroidLayoutSettingsStore } from '../stores/useAndroidLayoutSettingsStore';
@@ -197,6 +198,9 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     const hasCompanion = isCompact && companionCount > 0;
     // 首页上没有挂件（网格集合页右下角是它自己的按钮）时胶囊照旧让出两边，底距也照旧。
     const isCompactWide = isCompact && (currentView !== 'home' || hasCompanion);
+    // 横屏首页：面板停靠左侧，播放卡贴右下角对齐，不再居中被面板盖住。
+    const isLandscape = useMediaQuery('(orientation: landscape)');
+    const parkBarRight = currentView === 'home' && isLandscape;
     const capsuleBaseBottomPx = isCompactWide ? COMPACT_CAPSULE_BASE_BOTTOM_PX : PLAYER_BOTTOM_BAR_BASE_OFFSET_PX;
     // 挂件的面板开着：胶囊不再悬停展开，两块玻璃不叠在一起。
     const isHoverSuppressed = isCompact && isCompanionOpen;
@@ -750,7 +754,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                 所以挂在这一层不会干扰居中。
             */}
             <motion.div
-                className={`absolute left-1/2 z-60 w-full flex justify-center pointer-events-none
+                className={`absolute z-60 w-full flex pointer-events-none ${parkBarRight ? 'right-0 justify-end pr-4 md:pr-8' : 'left-1/2 justify-center'}
                     ${isCompactWide
                         // 紧凑档：两侧各留 12，最宽 520（再加模组的加宽量）；bottomDock.css 里挂件的位置按同一组数算。
                         // 横屏再收一档，控制台不许铺满整条边。
@@ -762,7 +766,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                             : 'max-w-[min(calc(544px_+_var(--folium-player-bar-extra,0px)),100vw)] px-3 landscape:max-w-[min(calc(420px_+_var(--folium-player-bar-extra,0px)),100vw)]'}`}
                 style={{
                     bottom: bottomBarBottomPx,
-                    transform: 'translateX(-50%)',
+                    transform: parkBarRight ? 'none' : 'translateX(-50%)',
                     '--folium-player-bar-extra': `${jokeBarWidthExtra}px`,
                 } as React.CSSProperties}
                 onUpdate={invalidateLayout}
