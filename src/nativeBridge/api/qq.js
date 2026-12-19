@@ -775,15 +775,29 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
   if (filenames.length) param.filename = filenames;
   const comm = { uin, format: 'json', ct: musicKey ? 19 : 24, cv: 0, platform: 'yqq.json' };
   if (musicKey) comm.authst = musicKey;
-  const vkeyPayload = {
-    comm,
-    req_0: { module: 'vkey.GetVkeyServer', method: 'CgiGetVkey', param },
-  };
   const readVkey = (response) => {
     const rows = response && response.req_0 && response.req_0.data && Array.isArray(response.req_0.data.midurlinfo)
       ? response.req_0.data.midurlinfo
       : [];
     return { data: response && response.req_0 && response.req_0.data, rows, info: rows.find((item) => item && item.purl) || rows[0] };
+  };
+  // 上游 3.3.9 登录主路径用的是 `music.vkey.GetVkey / UrlGetVkey`（不是旧的 CgiGetVkey）；
+  // 网页播放器身份另一组 comm：ct24 / cv4747474 / 带 g_tk 与字符集字段，浏览器 UA，极简四键 cookie。
+  const webGtk = qqWebGtkOfMusickey(musicKey);
+  const radioCookie = buildQQRadioCookie(cookieHeader);
+  const webPlayerUin = musicId || uin;
+  const webPlayerComm = {
+    ct: 24,
+    cv: 4747474,
+    platform: 'yqq.json',
+    format: 'json',
+    inCharset: 'utf-8',
+    outCharset: 'utf-8',
+    notice: 0,
+    needNewCode: 1,
+    uin: webPlayerUin,
+    g_tk: webGtk,
+    g_tk_new_20200303: webGtk,
   };
   // 现场：账号有会员、官方 App 能播，我们这边同一批歌里有的 purl=true、有的每档音质都 104003。
   // 说明不是版权问题，而是**请求形态**（客户端类型 ct 与凭证种类）不匹配 —— 和当初写红心同一个教训。
@@ -792,12 +806,18 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
   const urlVkeyRequest = {
     req_0: { module: 'music.vkey.GetVkey', method: 'UrlGetVkey', param: { ...param, uin: musicId || uin, ctx: 0 } },
   };
+  // 网页播放器备援：参数照上游包只带 loginflag/platform20，不带 ctx。
+  const webPlayerRequest = {
+    req_0: { module: 'music.vkey.GetVkey', method: 'UrlGetVkey', param: { ...param, uin: webPlayerUin } },
+  };
   const vkeyShapes = [
+    // 上游网页播放器身份：UrlGetVkey + cv4747474 + musickey g_tk + 浏览器 UA + 极简四键 cookie。
+    { shape: 'web-player', comm: webPlayerComm, req_0: webPlayerRequest.req_0, cookie: radioCookie, ua: UA, gTk: webGtk },
+    // 新版播放协议 UrlGetVkey：网页 comm，原串 cookie。
+    { shape: 'url-web', comm: musicId ? { ...comm, qq: musicId } : comm, req_0: urlVkeyRequest.req_0 },
     { shape: 'ct19', comm, req_0: vkeyRequest.req_0 },
     { shape: 'ct24', comm: { ...comm, ct: 24 }, req_0: vkeyRequest.req_0 },
     { shape: 'web-plain', comm: { format: 'json', uin, ct: 24, cv: 0, platform: 'yqq.json' }, req_0: vkeyRequest.req_0 },
-    // 新版播放协议：带会话用 UrlGetVkey；优先于 android 兜底，网页 p_skey 可用时就能拿到 VIP 链接。
-    { shape: 'url-web', comm: musicId ? { ...comm, qq: musicId } : comm, req_0: urlVkeyRequest.req_0 },
   ];
   let json = null;
   let { data, rows: infos, info } = { data: null, rows: [], info: null };
@@ -813,7 +833,12 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
   for (const candidate of vkeyShapes) {
     vkeyAttempts += 1;
     try {
-      const response = await qqMusicRequest({ comm: candidate.comm, req_0: candidate.req_0 || vkeyRequest.req_0 }, cookieHeader);
+      const response = await qqMusicRequest(
+        { comm: candidate.comm, req_0: candidate.req_0 || vkeyRequest.req_0 },
+        candidate.cookie || cookieHeader,
+        candidate.ua,
+        candidate.gTk === undefined ? {} : { gTk: candidate.gTk },
+      );
       const read = readVkey(response);
       if (read.info && read.info.purl) {
         json = response;
@@ -842,7 +867,7 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
         ...buildQQRadioComm(cookieHeader, device, candidates[0]),
         ...(musicKey ? { authst: musicKey } : {}),
       };
-      for (const request of [vkeyRequest.req_0, urlVkeyRequest.req_0]) {
+      for (const request of [urlVkeyRequest.req_0, vkeyRequest.req_0]) {
         vkeyAttempts += 1;
         const androidJson = await qqMusicRequest(
           { comm: androidComm, req_0: request },
@@ -1066,16 +1091,30 @@ async function resolveQQSongNumericId(id, mid, cookieHeader) {
  * 403（现场 legacy 兜底那条 403 就是它）。没有 skey 时按惯例用 5381（正好等于 hash33("")），
  * 公开实现 jsososo/QQMusicApi 就是固定用这个值。
  */
-function qqGtk(cookieHeader) {
-  const obj = parseCookieString(cookieHeader);
-  const key = obj.p_skey || obj.skey || '';
-  if (!key) return 5381;
+function hash33Of(key) {
   let hash = 5381;
   for (let i = 0; i < key.length; i++) {
     hash += (hash << 5) + key.charCodeAt(i);
     hash &= 0x7fffffff;
   }
   return hash & 0x7fffffff;
+}
+
+function qqGtk(cookieHeader) {
+  const obj = parseCookieString(cookieHeader);
+  const key = obj.p_skey || obj.skey || '';
+  if (!key) return 5381;
+  return hash33Of(key);
+}
+
+/**
+ * 网页播放器（y.qq.com）身份的 g_tk：上游 3.3.9 包用账号密钥（musickey / qqmusic_key）直接算。
+ * 这一组和安卓/旧 CGI 的 CSRF token（skey/p_skey）不是同一套，只用于 web-player 身份请求。
+ */
+function qqWebGtkOfMusickey(musickey) {
+  const key = String(musickey || '');
+  if (!key) return 5381;
+  return hash33Of(key);
 }
 
 function isQQSongMid(value) {
