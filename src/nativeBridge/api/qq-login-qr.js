@@ -16,8 +16,10 @@
 import { UA } from './weapi.js';
 import {
   clearCookieCache,
+  clearProviderCookie,
   removeBrowserCookies,
   removeBrowserCookiesForHosts,
+  saveProviderCookie,
   setBrowserCookies,
 } from './cookies.js';
 import { noteQrLoginStep, resetQrLoginTrace } from './qrLoginTrace.js';
@@ -180,6 +182,8 @@ function settleWithin(promise, ms, fallback, label) {
 export async function clearQQPlatformSessionCookies() {
   const cleanup = removeBrowserCookiesForHosts(WECHAT_COOKIE_HOSTS, QQ_PLATFORM_CREDENTIAL_COOKIE_NAMES);
   await settleWithin(cleanup, COOKIE_HYGIENE_TIMEOUT_MS, undefined, 'qr:clean-platform-cookies');
+  // 同步清掉桥接持久化的 QQ 会话，避免旧账号凭据在下次登录前压过新收集的凭据。
+  await clearProviderCookie('qq');
 }
 
 export function hash33(qrsig) {
@@ -400,6 +404,9 @@ export async function writeSessionCookies(session) {
       await setBrowserCookies('https://y.qq.com/', raw);
       await setBrowserCookies('https://qq.com/', raw);
       await setBrowserCookies('https://graph.qq.com/', raw);
+      // 与网易云 / 酷狗登录对齐：除了写原生 CookieManager，再持久化一份到桥接存储键。
+      // getQQCookie() 会把这份合并回来；万一原生罐按域没存上，播放请求仍能从这份兜底读到凭证。
+      await saveProviderCookie('qq', raw);
       clearCookieCache();
       return true;
     })(),

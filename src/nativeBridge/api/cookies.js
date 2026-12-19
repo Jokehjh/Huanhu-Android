@@ -122,6 +122,15 @@ export async function saveProviderCookie(provider, cookieHeader) {
   clearCookieCache();
 }
 
+export async function clearProviderCookie(provider) {
+  const storageKey = BRIDGE_COOKIE_STORAGE_KEYS[provider];
+  if (!storageKey || !chrome.storage?.local) return;
+  try {
+    await chrome.storage.local.remove([storageKey]);
+  } catch (_) {}
+  clearCookieCache();
+}
+
 async function readStoredProviderCookie(provider) {
   const storageKey = BRIDGE_COOKIE_STORAGE_KEYS[provider];
   if (!storageKey || !chrome.storage?.local) return '';

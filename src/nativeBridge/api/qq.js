@@ -938,11 +938,13 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
     rowDetail: rowDetail.slice(0, 160),
   });
   if (purl) {
-    const sip = (data.sip && data.sip[0]) || 'https://ws.stream.qqmusic.qq.com/';
+    const sipList = Array.isArray(data?.sip) ? data.sip.map(String).filter(Boolean) : [];
+    const sip = sipList.find((value) => !value.startsWith('http://ws')) || sipList[0] || 'https://ws.stream.qqmusic.qq.com/';
+    const purlIsAbsolute = /^https?:\/\//i.test(String(purl));
     const fileMeta = fileCandidates.find((item) => item.filename === info.filename) || {};
     return {
       provider: 'qq',
-      url: sip + purl,
+      url: purlIsAbsolute ? String(purl) : sip + purl,
       trial: false,
       playable: true,
       level: fileMeta.level || info.filename || '',

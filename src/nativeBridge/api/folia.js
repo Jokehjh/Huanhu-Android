@@ -667,13 +667,21 @@ async function handleSubscribe(url, body, cookie, path) {
   return await eapiJson(path, { id, t }, cookie);
 }
 
-async function handleFoliaQqRequest(input, url) {
+async function handleFoliaQqRequest(input, url, body) {
   // 显示与留痕用的名字和路由认的名字一致（见 qqOperationOf）：报告里才不会又是 `user_liked-songs`
   // 又是 `user_liked_songs` 两种写法。
   const operation = qqOperationOf(String(input.operation || url.pathname), pathSegments(url));
   const params = mergeOperationParams(input, url);
   const segments = pathSegments(url);
-  const cookie = await getQQCookie();
+  // 前端随请求带来的 cookie（安卓渲染层会话值）。只有它带了真实账号凭据（uin / qm_keyst 等）才采纳；
+  // 占位串 `qqmusic_session=native-cookie-jar` 不含这些键，回退到桥接罐 / 持久化会话，避免占位串顶掉真凭据。
+  const requestCookie = firstValue(url.searchParams.get('cookie'), body?.cookie);
+  const requestParsed = parseCookieString(requestCookie || '');
+  const hasRequestAuth = Boolean(
+    requestParsed.uin || requestParsed.p_uin || requestParsed.qqmusic_uin ||
+    requestParsed.qm_keyst || requestParsed.qqmusic_key || requestParsed.music_key,
+  );
+  const cookie = hasRequestAuth ? String(requestCookie) : await getQQCookie();
   const cookieObject = parseCookieString(cookie || '');
   noteLibraryStep('qq', 'request', {
     operation,
@@ -1537,7 +1545,7 @@ async function handleFoliaKugouRequest(input, url) {
 export async function handleFoliaApiRequest(input) {
   const { url, body, method } = parseInput(input);
   if (input?.provider === 'qq') {
-    return await handleFoliaQqRequest(input, url);
+    return await handleFoliaQqRequest(input, url, body);
   }
   if (input?.provider === 'kugou') {
     return await handleFoliaKugouRequest(input, url);
