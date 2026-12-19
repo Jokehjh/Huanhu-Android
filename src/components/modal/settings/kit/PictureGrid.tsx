@@ -51,6 +51,10 @@ type PictureGridProps<T extends string> = {
     maxHeight?: number;
     /** 'focus': the arrow keys, Home and End move the focus and choose nothing. Left out, they choose. */
     arrowKeys?: 'choose' | 'focus';
+    /** vertical: fixed columns, scroll up/down (default). horizontal: one row, cards slide left/right. */
+    direction?: 'vertical' | 'horizontal';
+    /** horizontal 模式每张卡的固定宽度 px。 */
+    tileWidth?: number;
     className?: string;
 };
 
@@ -62,17 +66,20 @@ type TileProps<T extends string> = PictureState & {
     tabStop: boolean;
     markId: string;
     reduced: boolean;
+    horizontal?: boolean;
+    tileWidth?: number;
 };
 
 /** One picture with its name. It draws again only when its own state changes, not with every other tile. */
-const Tile = memo(<T extends string>({ value, label, picture, tabStop, markId, reduced, ...state }: TileProps<T>) => (
+const Tile = memo(<T extends string>({ value, label, picture, tabStop, markId, reduced, horizontal, tileWidth, ...state }: TileProps<T>) => (
     <button
         type="button"
         role="radio"
         aria-checked={state.chosen}
         data-value={value}
         tabIndex={tabStop ? 0 : -1}
-        className="group flex min-w-0 flex-col rounded-lg text-xs leading-[18px]"
+        className={`group flex min-w-0 flex-col rounded-lg text-xs leading-[18px] ${horizontal ? 'shrink-0' : ''}`}
+        style={horizontal && tileWidth ? { width: tileWidth } : undefined}
     >
         <span className="relative block aspect-[16/10] w-full">
             <span aria-hidden className="st-t-fast absolute inset-0 overflow-hidden rounded-lg bg-[var(--st-pv)] transition-transform group-active:scale-[0.97]">
@@ -95,9 +102,10 @@ const Tile = memo(<T extends string>({ value, label, picture, tabStop, markId, r
     </button>
 )) as <T extends string>(props: TileProps<T>) => React.ReactElement;
 
-export const PictureGrid = <T extends string>({ value, options, picture, columns, onChange, label, maxHeight, arrowKeys = 'choose', className = '' }: PictureGridProps<T>): React.ReactElement => {
+export const PictureGrid = <T extends string>({ value, options, picture, columns, onChange, label, maxHeight, arrowKeys = 'choose', direction = 'vertical', tileWidth, className = '' }: PictureGridProps<T>): React.ReactElement => {
     const markId = useId();
     const reduced = useKitReducedMotion();
+    const isHorizontal = direction === 'horizontal';
     const rootRef = useRef<HTMLDivElement>(null);
     const [pointed, setPointed] = useState<string | null>(null);
     const [more, setMore] = useState(false);
@@ -124,7 +132,13 @@ export const PictureGrid = <T extends string>({ value, options, picture, columns
             return;
         }
         if (reveal && tile) {
-            if (tile.offsetTop - RING_ROOM < root.scrollTop) {
+            if (isHorizontal) {
+                if (tile.offsetLeft < root.scrollLeft + RING_ROOM) {
+                    root.scrollLeft = tile.offsetLeft - RING_ROOM;
+                } else if (tile.offsetLeft + tile.offsetWidth > root.scrollLeft + root.clientWidth - RING_ROOM) {
+                    root.scrollLeft = tile.offsetLeft + tile.offsetWidth - root.clientWidth + RING_ROOM;
+                }
+            } else if (tile.offsetTop - RING_ROOM < root.scrollTop) {
                 root.scrollTop = tile.offsetTop - RING_ROOM;
             } else if (tile.offsetTop + tile.offsetHeight > root.scrollTop + root.clientHeight - FADE) {
                 root.scrollTop = tile.offsetTop + tile.offsetHeight - root.clientHeight + FADE;
@@ -133,7 +147,10 @@ export const PictureGrid = <T extends string>({ value, options, picture, columns
         if (reveal) {
             settledTop.current = root.scrollTop;
         }
-        setMore(root.scrollHeight - root.scrollTop - root.clientHeight > 2);
+        const overflow = isHorizontal
+            ? root.scrollWidth - root.scrollLeft - root.clientWidth
+            : root.scrollHeight - root.scrollTop - root.clientHeight;
+        setMore(overflow > 2);
     };
 
     // On a new choice and a new set of options. A new size of the grid (a popover that is placed
@@ -162,7 +179,9 @@ export const PictureGrid = <T extends string>({ value, options, picture, columns
             return;
         }
         const last = options.length - 1;
-        const step = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : key === 'ArrowDown' ? columns : key === 'ArrowUp' ? -columns : 0;
+        const step = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1
+            : isHorizontal ? 0
+            : key === 'ArrowDown' ? columns : key === 'ArrowUp' ? -columns : 0;
         if ((!step && key !== 'Home' && key !== 'End') || event.altKey || event.ctrlKey || event.metaKey) {
             return;
         }
@@ -173,7 +192,7 @@ export const PictureGrid = <T extends string>({ value, options, picture, columns
         const from = keyAt >= 0 ? keyAt : chosenAt;
         let next = key === 'Home' ? 0 : key === 'End' ? last : Math.max(0, from) + (from < 0 ? 0 : step);
         // Down from above a shorter last row goes to the last picture.
-        if (step === columns && next > last && Math.floor(from / columns) < Math.floor(last / columns)) {
+        if (!isHorizontal && step === columns && next > last && Math.floor(from / columns) < Math.floor(last / columns)) {
             next = last;
         }
         if (next < 0 || next > last || next === from) {
@@ -208,11 +227,12 @@ export const PictureGrid = <T extends string>({ value, options, picture, columns
                 settle(false);
             }}
             style={{
-                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-                maxHeight,
-                ...(more ? { maskImage: FADE_MASK, WebkitMaskImage: FADE_MASK } : {}),
+                ...(isHorizontal ? {} : { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, maxHeight }),
+                ...(more && !isHorizontal ? { maskImage: FADE_MASK, WebkitMaskImage: FADE_MASK } : {}),
             }}
-            className={`st-scroll relative grid min-h-0 content-start gap-3 overflow-y-auto overscroll-contain p-1 [scrollbar-gutter:stable_both-edges] ${className}`}
+            className={`st-scroll relative min-h-0 gap-3 overscroll-contain p-1 ${isHorizontal
+                ? 'flex flex-nowrap overflow-x-auto overflow-y-hidden [scrollbar-gutter:stable]'
+                : 'grid content-start overflow-y-auto [scrollbar-gutter:stable_both-edges]'} ${className}`}
         >
             {options.map((option, index) => (
                 <Tile
@@ -226,6 +246,8 @@ export const PictureGrid = <T extends string>({ value, options, picture, columns
                     tabStop={index === tabStopAt}
                     markId={markId}
                     reduced={reduced}
+                    horizontal={isHorizontal}
+                    tileWidth={tileWidth}
                 />
             ))}
         </motion.div>

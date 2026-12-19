@@ -149,8 +149,8 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
             side: cardSide,
             // 对侧让出控制面板那一列（面板 320 + 外层缝）。
             insetOpposite: 344,
-            // 底边让开展开的播放卡（卡高约 132 + 底距与缝）。
-            bottom: 150,
+            // 底边让开展开的播放卡（卡高约 140 + 底距与缝）。
+            bottom: 168,
             topGap: 56,
         }
         : undefined;

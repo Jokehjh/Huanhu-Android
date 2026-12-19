@@ -45,7 +45,7 @@ const QuickEffectPicker = <Value extends string>({
     anchorRef, open, onClose, value, options, picture, onChange, label, moreLabel, onOpenMore, viewport,
 }: QuickEffectPickerProps<Value>) => (
     <Popover anchorRef={anchorRef} open={open} onClose={onClose} fill aria-label={label} viewport={viewport} className="flex flex-col rounded-[14px] pb-1 pt-2">
-        <PictureGrid value={value} options={options} picture={picture} columns={3} onChange={onChange} label={label} maxHeight={300} />
+        <PictureGrid value={value} options={options} picture={picture} columns={3} direction="horizontal" tileWidth={84} onChange={onChange} label={label} maxHeight={300} />
         <PickerMoreButton label={moreLabel} onClose={onClose} onOpenMore={onOpenMore} />
     </Popover>
 );
