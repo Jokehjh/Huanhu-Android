@@ -22,6 +22,21 @@ import { POPOVER_GUTTER, placePopover, type PopoverAlign, type PopoverPlace, typ
 /** What takes focus by Tab. */
 const TABBABLE = ':is(button, [href], input, select, textarea, [tabindex]):not([tabindex="-1"], :disabled)';
 
+/**
+ * 视口级悬浮定位：不锚在触发控件所在的面板里，而是 fixed 到整个视口的指定一角。
+ * 用于横屏把选择网格放到播放卡那一列（面板对面）、底部播放卡上方，避免压在窄面板内被裁。
+ */
+export type PopoverViewportPlacement = {
+    /** 贴视口哪一侧水平排布（播放卡所在侧，即面板对面）。 */
+    side: 'left' | 'right';
+    /** 距视口底边 px，避开底部展开的播放卡。 */
+    bottom: number;
+    /** 对侧（面板那一列）预留的宽度；弹层在这一方向让出这么宽，不盖住面板。 */
+    insetOpposite: number;
+    /** 距视口顶边 px，超出这个高度后弹层内部滚动。 */
+    topGap?: number;
+};
+
 type PopoverProps = {
     /** The control the layer opens from. */
     anchorRef: React.RefObject<HTMLElement | null>;
@@ -34,6 +49,8 @@ type PopoverProps = {
     align?: PopoverAlign;
     /** As wide as the window, less a gutter at both sides. */
     fill?: boolean;
+    /** 视口级悬浮定位；给出后弹层 portal 到 body 并 fixed 到视口指定一角，不再锚在触发控件所在面板。 */
+    viewport?: PopoverViewportPlacement;
     /** What takes focus on opening; without it, the first part that Tab would reach. */
     focusRef?: React.RefObject<HTMLElement | null>;
     id?: string;
@@ -45,7 +62,7 @@ type PopoverProps = {
 };
 
 export const Popover: React.FC<PopoverProps> = ({
-    anchorRef, open, onClose, side = 'under', align = 'start', fill = false, focusRef, className = '', children, ...naming
+    anchorRef, open, onClose, side = 'under', align = 'start', fill = false, viewport, focusRef, className = '', children, ...naming
 }) => {
     const layerRef = useRef<HTMLDivElement>(null);
     const onCloseRef = useRef(onClose);
@@ -60,71 +77,92 @@ export const Popover: React.FC<PopoverProps> = ({
     }
 
     useLayoutEffect(() => {
-        setHost(anchorRef.current?.closest<HTMLElement>('.st-window') ?? null);
-    }, [anchorRef, open]);
+        // 视口级悬浮直接挂 body，脱离面板的裁剪与定位；否则挂在锚点所在的面板窗口里。
+        setHost(viewport ? document.body : (anchorRef.current?.closest<HTMLElement>('.st-window') ?? null));
+    }, [anchorRef, open, viewport]);
 
     // Opening: the layer is in the window by now and has its own size. Before the paint it is
     // placed, takes focus, and starts to listen for what closes it.
     useLayoutEffect(() => {
         const anchor = anchorRef.current;
         const layer = layerRef.current;
-        if (!open || !host || !anchor || !layer) {
+        if (!open || !host || !layer) {
             return undefined;
         }
-        const frame = host.getBoundingClientRect();
-        setPlace(placePopover(
-            anchor.getBoundingClientRect(),
-            { width: layer.offsetWidth, height: layer.scrollHeight },
-            {
-                left: frame.left + host.clientLeft,
-                top: frame.top + host.clientTop,
-                width: host.clientWidth,
-                height: host.clientHeight,
-                // The control panel's surface scrolls when the app's window is short.
-                scrollLeft: host.scrollLeft,
-                scrollTop: host.scrollTop,
-            },
-            { side, align, fill },
-        ));
+        if (viewport) {
+            // 视口一角：贴播放卡那一列，底边让开展开的播放卡，对侧让出面板宽度。
+            const vh = window.innerHeight;
+            const topGap = viewport.topGap ?? 56;
+            const horizontal = viewport.side === 'right'
+                ? { right: POPOVER_GUTTER, left: viewport.insetOpposite }
+                : { left: POPOVER_GUTTER, right: viewport.insetOpposite };
+            setPlace({
+                side: 'under',
+                ...horizontal,
+                bottom: viewport.bottom,
+                maxHeight: Math.max(0, vh - viewport.bottom - topGap),
+            });
+        } else {
+            if (!anchor) return undefined;
+            const frame = host.getBoundingClientRect();
+            setPlace(placePopover(
+                anchor.getBoundingClientRect(),
+                { width: layer.offsetWidth, height: layer.scrollHeight },
+                {
+                    left: frame.left + host.clientLeft,
+                    top: frame.top + host.clientTop,
+                    width: host.clientWidth,
+                    height: host.clientHeight,
+                    // The control panel's surface scrolls when the app's window is short.
+                    scrollLeft: host.scrollLeft,
+                    scrollTop: host.scrollTop,
+                },
+                { side, align, fill },
+            ));
+        }
         // A part that cannot take focus (a disabled entry) is passed over.
         const asked = focusRef?.current?.matches(':disabled') ? null : focusRef?.current;
         (asked ?? layer.querySelector<HTMLElement>(TABBABLE) ?? layer).focus({ preventScroll: true });
 
         const close = () => onCloseRef.current();
+        const anchorHit = (node: Node | null | undefined) => Boolean(anchor && node && anchor.contains(node));
         const closeOnPress = (event: PointerEvent) => {
             const target = event.target as Node;
-            if (!layer.contains(target) && !anchor.contains(target)) close();
+            if (!layer.contains(target) && !anchorHit(target)) close();
         };
         const closeWhenFocusLeaves = (event: FocusEvent) => {
             const next = event.relatedTarget as Node | null;
-            if (!layer.contains(next) && !anchor.contains(next)) close();
+            if (!layer.contains(next) && !anchorHit(next)) close();
         };
         // The layer does not follow its anchor: a scroll that moves the anchor takes it down.
         const closeOnScroll = (event: Event) => {
-            if (event.target instanceof Node && event.target.contains(anchor)) close();
+            if (event.target instanceof Node && anchor && event.target.contains(anchor)) close();
         };
         document.addEventListener('pointerdown', closeOnPress, true);
         layer.addEventListener('focusout', closeWhenFocusLeaves);
-        anchor.addEventListener('focusout', closeWhenFocusLeaves);
+        anchor?.addEventListener('focusout', closeWhenFocusLeaves);
         window.addEventListener('scroll', closeOnScroll, true);
         window.addEventListener('resize', close);
         return () => {
             document.removeEventListener('pointerdown', closeOnPress, true);
             layer.removeEventListener('focusout', closeWhenFocusLeaves);
-            anchor.removeEventListener('focusout', closeWhenFocusLeaves);
+            anchor?.removeEventListener('focusout', closeWhenFocusLeaves);
             window.removeEventListener('scroll', closeOnScroll, true);
             window.removeEventListener('resize', close);
             // Focus that is still in the layer goes back to the anchor.
-            if (layer.contains(document.activeElement)) anchor.focus({ preventScroll: true });
+            if (anchor && layer.contains(document.activeElement)) anchor.focus({ preventScroll: true });
         };
-    }, [open, host, anchorRef, focusRef, side, align, fill]);
+    }, [open, host, anchorRef, focusRef, side, align, fill, viewport]);
 
     if (!host || !present) {
         return null;
     }
 
     const placed = place?.side ?? side;
-    const origin = fill || align === 'center' ? 'center' : align === 'end' ? 'right' : 'left';
+    const isViewport = Boolean(viewport);
+    const origin = isViewport
+        ? (viewport!.side === 'right' ? 'right' : 'left')
+        : fill || align === 'center' ? 'center' : align === 'end' ? 'right' : 'left';
     // Until it is placed it only has to have its own size.
     const edges = place
         ? { left: place.left, right: place.right, top: place.top, bottom: place.bottom, maxHeight: place.maxHeight }
@@ -161,7 +199,7 @@ export const Popover: React.FC<PopoverProps> = ({
                 // It holds focus without a mark of its own.
                 outline: 'none',
             }}
-            className={`st-pop st-scroll absolute z-30 flex flex-col overflow-y-auto overscroll-contain rounded-[10px] bg-[var(--st-menu)] text-[color:var(--st-t1)] shadow-[0_14px_36px_rgba(0,0,0,0.34),0_0_0_1px_var(--st-line2)] ${fill ? '' : 'w-max max-w-[calc(100%-16px)] '}${className}`}
+            className={`st-pop st-scroll ${isViewport ? 'fixed z-[90]' : 'absolute z-30'} flex flex-col overflow-y-auto overscroll-contain rounded-[10px] bg-[var(--st-menu)] text-[color:var(--st-t1)] shadow-[0_14px_36px_rgba(0,0,0,0.34),0_0_0_1px_var(--st-line2)] ${isViewport ? '' : fill ? '' : 'w-max max-w-[calc(100%-16px)] '}${className}`}
         >
             {children}
         </div>,

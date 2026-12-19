@@ -19,7 +19,7 @@ export { PageHeader } from './PageHeader';
 export { PictureChecks } from './PictureChecks';
 export { PictureChoice } from './PictureChoice';
 export { PictureGrid, type PictureState } from './PictureGrid';
-export { Popover } from './Popover';
+export { Popover, type PopoverViewportPlacement } from './Popover';
 export { Progress } from './Progress';
 export { Reveal } from './Reveal';
 export { Row } from './Row';

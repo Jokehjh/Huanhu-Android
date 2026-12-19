@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import QuickEffectPicker from '../QuickEffectPicker';
-import type { PictureState } from '../../modal/settings/kit';
+import type { PictureState, PopoverViewportPlacement } from '../../modal/settings/kit';
 import { kitTransition, useKitReducedMotion } from '../../modal/settings/kit/motion';
 
 // src/components/panelTab/controls/ModeStepperRow.tsx
@@ -36,6 +36,8 @@ interface ModeStepperRowProps<Value extends string> {
     /** Whether the row's picker is open; the section keeps it, so one clock serves both rows' pictures. */
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    /** 视口级悬浮定位（横屏把网格放到播放卡那一列）；不给则锚在触发控件所在面板。 */
+    viewport?: PopoverViewportPlacement;
 }
 
 const ModeStepperRow = <Value extends string>({
@@ -52,6 +54,7 @@ const ModeStepperRow = <Value extends string>({
     onOpenMore,
     open,
     onOpenChange,
+    viewport,
 }: ModeStepperRowProps<Value>) => {
     const canStep = options.length > 1;
     const reduced = useKitReducedMotion();
@@ -172,6 +175,7 @@ const ModeStepperRow = <Value extends string>({
                 label={caption}
                 moreLabel={moreLabel}
                 onOpenMore={onOpenMore}
+                viewport={viewport}
             />
         </div>
     );

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
-import { PictureGrid, Popover, type PictureState } from '../modal/settings/kit';
+import { PictureGrid, Popover, type PictureState, type PopoverViewportPlacement } from '../modal/settings/kit';
 
 // src/components/panelTab/QuickEffectPicker.tsx
 // The picker a row of the player panel opens: the options as pictures, three across and as wide as
@@ -22,6 +22,8 @@ type QuickEffectPickerProps<Value extends string> = {
     label: string;
     moreLabel: string;
     onOpenMore: () => void;
+    /** 视口级悬浮定位（横屏把网格放到播放卡那一列）；不给则锚在触发控件所在面板。 */
+    viewport?: PopoverViewportPlacement;
 };
 
 /** The way on to the full settings at the bottom of a panel picker; it closes the picker first. */
@@ -40,9 +42,9 @@ export const PickerMoreButton: React.FC<{ label: string; onClose: () => void; on
 );
 
 const QuickEffectPicker = <Value extends string>({
-    anchorRef, open, onClose, value, options, picture, onChange, label, moreLabel, onOpenMore,
+    anchorRef, open, onClose, value, options, picture, onChange, label, moreLabel, onOpenMore, viewport,
 }: QuickEffectPickerProps<Value>) => (
-    <Popover anchorRef={anchorRef} open={open} onClose={onClose} fill aria-label={label} className="flex flex-col rounded-[14px] pb-1 pt-2">
+    <Popover anchorRef={anchorRef} open={open} onClose={onClose} fill aria-label={label} viewport={viewport} className="flex flex-col rounded-[14px] pb-1 pt-2">
         <PictureGrid value={value} options={options} picture={picture} columns={3} onChange={onChange} label={label} maxHeight={300} />
         <PickerMoreButton label={moreLabel} onClose={onClose} onOpenMore={onOpenMore} />
     </Popover>

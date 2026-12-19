@@ -32,6 +32,9 @@ import { useVisualizerSettingsStore } from '../../../stores/useVisualizerSetting
 import { useSettingsModalStore } from '../../../stores/useSettingsModalStore';
 import { selectDisplayPlayerState, usePlaybackStore } from '../../../stores/usePlaybackStore';
 import { usePonderStore } from '../../../stores/usePonderStore';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
+import { useDiscCorner } from '../../../hooks/useDiscCorner';
+import type { PopoverViewportPlacement } from '../../modal/settings/kit';
 import { Toggle, type PictureState } from '../../modal/settings/kit';
 
 // src/components/panelTab/controls/AppearanceSection.tsx
@@ -136,6 +139,21 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
         }
     };
     const previewClock = usePreviewClock({ mode: visualizerMode, paused: !picturesOpen });
+    // 横屏：样式选择网格挪到播放卡那一列（面板对面）、底部展开卡上方，不再压在窄面板里。
+    // 竖屏维持原来锚在样式行按钮下方的行为。
+    const isLandscape = useMediaQuery('(orientation: landscape)') || (typeof window !== 'undefined' && window.innerWidth > window.innerHeight);
+    const cardSide = useDiscCorner();
+    const styleViewport: PopoverViewportPlacement | undefined = isLandscape
+        ? {
+            // 播放卡停在哪一角，网格就贴哪一侧；控制面板在对面。
+            side: cardSide,
+            // 对侧让出控制面板那一列（面板 320 + 外层缝）。
+            insetOpposite: 344,
+            // 底边让开展开的播放卡（卡高约 132 + 底距与缝）。
+            bottom: 150,
+            topGap: 56,
+        }
+        : undefined;
     const visualizerTunings = useVisualizerTunings();
     const lyricsFontScale = useTypographySettingsStore(state => state.lyricsFontScale);
     const pictureLook = useMemo<LyricPreviewLook>(() => ({ visualizerTunings, lyricsFontScale }), [visualizerTunings, lyricsFontScale]);
@@ -227,6 +245,7 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
                         onOpenMore={openVisualizerSettings}
                         open={openPicker === 'style'}
                         onOpenChange={open => changeOpenPicker(open ? 'style' : null)}
+                        viewport={styleViewport}
                         aside={(
                             <QuickControlChip
                                 label={t(`animation.${theme.animationIntensity}`)}
