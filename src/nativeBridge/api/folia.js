@@ -871,11 +871,14 @@ async function routeFoliaQqRequest(rawOperation, params, segments, url, cookie) 
   }
   if (operation === 'music_play') {
     const songmid = firstValue(params.songmid, segments[segments.length - 1]);
+    const previewArg = String(firstValue(params.preview, '') || '');
+    const preview = ['1', 'true'].includes(previewArg);
     const result = await handleQQSongUrl(
       songmid,
       firstValue(params.mediaId, params.media_mid),
       firstValue(params.quality, '320'),
       cookie,
+      preview,
     );
     return {
       code: 200,
@@ -885,6 +888,9 @@ async function routeFoliaQqRequest(rawOperation, params, segments, url, cookie) 
             url: result?.url || '',
             error: result?.error || '',
             message: result?.message || '',
+            ...(result?.preview ? { preview: true } : {}),
+            ...(result?.restriction ? { restriction: result.restriction } : {}),
+            ...(result?.qqCode !== undefined && result?.qqCode !== null ? { qqCode: result.qqCode } : {}),
           },
         },
         sip: [],

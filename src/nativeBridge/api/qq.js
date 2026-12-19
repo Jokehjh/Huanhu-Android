@@ -92,8 +92,8 @@ function normalizeQualityPreference(value) {
 }
 
 const QQ_QUALITY_CANDIDATE_TEMPLATES = [
-  { prefix: 'RS01', ext: '.flac', level: 'hires', label: 'Hi-Res FLAC' },
   { prefix: 'F000', ext: '.flac', level: 'lossless', label: '无损 FLAC' },
+  { prefix: 'A000', ext: '.ape', level: 'ape', label: 'APE 无损' },
   { prefix: 'M800', ext: '.mp3', level: 'exhigh', label: '320k MP3' },
   { prefix: 'M500', ext: '.mp3', level: 'standard', label: '128k MP3' },
   { prefix: 'C400', ext: '.m4a', level: 'aac', label: 'AAC/M4A' },
@@ -404,6 +404,12 @@ function mapQQTrack(track, fallback) {
   const albumName = albumObj.name || albumObj.title || (typeof track.album === 'string' ? track.album : '') || track.albumname || track.albumName || fallback.album || '';
   const qqId = track.id || track.songid || track.songId || track.songID || fallback.qqId || fallback.id || '';
   const interval = Number(track.interval || track.songInterval || track.duration || fallback.interval || 0) || 0;
+  const fileObj = track.file && typeof track.file === 'object' ? track.file : {};
+  const sizeOfFile = (key) => {
+    const raw = fileObj[key];
+    const n = Number(raw);
+    return Number.isSafeInteger(n) && n > 0 ? n : 0;
+  };
   return {
     provider: 'qq',
     source: 'qq',
@@ -413,6 +419,9 @@ function mapQQTrack(track, fallback) {
     mid,
     songmid: mid,
     mediaMid: (track.file && track.file.media_mid) || track.strMediaMid || track.media_mid || track.mediaMid || fallback.mediaMid || '',
+    sizeTry: sizeOfFile('size_try'),
+    size320mp3: sizeOfFile('size_320mp3'),
+    sizeFlac: sizeOfFile('size_flac'),
     name: track.name || track.title || track.songname || track.songName || fallback.name || '',
     artist: artistText || fallback.artist || '',
     artists: artists.length ? artists : (artistText ? [{ name: artistText }] : fallback.artists || []),
@@ -729,7 +738,7 @@ export async function handleQQSearch(keywords, limit, cookieHeader, page) {
   });
 }
 
-export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHeader) {
+export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHeader, preview = false) {
   const songmid = String(mid || '').trim();
   if (!songmid) return { provider: 'qq', url: '', error: 'MISSING_MID', message: 'Missing QQ song mid' };
   const guid = String(10000000 + Math.floor(Math.random() * 90000000));
@@ -753,16 +762,29 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
     } catch (_) {}
   }
   const requestedQuality = normalizeQualityPreference(qualityPreference);
+  // 试听文件：RS02{media_mid}.mp3，一段识别值，不能拿 songmid 代替；只在详情确认有试听（size_try>0）、
+  // 且 media id 是 14 位字母数字时才要，否则上游给了链接 CDN 也会 404。
+  const PREVIEW_MEDIA_ID_PATTERN = /^[A-Za-z0-9]{14}$/;
+  const previewMediaId = PREVIEW_MEDIA_ID_PATTERN.test(fileMediaMid)
+    ? fileMediaMid
+    : (detailMeta && PREVIEW_MEDIA_ID_PATTERN.test(String(detailMeta.mediaMid || '')) ? String(detailMeta.mediaMid) : '');
+  const previewEligible = Boolean(preview) && previewMediaId && Number(detailMeta && detailMeta.sizeTry) > 0;
   const mediaIds = [];
   if (fileMediaMid) mediaIds.push(fileMediaMid);
   if (songmid && !mediaIds.includes(songmid)) mediaIds.push(songmid);
   // 文件名必须是两段：prefix + songmid + media_mid + 扩展名。只给 media_mid 时
   // vkey 可能给 purl，但 CDN 仍会 403；VIP 歌也可能直接回 104003。
   const filenameFor = (item, mediaId) => item.prefix + songmid + (mediaId || songmid) + item.ext;
-  const fileCandidates = mediaIds.flatMap((mediaId) =>
-    qualityCandidatesFrom(requestedQuality, QQ_QUALITY_CANDIDATE_TEMPLATES)
-      .map((item) => ({ ...item, mediaId, filename: filenameFor(item, mediaId) })),
-  );
+  let fileCandidates;
+  if (previewEligible) {
+    // 试听档只有一段 RS02{media_mid}.mp3。
+    fileCandidates = [{ prefix: 'RS02', ext: '.mp3', level: 'preview', label: '试听片段', mediaId: previewMediaId, filename: `RS02${previewMediaId}.mp3` }];
+  } else {
+    fileCandidates = mediaIds.flatMap((mediaId) =>
+      qualityCandidatesFrom(requestedQuality, QQ_QUALITY_CANDIDATE_TEMPLATES)
+        .map((item) => ({ ...item, mediaId, filename: filenameFor(item, mediaId) })),
+    );
+  }
   const filenames = fileCandidates.map((item) => item.filename);
   const param = {
     guid,
@@ -883,8 +905,9 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
   // 最后一步：上面几种形态都拿不到 purl 时，说明问题可能不在身份，而在**请求的文件名/音质组合**。
   // 现场：失败歌的 qqCode=104003 但 rawMessage 为空、rows 有 4~6 行 —— 像是「这些文件不存在」而不是
   // 「没权限」。所以把全部音质模板（含无损 FLAC / Hi-Res）都塞进去再问一次，逐行看 QQ 怎么回。
+  // 试听请求只该要 RS02 片段，不跑完整档全量兜底。
   let rowDetail = '';
-  if (!purl) {
+  if (!purl && !previewEligible) {
     try {
       const allFileCandidates = mediaIds.flatMap((mediaId) =>
         QQ_QUALITY_CANDIDATE_TEMPLATES.map((item) => ({ ...item, mediaId, filename: filenameFor(item, mediaId) })),
@@ -935,7 +958,8 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
     return {
       provider: 'qq',
       url: purlIsAbsolute ? String(purl) : sip + purl,
-      trial: false,
+      trial: previewEligible,
+      preview: previewEligible,
       playable: true,
       level: fileMeta.level || info.filename || '',
       quality: fileMeta.label || info.filename || '',
@@ -953,6 +977,10 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
     hasPlaybackKey: !!(uin && playbackKey),
     hasWebAuth: qqCookieHasWebAuth(cookieHeader),
   });
+  // 前端按 restriction.codes.result 读上游拒绝码，这里把数字 code 并成它认的结构。
+  const restrictionOut = restriction
+    ? { ...restriction, codes: { result: restriction.code || 0 } }
+    : restriction;
   return {
     provider: 'qq',
     url: '',
@@ -960,9 +988,9 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
     error: 'QQ_URL_UNAVAILABLE',
     loggedIn: !!(uin && musicKey),
     playbackKeyReady: !!(uin && playbackKey),
-    restriction,
-    reason: restriction.category,
-    message: restriction.message,
+    restriction: restrictionOut,
+    reason: restriction && restriction.category,
+    message: restriction && restriction.message,
     qqCode: info && (info.result || info.code || info.errtype),
     rawMessage: info && (info.msg || info.tips || info.errmsg || ''),
     tried: fileCandidates.map((item) => item.label + ' · ' + item.filename),

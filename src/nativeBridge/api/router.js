@@ -140,7 +140,9 @@ export async function handleApiRequest(input) {
   }
 
   if (path === '/api/qq/song/url') {
-    const info = await handleQQSongUrl(url.searchParams.get('mid'), url.searchParams.get('mediaMid'), url.searchParams.get('quality') || '', await cookies.qq());
+    const previewArg = String(url.searchParams.get('preview') || '');
+    const preview = ['1', 'true'].includes(previewArg);
+    const info = await handleQQSongUrl(url.searchParams.get('mid'), url.searchParams.get('mediaMid'), url.searchParams.get('quality') || '', await cookies.qq(), preview);
     const qqStatus = await getQQLoginStatus(await cookies.qq());
     return {
       ...info,
