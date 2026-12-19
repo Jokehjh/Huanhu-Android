@@ -799,6 +799,27 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
     g_tk: webGtk,
     g_tk_new_20200303: webGtk,
   };
+  // 包 3.3.9 取完整文件的主路径是安卓设备身份（ct11 + QIMEI + uid/sid 会话 + qq + authst），
+  // 网页播放器身份只是安卓身份回 104003 后的后备援。这里先引导设备并构造安卓身份，作为第一候选。
+  const device = await getQQRadioDevice();
+  const deviceBootstrap = { qimei: false, session: false };
+  try {
+    await ensureQQQimei(device);
+    deviceBootstrap.qimei = Boolean(device.qimei && device.qimei36);
+  } catch (_) {
+    deviceBootstrap.qimei = false;
+  }
+  try {
+    await ensureQQAndroidSession(device);
+    deviceBootstrap.session = Boolean(device.sessionUid && device.sessionSid);
+  } catch (_) {
+    deviceBootstrap.session = false;
+  }
+  const { candidates: radioLoginTypes } = qqRadioLoginTypes(cookieHeader);
+  const androidComm = {
+    ...buildQQRadioComm(cookieHeader, device, radioLoginTypes[0]),
+    ...(musicKey ? { authst: musicKey } : {}),
+  };
   // 现场：账号有会员、官方 App 能播，我们这边同一批歌里有的 purl=true、有的每档音质都 104003。
   // 说明不是版权问题，而是**请求形态**（客户端类型 ct 与凭证种类）不匹配 —— 和当初写红心同一个教训。
   // 这里按顺序试几种形态，只要拿到 purl 就停；trace 记下哪种生效，报告里能直接看出来。
@@ -811,6 +832,10 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
     req_0: { module: 'music.vkey.GetVkey', method: 'UrlGetVkey', param: { ...param, uin: webPlayerUin } },
   };
   const vkeyShapes = [
+    // 安卓设备身份（包主路径）：ct11 + QIMEI + uid/sid 会话 + qq + authst，QQMusic UA，四键 cookie。
+    // 包的安卓 callMusicu 不带网页 g_tk，这里也不传。
+    { shape: 'android-url', comm: androidComm, req_0: urlVkeyRequest.req_0, cookie: radioCookie, ua: QQ_MUSICU_UA },
+    { shape: 'android', comm: androidComm, req_0: vkeyRequest.req_0, cookie: radioCookie, ua: QQ_MUSICU_UA },
     // 上游网页播放器身份：UrlGetVkey + cv4747474 + musickey g_tk + 浏览器 UA + 极简四键 cookie。
     { shape: 'web-player', comm: webPlayerComm, req_0: webPlayerRequest.req_0, cookie: radioCookie, ua: UA, gTk: webGtk },
     // 新版播放协议 UrlGetVkey：网页 comm，原串 cookie。
@@ -855,43 +880,6 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
       lastRestriction = classifyQQPlaybackRestriction(info, vkeySession);
     } catch (_) {}
   }
-  // 最后再试一次实测可用的 android 身份（设备 + QIMEI + uid/sid 会话 + g_tk）。
-  // 注意：这不是原生扫码登录，登录仍然只走网页；这里只是用同一份网页 cookie 换一种 vkey 请求形态。
-  if (!purl) {
-    try {
-      const device = await getQQRadioDevice();
-      await ensureQQQimei(device);
-      await ensureQQAndroidSession(device);
-      const { candidates } = qqRadioLoginTypes(cookieHeader);
-      const androidComm = {
-        ...buildQQRadioComm(cookieHeader, device, candidates[0]),
-        ...(musicKey ? { authst: musicKey } : {}),
-      };
-      for (const request of [urlVkeyRequest.req_0, vkeyRequest.req_0]) {
-        vkeyAttempts += 1;
-        const androidJson = await qqMusicRequest(
-          { comm: androidComm, req_0: request },
-          buildQQRadioCookie(cookieHeader),
-          QQ_MUSICU_UA,
-          { gTk: qqGtk(cookieHeader) },
-        );
-        const fallback = readVkey(androidJson);
-        if (fallback.info && fallback.info.purl) {
-          json = androidJson;
-          data = fallback.data;
-          infos = fallback.rows;
-          info = fallback.info;
-          purl = fallback.info.purl;
-          vkeyShape = request.method === 'UrlGetVkey' ? 'android-url' : 'android';
-          break;
-        }
-        data = fallback.data;
-        infos = fallback.rows;
-        info = fallback.info;
-        lastRestriction = classifyQQPlaybackRestriction(info, vkeySession);
-      }
-    } catch (_) {}
-  }
   // 最后一步：上面几种形态都拿不到 purl 时，说明问题可能不在身份，而在**请求的文件名/音质组合**。
   // 现场：失败歌的 qqCode=104003 但 rawMessage 为空、rows 有 4~6 行 —— 像是「这些文件不存在」而不是
   // 「没权限」。所以把全部音质模板（含无损 FLAC / Hi-Res）都塞进去再问一次，逐行看 QQ 怎么回。
@@ -933,6 +921,8 @@ export async function handleQQSongUrl(mid, mediaMid, qualityPreference, cookieHe
     hasPlaybackKey: vkeySession.hasPlaybackKey,
     webAuth: vkeySession.hasWebAuth,
     hasMusicId: Boolean(musicId),
+    qimeiReady: deviceBootstrap.qimei,
+    sessionReady: deviceBootstrap.session,
     mediaMid: fileMediaMid ? fileMediaMid.slice(0, 20) : '(none)',
     filename: info && info.filename,
     rowDetail: rowDetail.slice(0, 160),
