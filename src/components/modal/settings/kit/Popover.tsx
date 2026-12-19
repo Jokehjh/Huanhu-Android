@@ -29,10 +29,10 @@ const TABBABLE = ':is(button, [href], input, select, textarea, [tabindex]):not([
 export type PopoverViewportPlacement = {
     /** 贴视口哪一侧水平排布（播放卡所在侧，即面板对面）。 */
     side: 'left' | 'right';
+    /** 播放卡那一列预留的宽度（卡宽 + 缝）；弹层只落在这一列里，左缘贴面板右缘。 */
+    reservedPx: number;
     /** 距视口底边 px，避开底部展开的播放卡。 */
     bottom: number;
-    /** 对侧（面板那一列）预留的宽度；弹层在这一方向让出这么宽，不盖住面板。 */
-    insetOpposite: number;
     /** 距视口顶边 px，超出这个高度后弹层内部滚动。 */
     topGap?: number;
 };
@@ -90,19 +90,19 @@ export const Popover: React.FC<PopoverProps> = ({
             return undefined;
         }
         if (viewport) {
-            // 视口一角：贴播放卡那一侧，宽度收在面板对面的可用列内，底边让开展开的播放卡。
+            // 视口一角：贴播放卡那一侧，宽度收在播放卡那一列里，底边让开展开的播放卡。
             const vw = window.innerWidth;
             const vh = window.innerHeight;
             const topGap = viewport.topGap ?? 56;
-            const inset = viewport.insetOpposite ?? 0;
+            const reserved = viewport.reservedPx;
             const sideRight = viewport.side === 'right';
             setPlace({
                 side: 'under',
                 ...(sideRight ? { right: POPOVER_GUTTER } : { left: POPOVER_GUTTER }),
                 bottom: viewport.bottom,
                 maxHeight: Math.max(0, vh - viewport.bottom - topGap),
-                // 对侧让出控制面板那一列；弹层只落在面板对面的可用宽度里，内部横向滑动。
-                width: Math.max(280, vw - inset - POPOVER_GUTTER),
+                // 弹层只占播放卡那一列；对侧（面板）宽 = vw - reserved，左缘贴面板右缘。
+                width: Math.max(280, reserved - POPOVER_GUTTER),
             });
         } else {
             if (!anchor) return undefined;

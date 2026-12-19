@@ -34,6 +34,7 @@ import { selectDisplayPlayerState, usePlaybackStore } from '../../../stores/useP
 import { usePonderStore } from '../../../stores/usePonderStore';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { useDiscCorner } from '../../../hooks/useDiscCorner';
+import { usePlayerCardReservedPx } from '../../../hooks/usePlayerCardReservedPx';
 import type { PopoverViewportPlacement } from '../../modal/settings/kit';
 import { Toggle, type PictureState } from '../../modal/settings/kit';
 
@@ -143,12 +144,12 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
     // 竖屏维持原来锚在样式行按钮下方的行为。
     const isLandscape = useMediaQuery('(orientation: landscape)') || (typeof window !== 'undefined' && window.innerWidth > window.innerHeight);
     const cardSide = useDiscCorner();
+    // 播放卡那一列预留宽（卡宽 + 缝）：样式弹层只占这一列，左缘贴面板右缘，不压面板。
+    const reservedPx = usePlayerCardReservedPx();
     const styleViewport: PopoverViewportPlacement | undefined = isLandscape
         ? {
-            // 播放卡停在哪一角，网格就贴哪一侧；控制面板在对面。
             side: cardSide,
-            // 对侧让出控制面板那一列（面板 320 + 外层缝）。
-            insetOpposite: 344,
+            reservedPx,
             // 底边让开展开的播放卡（卡高约 140 + 底距与缝）。
             bottom: 168,
             topGap: 56,
