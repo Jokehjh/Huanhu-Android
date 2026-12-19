@@ -78,7 +78,7 @@ const Tile = memo(<T extends string>({ value, label, picture, tabStop, markId, r
         aria-checked={state.chosen}
         data-value={value}
         tabIndex={tabStop ? 0 : -1}
-        className={`group flex min-w-0 flex-col rounded-lg text-xs leading-[18px] ${horizontal ? 'shrink-0' : ''}`}
+        className={`group flex min-w-0 flex-col rounded-lg text-xs leading-[18px] ${horizontal ? 'h-auto shrink-0' : ''}`}
         style={horizontal && tileWidth ? { width: tileWidth } : undefined}
     >
         <span className="relative block aspect-[16/10] w-full">
@@ -96,7 +96,7 @@ const Tile = memo(<T extends string>({ value, label, picture, tabStop, markId, r
                 />
             )}
         </span>
-        <span className={`st-t-fast mt-1.5 block w-full truncate text-center transition-colors ${state.chosen ? 'font-semibold text-[color:var(--st-t1)]' : 'text-[color:var(--st-t2)] group-hover:text-[color:var(--st-t1)]'}`}>
+        <span className={`st-t-fast mt-1 block w-full truncate text-center transition-colors ${state.chosen ? 'font-semibold text-[color:var(--st-t1)]' : 'text-[color:var(--st-t2)] group-hover:text-[color:var(--st-t1)]'}`}>
             {label}
         </span>
     </button>
@@ -230,9 +230,9 @@ export const PictureGrid = <T extends string>({ value, options, picture, columns
                 ...(isHorizontal ? {} : { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, maxHeight }),
                 ...(more && !isHorizontal ? { maskImage: FADE_MASK, WebkitMaskImage: FADE_MASK } : {}),
             }}
-            className={`st-scroll relative min-h-0 gap-3 overscroll-contain p-1 ${isHorizontal
-                ? 'flex flex-nowrap overflow-x-auto overflow-y-hidden [scrollbar-gutter:stable]'
-                : 'grid content-start overflow-y-auto [scrollbar-gutter:stable_both-edges]'} ${className}`}
+            className={`st-scroll relative min-h-0 overscroll-contain p-1 ${isHorizontal
+                ? 'flex flex-nowrap items-start gap-2 overflow-x-auto overflow-y-visible [scrollbar-gutter:stable]'
+                : 'grid content-start gap-3 overflow-y-auto [scrollbar-gutter:stable_both-edges]'} ${className}`}
         >
             {options.map((option, index) => (
                 <Tile

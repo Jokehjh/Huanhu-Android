@@ -90,17 +90,19 @@ export const Popover: React.FC<PopoverProps> = ({
             return undefined;
         }
         if (viewport) {
-            // 视口一角：贴播放卡那一列，底边让开展开的播放卡，对侧让出面板宽度。
+            // 视口一角：贴播放卡那一侧，宽度贴合内容（不撑满整列），底边让开展开的播放卡。
+            const vw = window.innerWidth;
             const vh = window.innerHeight;
             const topGap = viewport.topGap ?? 56;
-            const horizontal = viewport.side === 'right'
-                ? { right: POPOVER_GUTTER, left: viewport.insetOpposite }
-                : { left: POPOVER_GUTTER, right: viewport.insetOpposite };
+            const inset = viewport.insetOpposite ?? 0;
+            const sideRight = viewport.side === 'right';
             setPlace({
                 side: 'under',
-                ...horizontal,
+                ...(sideRight ? { right: POPOVER_GUTTER } : { left: POPOVER_GUTTER }),
                 bottom: viewport.bottom,
                 maxHeight: Math.max(0, vh - viewport.bottom - topGap),
+                // 对侧让出控制面板那一列；弹层只落在面板对面的可用宽度里。
+                maxWidth: Math.max(0, vw - inset - POPOVER_GUTTER),
             });
         } else {
             if (!anchor) return undefined;
@@ -165,7 +167,7 @@ export const Popover: React.FC<PopoverProps> = ({
         : fill || align === 'center' ? 'center' : align === 'end' ? 'right' : 'left';
     // Until it is placed it only has to have its own size.
     const edges = place
-        ? { left: place.left, right: place.right, top: place.top, bottom: place.bottom, maxHeight: place.maxHeight }
+        ? { left: place.left, right: place.right, top: place.top, bottom: place.bottom, maxHeight: place.maxHeight, maxWidth: place.maxWidth }
         : fill ? { left: POPOVER_GUTTER, right: POPOVER_GUTTER, top: 0 } : { left: 0, top: 0 };
 
     return createPortal(
@@ -199,7 +201,7 @@ export const Popover: React.FC<PopoverProps> = ({
                 // It holds focus without a mark of its own.
                 outline: 'none',
             }}
-            className={`st-pop st-scroll ${isViewport ? 'fixed z-[90]' : 'absolute z-30'} flex flex-col overflow-y-auto overscroll-contain rounded-[10px] bg-[var(--st-menu)] text-[color:var(--st-t1)] shadow-[0_14px_36px_rgba(0,0,0,0.34),0_0_0_1px_var(--st-line2)] ${isViewport ? '' : fill ? '' : 'w-max max-w-[calc(100%-16px)] '}${className}`}
+            className={`st-pop st-scroll ${isViewport ? 'fixed z-[90]' : 'absolute z-30'} flex flex-col overflow-y-auto overscroll-contain rounded-[10px] bg-[var(--st-menu)] text-[color:var(--st-t1)] shadow-[0_14px_36px_rgba(0,0,0,0.34),0_0_0_1px_var(--st-line2)] ${isViewport ? 'w-max max-w-[calc(100vw-16px)]' : fill ? '' : 'w-max max-w-[calc(100%-16px)] '}${className}`}
         >
             {children}
         </div>,
