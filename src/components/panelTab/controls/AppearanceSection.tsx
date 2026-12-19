@@ -32,9 +32,6 @@ import { useVisualizerSettingsStore } from '../../../stores/useVisualizerSetting
 import { useSettingsModalStore } from '../../../stores/useSettingsModalStore';
 import { selectDisplayPlayerState, usePlaybackStore } from '../../../stores/usePlaybackStore';
 import { usePonderStore } from '../../../stores/usePonderStore';
-import { useMediaQuery } from '../../../hooks/useMediaQuery';
-import { useDiscCorner } from '../../../hooks/useDiscCorner';
-import { usePlayerCardReservedPx } from '../../../hooks/usePlayerCardReservedPx';
 import type { PopoverViewportPlacement } from '../../modal/settings/kit';
 import { Toggle, type PictureState } from '../../modal/settings/kit';
 
@@ -140,21 +137,8 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
         }
     };
     const previewClock = usePreviewClock({ mode: visualizerMode, paused: !picturesOpen });
-    // 横屏：样式选择网格挪到播放卡那一列（面板对面）、底部展开卡上方，不再压在窄面板里。
-    // 竖屏维持原来锚在样式行按钮下方的行为。
-    const isLandscape = useMediaQuery('(orientation: landscape)') || (typeof window !== 'undefined' && window.innerWidth > window.innerHeight);
-    const cardSide = useDiscCorner();
-    // 播放卡那一列预留宽（卡宽 + 缝）：样式弹层只占这一列，左缘贴面板右缘，不压面板。
-    const reservedPx = usePlayerCardReservedPx();
-    const styleViewport: PopoverViewportPlacement | undefined = isLandscape
-        ? {
-            side: cardSide,
-            reservedPx,
-            // 底边让开展开的播放卡（卡高约 140 + 底距与缝）。
-            bottom: 168,
-            topGap: 56,
-        }
-        : undefined;
+    // 样式选择网格锚在面板内、样式行下方展开（与竖屏一致），不悬浮到播放卡那一列。
+    const styleViewport: PopoverViewportPlacement | undefined = undefined;
     const visualizerTunings = useVisualizerTunings();
     const lyricsFontScale = useTypographySettingsStore(state => state.lyricsFontScale);
     const pictureLook = useMemo<LyricPreviewLook>(() => ({ visualizerTunings, lyricsFontScale }), [visualizerTunings, lyricsFontScale]);
