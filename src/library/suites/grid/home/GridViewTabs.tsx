@@ -42,15 +42,60 @@ type GridViewTabsProps = {
 
 const SPRING = { type: 'spring', stiffness: 460, damping: 36, mass: 0.9 } as const;
 
+// 第 32 期「图案切换」(ag-motifs) 原版配色：与圆盘光丝同一套琥珀金（gold 调色板）。
+const GOLD = {
+    rgb: '255 134 43',
+    accent: '#ffa964',
+    light: '#ffd5a0',
+} as const;
+
 export const GridViewTabs: React.FC<GridViewTabsProps> = ({ tabs, isDaylight, onOpenMap, mapLabel, mapIcon, ponderId, label: groupLabel, trailing }) => {
     // Scoped per instance so two grids never share one sliding highlight.
     const highlightId = useId();
     const calm = useReducedMotionFor('uiMicroMotion');
     const transition = calm ? { duration: 0 } : SPRING;
-    const chrome = gridChromeClassesFor(isDaylight);
+
+    // 浅色主题：浅磨砂胶囊 + 淡金发光片；深色主题：深黑底 + 琥珀光晕（照原版 ag-motifs）。
+    const skin = isDaylight
+        ? {
+            pillBackground: `radial-gradient(ellipse 80% 100% at 50% 50%, rgb(${GOLD.rgb} / .16), transparent 72%), rgba(15,10,6,0.06)`,
+            pillShadow: '0 1px 2px rgba(60, 30, 10, 0.08)',
+            strongText: 'text-black/85',
+            softText: 'text-black/55',
+            mapText: 'text-black/55 hover:text-black',
+            divider: 'bg-black/10',
+            glowBackground: `linear-gradient(134deg,#ffffffb8,#ffffff70), radial-gradient(ellipse at 50% 100%, rgb(${GOLD.rgb} / .62), transparent 74%)`,
+            glowShadow: 'inset 0 1px 1px #ffffffcc, 0 1px 3px rgba(60, 30, 10, 0.12)',
+            flowBackground: `radial-gradient(ellipse 30% 80% at 50% 50%, rgb(255 213 160 / .5), transparent 70%), radial-gradient(ellipse 70% 95% at 50% 50%, rgb(${GOLD.rgb} / .62), transparent 70%)`,
+        }
+        : {
+            pillBackground: `radial-gradient(ellipse 72% 88% at 77% 99%, rgb(${GOLD.rgb} / .76), transparent 77%), radial-gradient(ellipse at 92% 8%, rgb(${GOLD.rgb} / .15), transparent 52%), #09070b`,
+            pillShadow: `inset 1px 1px 2px rgb(255 230 245 / .24), inset 0 0 20px #ffffff10, 0 8px 27px -12px rgb(${GOLD.rgb} / .6)`,
+            strongText: 'text-white',
+            softText: 'text-white/65',
+            mapText: 'text-white/65 hover:text-white',
+            divider: 'bg-white/15',
+            glowBackground: `linear-gradient(134deg,#ffffff1e,#ffffff0b), radial-gradient(ellipse at 50% 100%, rgb(${GOLD.rgb} / .39), transparent 74%)`,
+            glowShadow: 'inset 0 1px 1px #ffffff25, inset 0 0 1.5px #fff6, 0 2px 9px #09000833',
+            flowBackground: `radial-gradient(ellipse 45% 95% at 50% 50%, rgb(${GOLD.rgb} / .5), transparent 70%)`,
+        };
 
     return (
-        <div data-folia-grid-tabs="true" className={`pointer-events-auto flex h-7 items-center rounded-full p-0.5 backdrop-blur-md ${chrome.pill}`}>
+        <div
+            data-folia-grid-tabs="true"
+            className="pointer-events-auto relative flex h-7 items-center overflow-hidden rounded-full p-0.5 backdrop-blur-md"
+            style={{
+                background: skin.pillBackground,
+                boxShadow: skin.pillShadow,
+            }}
+        >
+            {!calm && (
+                <span
+                    aria-hidden="true"
+                    className="folia-tabs-gold-flow pointer-events-none absolute inset-0 rounded-full"
+                    style={{ background: skin.flowBackground }}
+                />
+            )}
             {onOpenMap && (
                 <button
                     type="button"
@@ -58,13 +103,13 @@ export const GridViewTabs: React.FC<GridViewTabsProps> = ({ tabs, isDaylight, on
                         event.currentTarget.blur();
                         onOpenMap();
                     }}
-                    className={`flex h-6 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors ${chrome.softText}`}
+                    className={`flex h-6 items-center gap-1.5 rounded-full border-0 bg-transparent px-3 text-xs font-medium transition-colors ${skin.mapText}`}
                 >
                     {mapIcon}
                     <span className="whitespace-nowrap">{mapLabel}</span>
                 </button>
             )}
-            {onOpenMap && tabs.length > 0 && <span aria-hidden="true" className={`mx-1 h-3.5 w-px ${chrome.divider}`} />}
+            {onOpenMap && tabs.length > 0 && <span aria-hidden="true" className={`mx-1 h-3.5 w-px ${skin.divider}`} />}
             {tabs.length > 0 && (
                 <div role="tablist" aria-label={groupLabel} data-folia-grid-tab-list="true" data-ponder={ponderId} className="flex items-center">
                     {tabs.map(tab => {
@@ -88,18 +133,30 @@ export const GridViewTabs: React.FC<GridViewTabsProps> = ({ tabs, isDaylight, on
                                 onClick={() => {
                                     if (!tab.active) tab.onClick();
                                 }}
-                                className={`relative flex h-6 items-center gap-1.5 rounded-full text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+                                className={`relative flex h-6 items-center gap-1.5 rounded-full border-0 bg-transparent text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
                                     showLabel ? 'px-3' : 'w-7 justify-center'
-                                } ${tab.active ? chrome.strongText : chrome.softText}`}
+                                } ${tab.active ? skin.strongText : skin.softText}`}
                             >
                                 {tab.active && (
                                     <motion.span
                                         layoutId={highlightId}
                                         transition={transition}
-                                        className={`absolute inset-0 rounded-full ${chrome.activePill}`}
+                                        aria-hidden="true"
+                                        className="absolute inset-y-[15%] inset-x-[3%] rounded-full"
+                                        style={{
+                                            background: skin.glowBackground,
+                                            boxShadow: skin.glowShadow,
+                                        }}
                                     />
                                 )}
-                                {tab.icon && <span className="relative flex shrink-0 items-center">{tab.icon}</span>}
+                                {tab.icon && (
+                                    <span
+                                        className="relative flex shrink-0 items-center"
+                                        style={tab.active ? { filter: `drop-shadow(0 0 6px ${GOLD.accent})` } : undefined}
+                                    >
+                                        {tab.icon}
+                                    </span>
+                                )}
                                 {showLabel && (
                                     <motion.span
                                         initial={calm || !tab.active ? false : { opacity: 0 }}
@@ -115,7 +172,7 @@ export const GridViewTabs: React.FC<GridViewTabsProps> = ({ tabs, isDaylight, on
                     })}
                 </div>
             )}
-            {trailing && <span aria-hidden="true" className={`mx-1 h-3.5 w-px ${chrome.divider}`} />}
+            {trailing && <span aria-hidden="true" className={`mx-1 h-3.5 w-px ${skin.divider}`} />}
             {trailing}
         </div>
     );

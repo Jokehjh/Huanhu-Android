@@ -34,7 +34,8 @@ export const buildFoliaHomeGroups = (
             playlistId: playlist.id,
             // 曲库里已经找不到的本地歌不算（看得到的只有摘要里记着的那一段；读歌单列表时这些条目本来也会被修掉）。
             trackCount: playlist.entryCount - (headSongIds.length - playlistSongs.length),
-            description: playlist.isFavorite ? t('localMusic.favoritePlaylist') : t('home.foliaPlaylist'),
+            // 副标是类型词（「幻湖歌单」），和普通歌单一致；标题仍是「我喜欢的音乐」，两行不再同文重复。
+            description: t('home.foliaPlaylist'),
             isVirtual: playlist.isFavorite,
         };
     });

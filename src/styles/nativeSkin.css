@@ -131,13 +131,14 @@ html[data-jk-native='true'] [data-ponder='sign-in'] {
 
 /* ------------------------------------------------------------------ controls */
 
-/* Toggle: 44 × 26 well track, white knob, amber when on. */
-html[data-jk-native='true'] .st-window button[role='switch'] {
+/* Toggle: 44 × 26 well track, white knob, amber when on.
+   果冻弹跳开关（data-jelly-switch）自带 Canvas 绘制轨道与球体，尺寸/背景不由这套原生皮肤规则接管。 */
+html[data-jk-native='true'] .st-window button[role='switch']:not([data-jelly-switch]) {
     width: 44px !important;
     height: 26px !important;
 }
 
-html[data-jk-native='true'] .st-window button[role='switch'][aria-checked='true'] {
+html[data-jk-native='true'] .st-window button[role='switch']:not([data-jelly-switch])[aria-checked='true'] {
     background-color: var(--jk-amber) !important;
 }
 
@@ -377,9 +378,17 @@ html[data-jk-native='true'] .bravais-wall {
 
 /* ------------------------------------------------------------------ dialogs */
 
-/* First-run prompts and small dialogs: the same glass sheet as settings, one glow button. */
-html[data-jk-native='true'] .fixed.inset-0.z-\[200\] {
+/* First-run prompts and small dialogs: the same glass sheet as settings, one glow button.
+   Sheet 浮层除外：它的压暗与毛玻璃由内层 scrim（[data-folia-scrim]）承担，随面板退出瞬时透明；
+   若把背景/blur 挂在随外层容器一起延后卸载的根节点上，真机 WebView 会残留一层压暗毛玻璃。 */
+html[data-jk-native='true'] .fixed.inset-0.z-\[200\]:not([data-folia-themed-overlay]) {
     background: var(--jk-scrim) !important;
+    backdrop-filter: blur(10px) saturate(1.1);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+}
+
+html[data-jk-native='true'] [data-folia-scrim] {
+    background-color: var(--jk-scrim);
     backdrop-filter: blur(10px) saturate(1.1);
     -webkit-backdrop-filter: blur(10px) saturate(1.1);
 }
@@ -900,6 +909,6 @@ html[data-jk-native='true'] .st-window [data-st-segmented] button[aria-pressed='
 }
 
 /* 开关：关着时的轨道别再压到看不见。 */
-html[data-jk-native='true'][data-native-surface='dark'] .st-window button[role='switch'][aria-checked='false'] {
+html[data-jk-native='true'][data-native-surface='dark'] .st-window button[role='switch']:not([data-jelly-switch])[aria-checked='false'] {
     background: #3a3944 !important;
 }

@@ -13,8 +13,8 @@ import StudioWindow from '../../shared/StudioWindow';
 import { visualizersRegistry } from '@/mods/folium/registries/visualizers';
 import { useFoliumRegistryEntries } from '@/mods/runtime/registry';
 import { colorWithAlpha } from '../../../utils/colorMix';
-import { type PreviewPlaceholderId } from '../PreviewPlaceholder';
 import { VISUALIZER_REGISTRY, getVisualizerModeLabel, getVisualizerRegistryEntry } from '../registry';
+import { isHiddenVisualizerMode } from '../hiddenModes';
 import VisPlaygroundPreviewHotspots, { type VisPlaygroundEditSection, type VisPlaygroundHotspotSection } from './VisPlaygroundPreviewHotspots';
 import VisPlaygroundSampleStage, { SampleBox } from './VisPlaygroundSampleStage';
 import VisPlaygroundSettingsPanel from './VisPlaygroundSettingsPanel';
@@ -25,7 +25,6 @@ import type { VisualizerBackgroundActions, VisualizerBackgroundConfig } from '..
 import { LyricPreviewProvider, type LyricPreviewLook } from '../preview/LyricPreviewContext';
 import { drawLyricStyleChoice, RANDOM_VISUALIZER_CHOICE, selectLyricStyleChoice } from '../random/lyricStyleChoices';
 import { usePreviewClock } from '../preview/usePreviewClock';
-import PreviewSourceSwitch, { type PreviewSource } from '../preview/PreviewSourceSwitch';
 import { useLivePreviewFeed } from '../preview/useLivePreviewFeed';
 import { useStillClockPulse } from '../preview/stillClockPulse';
 import { DEFAULT_SUBTITLE_OVERLAY_LAYOUT } from '../../../utils/lyrics/subtitleOverlayLayout';
@@ -181,18 +180,16 @@ const VisPlayground: React.FC<VisPlaygroundProps> = ({
         ?? (showSubtitleTranslation ? 'translation' : 'none');
     const { t } = useTranslation();
     const backgroundOpacity = backgroundConfig?.common?.opacity ?? 0.75;
-    const [previewPlaceholderId, setPreviewPlaceholderId] = useState<PreviewPlaceholderId>('default');
     const [isPreviewPaused, setIsPreviewPaused] = useState(false);
-    const [previewSource, setPreviewSource] = useState<PreviewSource>('builtin');
     const previewBoxRef = useRef<HTMLDivElement>(null);
-    // What the player shows now, when the sample is set aside for it; null while it has no lyrics.
-    const livePreview = useLivePreviewFeed({ enabled: previewSource === 'live', paused: isPreviewPaused, stageRef: previewBoxRef });
+    // 预览始终跟随正在播放的实时内容，不再提供内置示例切回；没在播放时画面不喂示例歌词。
+    const livePreview = useLivePreviewFeed({ enabled: true, paused: isPreviewPaused, stageRef: previewBoxRef });
     const live = livePreview.content;
     // The small pictures still use the sample's clock while the big preview shows the live picture.
-    const previewClock = usePreviewClock({ mode: visualizerMode, placeholderId: previewPlaceholderId, paused: isPreviewPaused });
+    const previewClock = usePreviewClock({ mode: visualizerMode, placeholderId: 'default', paused: isPreviewPaused });
     const previewPlaceholder = previewClock.placeholder;
     // The sample, paused, has no change of time for a style mounted anew (a switch from the live picture).
-    useStillClockPulse({ time: previewClock.currentTime, still: isPreviewPaused && live === null, boxRef: previewBoxRef, restartKey: previewSource });
+    useStillClockPulse({ time: previewClock.currentTime, still: isPreviewPaused && live === null, boxRef: previewBoxRef, restartKey: 'live' });
     const shown = live
         ? {
             key: 'live',
@@ -207,20 +204,17 @@ const VisPlayground: React.FC<VisPlaygroundProps> = ({
             seed: live.seed,
         }
         : {
-            key: previewPlaceholderId,
+            key: 'empty',
             currentTime: previewClock.currentTime,
             audioPower: previewClock.audioPower,
             audioBands: previewClock.audioBands,
             duration: previewPlaceholder.loopDuration,
-            currentLineIndex: previewClock.currentLineIndex,
-            lines: previewPlaceholder.lines,
-            // The sample song is only a playback clock for the style: its title/artist are not shown
-            // on the preview card, so the card shows the animation style alone.
+            currentLineIndex: -1,
+            // No built-in sample poem: when nothing is playing, the preview shows the style's animation alone.
+            lines: [],
             songTitle: '',
-            coverUrl: previewPlaceholder.coverUrl,
-            // One seed per sample song, as the player's is the song's: a seed that changed
-            // with the style would lay the background out again on every switch.
-            seed: `vis-playground-${previewPlaceholderId}`,
+            coverUrl: undefined,
+            seed: 'vis-playground-default',
         };
     const [fontPickerTarget, setFontPickerTarget] = useState<'lyrics' | 'subtitle' | 'none'>('none');
     const [draftBackgroundOpacity, setDraftBackgroundOpacity] = useState(backgroundOpacity);
@@ -290,7 +284,7 @@ const VisPlayground: React.FC<VisPlaygroundProps> = ({
     const foliumVisualizerEntries = useFoliumRegistryEntries(visualizersRegistry);
     const modeOptions = useMemo(() => (
         [
-            ...VISUALIZER_REGISTRY.map(entry => ({
+            ...VISUALIZER_REGISTRY.filter(entry => !isHiddenVisualizerMode(entry.mode)).map(entry => ({
                 label: getVisualizerModeLabel(entry.mode, t),
                 value: entry.mode,
             })),
@@ -482,6 +476,25 @@ const VisPlayground: React.FC<VisPlaygroundProps> = ({
         ...tuningDrafts.backgroundActions,
     };
 
+    // 实时预览恒开、不可切回内置示例：标题栏只保留一个静态「实时」标签，右侧是暂停/播放钮。
+    const headerActions = (
+        <div className="flex items-center gap-2">
+            <span className="st-t-fast inline-flex h-8 shrink-0 items-center rounded-full bg-white/90 px-3 text-xs font-medium text-black">
+                {t('options.previewSourceLive')}
+            </span>
+            <Tooltip text={t(isPreviewPaused ? 'options.resumePreview' : 'options.pausePreview')} className="inline-flex">
+                <button
+                    type="button"
+                    onClick={() => setIsPreviewPaused(previous => !previous)}
+                    aria-label={t(isPreviewPaused ? 'options.resumePreview' : 'options.pausePreview')}
+                    className="st-t-fast grid h-8 w-8 shrink-0 place-items-center rounded-full bg-black/45 text-white transition-colors hover:bg-black/65"
+                >
+                    {isPreviewPaused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
+                </button>
+            </Tooltip>
+        </div>
+    );
+
     const stage = (
         <>
             {/* The sample always shows the theme being previewed, whatever the window's own colours. */}
@@ -546,17 +559,6 @@ const VisPlayground: React.FC<VisPlaygroundProps> = ({
                     theme={previewTheme}
                     labels={hotspotLabels}
                 />
-                <PreviewSourceSwitch value={previewSource} onChange={setPreviewSource} liveEmpty={previewSource === 'live' && live === null} />
-                <Tooltip text={t(isPreviewPaused ? 'options.resumePreview' : 'options.pausePreview')} className="absolute right-3 top-3 z-40 inline-flex">
-                    <button
-                        type="button"
-                        onClick={() => setIsPreviewPaused(previous => !previous)}
-                        aria-label={t(isPreviewPaused ? 'options.resumePreview' : 'options.pausePreview')}
-                        className="st-t-fast grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white transition-colors hover:bg-black/65"
-                    >
-                        {isPreviewPaused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
-                    </button>
-                </Tooltip>
             </SampleBox>
             <div className="flex shrink-0 flex-col">
                 <h3 className="mb-2 flex min-h-6 items-center px-1 text-[13px] font-semibold leading-5 text-[color:var(--st-t2)]">
@@ -568,6 +570,8 @@ const VisPlayground: React.FC<VisPlaygroundProps> = ({
                     options={modeOptions}
                     picture={drawLyricStyleChoice}
                     columns={isWideWindow ? SHELF_COLUMNS.wide : SHELF_COLUMNS.narrow}
+                    direction="horizontal"
+                    tileWidth={104}
                     onChange={mode => {
                         selectLyricStyleChoice(mode, next => onVisualizerModeChange?.(next));
                         setActiveEditSection('visualizer');
@@ -594,12 +598,6 @@ const VisPlayground: React.FC<VisPlaygroundProps> = ({
             rangeInputClass={rangeInputClass}
             backgroundConfig={draftBackgroundConfig}
             backgroundActions={draftBackgroundActions}
-            previewPlaceholderId={previewPlaceholderId}
-            previewPlaceholderOptions={[
-                { value: 'default', label: t('options.previewTextDefault') },
-                { value: 'reserved', label: t('options.previewTextReserved') },
-            ]}
-            onPreviewPlaceholderChange={setPreviewPlaceholderId}
             visualizerOpacity={draftVisualizerOpacity}
             onVisualizerOpacityChange={handleVisualizerOpacityDraft}
             fontStyleValue={customFontFamily ? 'custom' : fontStyle}
@@ -675,6 +673,7 @@ const VisPlayground: React.FC<VisPlaygroundProps> = ({
                 theme={baseTheme}
                 ponderId="vis-playground"
                 stage={stage}
+                actions={headerActions}
                 over={fontPicker}
                 onOverClose={() => setFontPickerTarget('none')}
             >

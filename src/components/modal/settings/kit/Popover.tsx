@@ -58,11 +58,13 @@ type PopoverProps = {
     'aria-label'?: string;
     /** For the layer itself: its padding, a larger radius. */
     className?: string;
+    /** 锁定纵向滚动：横向单行网格的浮层只左右滑，不出现纵向滚动条、不上下滚。 */
+    lockY?: boolean;
     children: React.ReactNode;
 };
 
 export const Popover: React.FC<PopoverProps> = ({
-    anchorRef, open, onClose, side = 'under', align = 'start', fill = false, viewport, focusRef, className = '', children, ...naming
+    anchorRef, open, onClose, side = 'under', align = 'start', fill = false, viewport, focusRef, className = '', lockY = false, children, ...naming
 }) => {
     const layerRef = useRef<HTMLDivElement>(null);
     const onCloseRef = useRef(onClose);
@@ -128,13 +130,18 @@ export const Popover: React.FC<PopoverProps> = ({
 
         const close = () => onCloseRef.current();
         const anchorHit = (node: Node | null | undefined) => Boolean(anchor && node && anchor.contains(node));
+        // 点到页面固定的返回钮（左上角那颗）时，不算点到浮层外面：这一下是要走返回阶梯，
+        // 浮层应先被返回阶梯按层级收起，而不是失焦/外部点击先把它关掉、连带外层面板一起退掉。
+        const hitsBackButton = (node: Node | null | undefined) => Boolean(
+            node && (node as Element).closest?.('[data-folia-back-button="true"]'),
+        );
         const closeOnPress = (event: PointerEvent) => {
             const target = event.target as Node;
-            if (!layer.contains(target) && !anchorHit(target)) close();
+            if (!layer.contains(target) && !anchorHit(target) && !hitsBackButton(target)) close();
         };
         const closeWhenFocusLeaves = (event: FocusEvent) => {
             const next = event.relatedTarget as Node | null;
-            if (!layer.contains(next) && !anchorHit(next)) close();
+            if (!layer.contains(next) && !anchorHit(next) && !hitsBackButton(next)) close();
         };
         // The layer does not follow its anchor: a scroll that moves the anchor takes it down.
         const closeOnScroll = (event: Event) => {
@@ -201,7 +208,7 @@ export const Popover: React.FC<PopoverProps> = ({
                 // It holds focus without a mark of its own.
                 outline: 'none',
             }}
-            className={`st-pop st-scroll ${isViewport ? 'fixed z-[90]' : 'absolute z-30'} flex flex-col overflow-y-auto overscroll-contain rounded-[10px] bg-[var(--st-menu)] text-[color:var(--st-t1)] shadow-[0_14px_36px_rgba(0,0,0,0.34),0_0_0_1px_var(--st-line2)] ${isViewport ? '' : fill ? '' : 'w-max max-w-[calc(100%-16px)] '}${className}`}
+            className={`st-pop st-scroll ${isViewport ? 'fixed z-[90]' : 'absolute z-30'} flex flex-col ${lockY ? 'overflow-y-hidden' : 'overflow-y-auto'} overscroll-contain rounded-[10px] bg-[var(--st-menu)] text-[color:var(--st-t1)] shadow-[0_14px_36px_rgba(0,0,0,0.34),0_0_0_1px_var(--st-line2)] ${isViewport ? '' : fill ? '' : 'w-max max-w-[calc(100%-16px)] '}${className}`}
         >
             {children}
         </div>,

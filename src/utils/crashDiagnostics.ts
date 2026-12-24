@@ -14,7 +14,7 @@ export type CrashDiagnosticEntry = {
 };
 
 const STORAGE_KEY = 'foliaCrashDiagnosticsV1';
-const MAX_LOCAL_RECORDS = 20;
+const MAX_LOCAL_RECORDS = 30;
 const MAX_STACK_CHARS = 12_000;
 let installed = false;
 let lastFingerprint = '';

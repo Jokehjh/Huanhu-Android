@@ -13,13 +13,13 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     lyricsRenderer: { section: 'appearance' },
     themePresets: { section: 'appearance' },
 
-    // pages/PlayerPage
-    playbackEntryView: { section: 'player' },
-    latticeSettings: { section: 'player' },
-    bottomUiSettings: { section: 'player' },
-    stageTrackPill: { section: 'player' },
-    videoLayerSettings: { section: 'player' },
-    labPlayerUi: { section: 'player' },
+    // pages/PlaybackPage: entry view, lattice poster tint, and the behind-lyrics video layer.
+    playbackEntryView: { section: 'playback' },
+    latticeSettings: { section: 'playback' },
+    videoLayerSettings: { section: 'playback' },
+    // pages/PlayerPage, merged onto the appearance screen with pages/HomePage.
+    bottomUiSettings: { section: 'appearance' },
+    labPlayerUi: { section: 'appearance' },
 
     // pages/HomePage, on the same screen as pages/AppearancePage now; the library UI is drawn only
     // where there is more than one to choose from, and the Bravais group only while bravais is the one in effect.
@@ -30,15 +30,15 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     rememberHomeCardPosition: { section: 'appearance' },
     gridViewCardSettings: { section: 'appearance' },
 
-    // pages/LyricsPage, on the same screen as pages/PlaybackPage now
-    localLyricFormatOrder: { section: 'playback' },
+    // pages/LyricsPage, on its own category now
+    localLyricFormatOrder: { section: 'lyrics' },
 
     // pages/PlaybackPage, pages/LyricsPage, and the listening report on pages/IntegrationPage
     queueSettings: { section: 'playback' },
     transitionSettings: { section: 'playback' },
     replayGainSettings: { section: 'playback' },
     audioOutputSettings: { section: 'playback' },
-    lyrics: { section: 'playback' },
+    lyrics: { section: 'lyrics' },
     scrobbleSettings: { section: 'integration' },
 
     // pages/hifi/ on pages/PlaybackPage (desktop app only); the mpv output group only while mpv is the engine.
@@ -63,7 +63,8 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     discordRichPresence: { section: 'integration' },
     obsBrowserSource: { section: 'integration' },
     lyricApi: { section: 'integration' },
-    stageMode: { section: 'integration' },
+    // 舞台模式、透明背景与安卓外壳开关归到「高级」分类。
+    stageMode: { section: 'sources' },
 
     // pages/GeneralPage (the watch on the imported folders), and the sync server on pages/IntegrationPage
     localLibraryWatch: { section: 'general' },
@@ -80,12 +81,8 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     remoteLyrics: { section: 'remote' },
     alphaVideoExport: { section: 'remote' },
 
-    // pages/GraphicsPage, on the same screen as pages/PlayerPage now; the render GPU row only in the
-    // Windows desktop app.
-    graphicsPerformance: { section: 'player' },
-    graphicsMotion: { section: 'player' },
-    gpuPreference: { section: 'player' },
-    lyricRenderScale: { section: 'player' },
+    // pages/GraphicsPage 并入「高级」合并页：桌面代表 sources、安卓代表 developer，两端分组不同，
+    // 这里不登记锚点归属，避免按单一 section 判定把整组藏掉。
 
     // pages/SourcesPage (desktop app only)
     sourceList: { section: 'sources' },

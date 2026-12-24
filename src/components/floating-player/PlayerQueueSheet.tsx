@@ -414,6 +414,7 @@ const PlayerQueueSheet: React.FC<PlayerQueueSheetProps> = ({
             {open && (
                 <motion.div
                     key="player-queue-sheet"
+                    data-folia-keyboard-window="true"
                     className={`pointer-events-auto fixed z-[74] overflow-hidden border shadow-2xl ${
                         narrow ? 'rounded-[20px]' : 'inset-x-3 rounded-[24px]'
                     }`}

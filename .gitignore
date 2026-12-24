@@ -116,3 +116,12 @@ public/nebbia-strokes.json
 .coven/
 # ignore workbuddy
 .workbuddy/
+
+# 本地一次性 playwright 调试/截图脚本与探针，不入库
+diag*.mjs
+shots.mjs
+silktest.mjs
+t3.mjs
+dev/probes/settingsReorg.probe.tsx
+dev/probes/jellySwitch.probe.tsx
+test/component/settingsReorg.spec.ts

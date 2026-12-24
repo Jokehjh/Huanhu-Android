@@ -7,6 +7,7 @@ import { useVisualizerSettingsStore } from '../../../stores/useVisualizerSetting
 import { setStatusMessage } from '../../../stores/useStatusMessageStore';
 import { pickRandomVisualizerMode } from '../../../utils/randomVisualizerModes';
 import { getVisualizerModeLabel, VISUALIZER_REGISTRY } from '../registry';
+import { isHiddenVisualizerMode } from '../hiddenModes';
 
 // src/components/visualizer/random/useRandomPool.ts
 // The random pool as its two pickers show it (the lyric style window's page and the player panel's
@@ -14,6 +15,7 @@ import { getVisualizerModeLabel, VISUALIZER_REGISTRY } from '../registry';
 // Also the panel's other chip: drawing another style from the pool for the song that is playing.
 
 const BUILTIN_MODES = new Set<string>(BUILTIN_VISUALIZER_MODES);
+const VISIBLE_BUILTIN_MODES = BUILTIN_VISUALIZER_MODES.filter(mode => !isHiddenVisualizerMode(mode));
 
 export const useRandomPool = () => {
     const { t } = useTranslation();
@@ -25,10 +27,10 @@ export const useRandomPool = () => {
     })));
     const options = useMemo(() => (
         VISUALIZER_REGISTRY
-            .filter(entry => BUILTIN_MODES.has(entry.mode))
+            .filter(entry => BUILTIN_MODES.has(entry.mode) && !isHiddenVisualizerMode(entry.mode))
             .map(entry => ({ value: entry.mode, label: getVisualizerModeLabel(entry.mode, t) }))
     ), [t]);
-    const allOn = modes.length === BUILTIN_VISUALIZER_MODES.length;
+    const allOn = modes.length === VISIBLE_BUILTIN_MODES.length;
 
     return {
         options,
@@ -42,10 +44,10 @@ export const useRandomPool = () => {
          */
         selectAll: (grid?: HTMLElement | null) => {
             grid?.querySelector<HTMLElement>('[data-value][tabindex="0"]')?.focus();
-            setModes(BUILTIN_VISUALIZER_MODES);
+            setModes(VISIBLE_BUILTIN_MODES);
         },
         /** 「已选 5/14」 */
-        countLabel: t('options.randomPoolCount', { selected: modes.length, total: BUILTIN_VISUALIZER_MODES.length }),
+        countLabel: t('options.randomPoolCount', { selected: modes.length, total: VISIBLE_BUILTIN_MODES.length }),
         /** The style this song drew. */
         currentLabel: getVisualizerModeLabel(mode, t),
         /** Said when the last style that is on is pressed: the pool keeps one at least. */

@@ -1,13 +1,15 @@
 import type { VisualizerMode } from '../types';
-import { BUILTIN_VISUALIZER_MODES } from '../types/visualizerModes';
+import { BUILTIN_VISUALIZER_MODES, isHiddenVisualizerMode } from '../types/visualizerModes';
 
 // The built-in styles eligible for per-song random selection; no renderer or tuning state lives here.
 export type RandomVisualizerMode = typeof BUILTIN_VISUALIZER_MODES[number];
 
+const VISIBLE_BUILTIN_MODES = BUILTIN_VISUALIZER_MODES.filter(mode => !isHiddenVisualizerMode(mode));
+
 export const normalizeRandomVisualizerModes = (value: unknown): RandomVisualizerMode[] => {
     const selected = new Set(Array.isArray(value) ? value : []);
-    const modes = BUILTIN_VISUALIZER_MODES.filter(mode => selected.has(mode));
-    return modes.length > 0 ? modes : [...BUILTIN_VISUALIZER_MODES];
+    const modes = BUILTIN_VISUALIZER_MODES.filter(mode => selected.has(mode) && !isHiddenVisualizerMode(mode));
+    return modes.length > 0 ? modes : [...VISIBLE_BUILTIN_MODES];
 };
 
 /** Picks within the saved selection, excluding the current style whenever another choice exists. */

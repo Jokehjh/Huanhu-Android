@@ -75,7 +75,8 @@ export const buildOnlineRadioCards = (
             id: PERSONAL_FM_CARD_ID,
             name: t('home.personalFm'),
             coverUrl: feed.personalFmCoverUrl,
-            description: t('home.personalFm'),
+            // 副标是类型词（「电台」），与标题不再同文重复；有 FM 模式标签时由 L106 覆盖。
+            description: t('home.radio'),
             isFm: true,
         }]),
         ...(feed.supportsDailySongs === false ? [] : [{

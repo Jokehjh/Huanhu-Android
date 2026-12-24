@@ -44,27 +44,44 @@ export const HomeCardStylePicture: React.FC<{ style: 'image' | 'card' }> = ({ st
     </span>
 );
 
-/** Twelve posters on a five by three wall; the second one is the large poster in focus. */
-const WALL_TILES = Array.from({ length: 12 }, (_, index) => SAMPLE_COVERS[(index * 3 + 1) % SAMPLE_COVERS.length]);
+/** 电台墙示意：五张竖向封面卡横向错落叠放，中间那张最大最实，两边依次变小变淡。 */
+const RADIO_CARDS = [
+    { w: 17, h: 25, opacity: 0.35 },
+    { w: 23, h: 33, opacity: 0.65 },
+    { w: 29, h: 42, opacity: 1 },
+    { w: 23, h: 33, opacity: 0.65 },
+    { w: 17, h: 25, opacity: 0.35 },
+];
 
 /**
- * Where play lands: 'player' is the lyric lines with the line being sung bright and the progress
- * bar under them; 'lattice' is the queue collage, a wall of covers.
+ * Where play lands: 'player' is a lyric-line card with the line being sung bright;
+ * 'lattice' is the radio wall, a staggered row of cover cards with the focused one centred.
  */
 export const EntryViewPicture: React.FC<{ view: 'player' | 'lattice' }> = ({ view }) => (
     view === 'player' ? (
-        <span className="flex h-full flex-col justify-center gap-[5px] px-3.5 pb-2">
-            <span className="h-[3px] w-2/5 rounded-full bg-[var(--st-t1)] opacity-30" />
-            <span className="h-1 w-3/4 rounded-full bg-[var(--st-t1)]" />
-            <span className="h-[3px] w-1/2 rounded-full bg-[var(--st-t1)] opacity-30" />
-            <span className="absolute inset-x-3.5 bottom-2.5 h-0.5 rounded-full bg-[var(--st-track)]">
-                <span className="block h-full w-1/3 rounded-full bg-[var(--st-t2)]" />
+        <span className="flex h-full items-center justify-center px-3">
+            <span className="flex h-4/5 w-full flex-col justify-center gap-[5px] rounded-[6px] bg-[var(--st-card)] px-3 shadow-[inset_0_0_0_1px_var(--st-line)]">
+                <span className="h-[3px] w-2/5 rounded-full bg-[var(--st-t2)]" />
+                <span className="h-1 w-3/4 rounded-full bg-[var(--st-t1)]" />
+                <span className="h-[3px] w-1/2 rounded-full bg-[var(--st-t2)]" />
+                <span className="h-[3px] w-3/5 rounded-full bg-[var(--st-t2)]" />
             </span>
         </span>
     ) : (
-        <span className="grid h-full grid-cols-5 grid-rows-3 gap-0.5">
-            {WALL_TILES.map((color, index) => (
-                <span key={index} className={index === 1 ? 'col-span-2 row-span-2' : undefined} style={{ background: color }} />
+        <span className="flex h-full w-full items-center justify-center">
+            {RADIO_CARDS.map((card, index) => (
+                <span
+                    key={index}
+                    className="shrink-0 rounded-[4px] shadow-[0_1px_4px_rgba(0,0,0,0.35)]"
+                    style={{
+                        width: card.w,
+                        height: card.h,
+                        background: SAMPLE_COVERS[(index * 3 + 1) % SAMPLE_COVERS.length],
+                        opacity: card.opacity,
+                        marginLeft: index === 0 ? 0 : -6,
+                        zIndex: 3 - Math.abs(index - 2),
+                    }}
+                />
             ))}
         </span>
     )

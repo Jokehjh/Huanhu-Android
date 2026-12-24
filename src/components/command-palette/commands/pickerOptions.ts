@@ -1,5 +1,6 @@
 import { VISUALIZER_REGISTRY } from '../../visualizer/registry';
 import { VISUALIZER_BACKGROUND_REGISTRY } from '../../visualizer/backgrounds/registry';
+import { isHiddenBackgroundMode, isHiddenVisualizerMode } from '../../visualizer/hiddenModes';
 import type { VisualizerBackgroundMode, VisualizerMode } from '../../../types';
 import type { CommandPaletteCommand, CommandPaletteContext, CommandPaletteMatch } from '../types';
 
@@ -60,7 +61,7 @@ const readModeDescription = (
 
 const buildOptions = (kind: 'visualizer' | 'background', context: CommandPaletteContext): PickerOption[] => (
     kind === 'visualizer'
-        ? VISUALIZER_REGISTRY.map(entry => {
+        ? VISUALIZER_REGISTRY.filter(entry => !isHiddenVisualizerMode(entry.mode)).map(entry => {
             const label = context.shared.t(entry.labelKey, entry.labelFallback);
             return {
                 id: `${PICKER_ID_PREFIX.visualizer}${entry.mode}`,
@@ -70,7 +71,7 @@ const buildOptions = (kind: 'visualizer' | 'background', context: CommandPalette
                 apply: (mode: string, ctx: CommandPaletteContext) => ctx.visualizer.setVisualizerMode(mode as VisualizerMode),
             };
         })
-        : VISUALIZER_BACKGROUND_REGISTRY.map(entry => {
+        : VISUALIZER_BACKGROUND_REGISTRY.filter(entry => !isHiddenBackgroundMode(entry.mode)).map(entry => {
             const label = context.shared.t(entry.labelKey, entry.labelFallback);
             return {
                 id: `${PICKER_ID_PREFIX.background}${entry.mode}`,

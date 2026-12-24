@@ -210,3 +210,37 @@ html[data-jk-native='true'] [data-folia-settings-content] .st-row::before {
 .st-nav-item[aria-current='page']:hover {
     background: color-mix(in srgb, var(--st-accent) 17%, transparent);
 }
+
+/* ---- 设置页顶部横向分类标签：散落胶囊，当前项一抹强调底 ---- */
+.st-top-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    font-size: 13px;
+    line-height: 18px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    color: color-mix(in srgb, var(--text-primary) 62%, transparent);
+    background: var(--st-fill);
+    transition:
+        background-color var(--st-dur-fast) var(--st-ease-standard),
+        color var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.st-top-tab:hover {
+    background: var(--st-fill2);
+    color: var(--st-t1);
+}
+
+.st-top-tab[data-active] {
+    background: color-mix(in srgb, var(--st-accent) 13%, transparent);
+    color: color-mix(in srgb, var(--st-accent) 78%, var(--text-primary));
+    font-weight: 600;
+}
+
+.st-top-tab[data-active]:hover {
+    background: color-mix(in srgb, var(--st-accent) 17%, transparent);
+}

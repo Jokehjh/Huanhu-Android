@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import ConfirmDialog from '../../../shared/ConfirmDialog';
-import { MOTION_SURFACE_IDS, useMotionSettingsStore, type MotionSurfaceId } from '../../../../stores/useMotionSettingsStore';
 import { useDesktopSettingsStore } from '../../../../stores/useDesktopSettingsStore';
 import { usePlayerChromeSettingsStore } from '../../../../stores/usePlayerChromeSettingsStore';
 import { useVisualizerSettingsStore } from '../../../../stores/useVisualizerSettingsStore';
@@ -10,15 +9,14 @@ import type { LyricAntialias } from '../../../../types';
 import { LYRIC_RENDER_SCALES } from '../../../../utils/lyricRenderQuality';
 import { lyricAntialiasChoices, lyricRenderScaleChoices } from '../../../visualizer/renderQuality/LyricRenderQualityRows';
 import { NATIVE_BLUR_SUPPORTED } from '../../../../utils/nativeBlurSupport';
-import { Group, Link, Reveal, Row, Segmented, Toggle, option, useSettingsKitTheme, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
+import { Group, Link, Row, Segmented, Toggle, option, useSettingsKitTheme, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 import { GpuPreferenceRow } from './graphics/GpuPreferenceRow';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/GraphicsPage.tsx
 // The 动画与性能 page: what trades picture for smoothness or works around a renderer problem
-// (static mode, the home background, native blur, the frame-rate cap, the lyric canvas resolution and
-// anti-aliasing every canvas / WebGL lyric style follows by default, background throttling, the
-// Linux glow fix, the Windows render GPU), and which parts of the interface play reduced motion.
+// (native blur, the lyric canvas resolution and anti-aliasing, background throttling, the
+// Linux glow fix, the Windows render GPU).
 
 /** Docs page behind the "Fix lyric animation freeze on Linux" switch. */
 const CHROMIUM_FD_EXHAUSTION_DOCS_URL = 'https://folia-site.cielaniska.top/guide/chromium-fd-exhaustion';
@@ -30,7 +28,6 @@ const IS_LINUX = typeof navigator !== 'undefined' && navigator.userAgent.toLower
 const IS_WINDOWS_DESKTOP = typeof window !== 'undefined' && window.electron?.platform === 'win32';
 
 const PERFORMANCE: SettingsGroupDef = { id: 'graphicsPerformance', titleKey: 'options.labPerformanceSection' };
-const MOTION: SettingsGroupDef = { id: 'graphicsMotion', titleKey: 'options.reduceMotionSection' };
 
 const O = {
     nativeBlur: option(PERFORMANCE, 'enablePlayerPageNativeBlur', 'options.enablePlayerPageNativeBlur'),
@@ -39,22 +36,10 @@ const O = {
     backgroundThrottling: option(PERFORMANCE, 'backgroundThrottling', 'options.backgroundThrottling', { electronOnly: true }),
     glowFix: option(PERFORMANCE, 'glowBlurQuantize', 'options.glowBlurQuantize'),
     gpuPreference: option(PERFORMANCE, 'gpuPreference', 'options.gpuPreference', { electronOnly: true, available: () => IS_WINDOWS_DESKTOP }),
-    followSystem: option(MOTION, 'reduceMotionFollowSystem', 'options.reduceMotionFollowSystem'),
-};
-
-/** One row per part of the interface whose motion can be reduced, in the store's order. */
-const SURFACE_ROWS: Record<MotionSurfaceId, { option: SettingsOptionDef; hintKey: string }> = {
-    lattice: { option: option(MOTION, 'reduceMotionLattice', 'options.reduceMotionLattice'), hintKey: 'options.reduceMotionLatticeDesc' },
-    transitionOverlay: { option: option(MOTION, 'reduceMotionTransitionOverlay', 'options.reduceMotionTransitionOverlay'), hintKey: 'options.reduceMotionTransitionOverlayDesc' },
-    collectionMorph: { option: option(MOTION, 'reduceMotionCollectionMorph', 'options.reduceMotionCollectionMorph'), hintKey: 'options.reduceMotionCollectionMorphDesc' },
-    monetBackground: { option: option(MOTION, 'reduceMotionMonetBackground', 'options.reduceMotionMonetBackground'), hintKey: 'options.reduceMotionMonetBackgroundDesc' },
-    uiMicroMotion: { option: option(MOTION, 'reduceMotionUiMicroMotion', 'options.reduceMotionUiMicroMotion'), hintKey: 'options.reduceMotionUiMicroMotionDesc' },
-    settingsScroll: { option: option(MOTION, 'reduceMotionSettingsScroll', 'options.reduceMotionSettingsScroll'), hintKey: 'options.reduceMotionSettingsScrollDesc' },
 };
 
 export const OPTIONS: SettingsOptionDef[] = [
     ...Object.values(O).filter(row => row !== O.nativeBlur || !IS_LINUX),
-    ...MOTION_SURFACE_IDS.map(surface => SURFACE_ROWS[surface].option),
 ];
 
 const GraphicsPage: React.FC = () => {
@@ -70,13 +55,6 @@ const GraphicsPage: React.FC = () => {
         setGlowFix: state.handleToggleGlowBlurQuantize,
         renderQuality: state.lyricRenderQuality,
         setRenderQuality: state.handleSetLyricRenderQuality,
-    })));
-    const motion = useMotionSettingsStore(useShallow(state => ({
-        surfaces: state.reducedMotionSurfaces,
-        followSystem: state.followSystemReducedMotion,
-        systemPrefers: state.systemPrefersReducedMotion,
-        setSurface: state.handleToggleReducedMotionSurface,
-        setFollowSystem: state.handleToggleFollowSystemReducedMotion,
     })));
     // Native blur can drop frames on some GPUs, so switching it on asks first.
     const [nativeBlurAsking, setNativeBlurAsking] = useState(false);
@@ -128,21 +106,6 @@ const GraphicsPage: React.FC = () => {
                     <Toggle checked={visualizer.glowFix} onChange={visualizer.setGlowFix} />
                 </Row>
                 {IS_WINDOWS_DESKTOP && <GpuPreferenceRow option={O.gpuPreference} />}
-            </Group>
-
-            <Group def={MOTION}>
-                <Row option={O.followSystem} hint={t('options.reduceMotionFollowSystemDesc')}>
-                    <Toggle checked={motion.followSystem} onChange={motion.setFollowSystem} />
-                </Row>
-                {/* While the system asks for reduced motion and is followed, every row below is reduced whatever its switch says. */}
-                <Reveal when={motion.followSystem && motion.systemPrefers}>
-                    <Row sub notice={t('options.reduceMotionForcedNotice')} />
-                </Reveal>
-                {MOTION_SURFACE_IDS.map(surface => (
-                    <Row key={surface} option={SURFACE_ROWS[surface].option} hint={t(SURFACE_ROWS[surface].hintKey)}>
-                        <Toggle checked={motion.surfaces[surface]} onChange={enabled => motion.setSurface(surface, enabled)} />
-                    </Row>
-                ))}
             </Group>
 
             <ConfirmDialog

@@ -20,7 +20,6 @@ import coverMonet from '../../../../assets/visualizer-covers/cover-monet.jpg';
 import coverPartita from '../../../../assets/visualizer-covers/cover-partita.jpg';
 import coverPendolo from '../../../../assets/visualizer-covers/cover-pendolo.jpg';
 import coverSonnet from '../../../../assets/visualizer-covers/cover-sonnet.jpg';
-import coverStill from '../../../../assets/visualizer-covers/cover-still.jpg';
 import coverTempera from '../../../../assets/visualizer-covers/cover-tempera.jpg';
 import coverTilt from '../../../../assets/visualizer-covers/cover-tilt.jpg';
 
@@ -41,7 +40,6 @@ export const LYRIC_STYLE_COVERS: Readonly<Record<string, string>> = {
     partita: coverPartita,
     pendolo: coverPendolo,
     sonnet: coverSonnet,
-    still: coverStill,
     tempera: coverTempera,
     tilt: coverTilt,
 };

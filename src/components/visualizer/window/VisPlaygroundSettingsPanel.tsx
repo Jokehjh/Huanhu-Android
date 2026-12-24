@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { type Theme, type SubtitleContentMode, type SubtitleOverlayLayout, type VisualizerBackgroundMode, type VisualizerMode } from '../../../types';
-import { Button, Group, PictureGrid, Reveal, Row, Segmented, Select, Tabs, Value, type PictureState } from '../../modal/settings/kit';
+import { Button, Group, PictureGrid, Reveal, Row, Select, Tabs, Value, type PictureState } from '../../modal/settings/kit';
 import type { SettingsGroupDef } from '../../modal/settings/kit';
 import { StudioColumnBody } from '../../shared/StudioWindow';
 import { percent, SliderRow, ToggleRow } from '../panelRows';
@@ -14,7 +14,6 @@ import { FoliumTuningCards, tuningsRegistry } from '@/mods/folium/registries/tun
 import { backgroundsRegistry } from '@/mods/folium/registries/backgrounds';
 import { useFoliumRegistryEntries } from '@/mods/runtime/registry';
 import { useMissingFoliumSelections } from '@/mods/runtime/missingEntries';
-import { type PreviewPlaceholderId } from '../PreviewPlaceholder';
 import type { VisualizerBackgroundActions, VisualizerBackgroundConfig } from '../backgrounds/definition';
 import {
     DEFAULT_VISUALIZER_BACKGROUND_MODE,
@@ -22,6 +21,7 @@ import {
     getVisualizerBackgroundRegistryEntry,
     VISUALIZER_BACKGROUND_REGISTRY,
 } from '../backgrounds/registry';
+import { isHiddenBackgroundMode } from '../hiddenModes';
 import BackgroundPicture from '../preview/BackgroundPicture';
 import { usePlayerChromeSettingsStore } from '../../../stores/usePlayerChromeSettingsStore';
 import SmartBeatSettingsCard from '../SmartBeatSettingsCard';
@@ -59,9 +59,6 @@ interface VisPlaygroundSettingsPanelProps {
     onVisualizerOpacityChange?: (opacity: number) => void;
     backgroundConfig?: VisualizerBackgroundConfig;
     backgroundActions?: VisualizerBackgroundActions;
-    previewPlaceholderId: PreviewPlaceholderId;
-    previewPlaceholderOptions: PresetOption<PreviewPlaceholderId>[];
-    onPreviewPlaceholderChange: (id: PreviewPlaceholderId) => void;
     fontStyleValue: FontChoice;
     fontStyleOptions: PresetOption<FontChoice>[];
     subtitleFontStyleOptions: PresetOption<FontChoice>[];
@@ -154,9 +151,6 @@ const VisPlaygroundSettingsPanel: React.FC<VisPlaygroundSettingsPanelProps> = (p
         onVisualizerOpacityChange,
         backgroundConfig,
         backgroundActions,
-        previewPlaceholderId,
-        previewPlaceholderOptions,
-        onPreviewPlaceholderChange,
         fontStyleValue,
         fontStyleOptions,
         subtitleFontStyleOptions,
@@ -228,7 +222,7 @@ const VisPlaygroundSettingsPanel: React.FC<VisPlaygroundSettingsPanelProps> = (p
     const resolvedBackgroundMode = backgroundConfig?.mode ?? DEFAULT_VISUALIZER_BACKGROUND_MODE;
     const backgroundEntry = getVisualizerBackgroundRegistryEntry(resolvedBackgroundMode);
     const backgroundModeOptions = useMemo(() => (
-        VISUALIZER_BACKGROUND_REGISTRY.map(entry => ({
+        VISUALIZER_BACKGROUND_REGISTRY.filter(entry => !isHiddenBackgroundMode(entry.mode)).map(entry => ({
             value: entry.mode,
             label: getVisualizerBackgroundModeLabel(entry.mode, t),
         }))
@@ -253,7 +247,6 @@ const VisPlaygroundSettingsPanel: React.FC<VisPlaygroundSettingsPanelProps> = (p
             ? (backgroundEntry.resetSettings ? () => backgroundEntry.resetSettings?.(backgroundActions) : undefined)
             : activeSection === 'common'
                 ? () => {
-                    onPreviewPlaceholderChange('default');
                     onResetCommonSettings?.();
                 }
                 : activeSection === 'subtitle'
@@ -345,6 +338,8 @@ const VisPlaygroundSettingsPanel: React.FC<VisPlaygroundSettingsPanelProps> = (p
                                         options={backgroundModeOptions}
                                         picture={drawBackground}
                                         columns={3}
+                                        direction="horizontal"
+                                        tileWidth={128}
                                         onChange={mode => backgroundActions?.onModeChange?.(mode)}
                                         label={t('options.visualizerBackgroundMode')}
                                     />
@@ -370,9 +365,6 @@ const VisPlaygroundSettingsPanel: React.FC<VisPlaygroundSettingsPanelProps> = (p
                     {activeSection === 'common' && (
                         <Group def={COMMON_GROUP} bare>
                             {lyricsFontSizeAutoNoticeKey !== null && <Row notice={t(lyricsFontSizeAutoNoticeKey)} />}
-                            <Row label={t('options.previewText')}>
-                                <Segmented value={previewPlaceholderId} options={previewPlaceholderOptions} onChange={onPreviewPlaceholderChange} />
-                            </Row>
                             <Row
                                 label={t('options.fontFamily')}
                                 below={(

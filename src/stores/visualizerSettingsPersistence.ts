@@ -8,6 +8,8 @@ import {
     DEFAULT_VISUALIZER_MODE,
     isBuiltinVisualizerBackgroundMode,
     isBuiltinVisualizerMode,
+    isHiddenBackgroundMode,
+    isHiddenVisualizerMode,
 } from '../types/visualizerModes';
 import type { StoredTuning } from '../components/visualizer/tuningDefinition';
 import { resolveSmartBeatSettings, type SmartBeatPatch } from '../services/beatFx/smartBeatSettings';
@@ -96,7 +98,7 @@ export const readStoredVisualizerMode = (): VisualizerMode => {
         return 'cadenza';
     }
 
-    return isBuiltinVisualizerMode(saved) ? saved : DEFAULT_VISUALIZER_MODE;
+    return isBuiltinVisualizerMode(saved) && !isHiddenVisualizerMode(saved) ? saved : DEFAULT_VISUALIZER_MODE;
 };
 
 export const readStoredVisualizerFrameRate = (): VisualizerFrameRate => {
@@ -130,7 +132,7 @@ export const readStoredVisualizerBackgroundMode = (): VisualizerBackgroundMode |
 export const resolveVisualizerBackgroundMode = (
     storedMode: VisualizerBackgroundMode | null | undefined,
     _visualizerMode: VisualizerMode,
-): VisualizerBackgroundMode => storedMode ?? DEFAULT_VISUALIZER_BACKGROUND_MODE;
+): VisualizerBackgroundMode => storedMode && !isHiddenBackgroundMode(storedMode) ? storedMode : DEFAULT_VISUALIZER_BACKGROUND_MODE;
 
 export const SMART_BEAT_STORAGE_KEY = 'visualizer_smart_beat';
 

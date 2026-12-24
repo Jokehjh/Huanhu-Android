@@ -4,17 +4,13 @@ import DiscPlayer from '../../floating-player/DiscPlayer';
 import SearchWorkspace from '../search/SearchWorkspace';
 import DevDebugOverlay from '../../DevDebugOverlay';
 import MemoryMonitorWindow from '../../debug/MemoryMonitorWindow';
-import NowPlayingToast from './NowPlayingToast';
 import HifiSignalPathPanel from '../../hifi/HifiSignalPathPanel';
 import PerfCheckOverlay from '../../perfCheck/PerfCheckOverlay';
 import type { AppOverlaysModel } from './buildAppOverlaysModel';
 import { countRender } from '../../../dev/renderCount';
-import { useLatticeControlsStore } from '../../../stores/useLatticeControlsStore';
 import { useBottomDockStore } from '../../../stores/useBottomDockStore';
 import { useBottomLayoutTracking } from '../../../hooks/useBottomLayoutTracking';
-import { useNowPlayingCardLayoutStore } from './now-playing-toast/nowPlayingCardLayoutStore';
 import { useTrackEndCountdownStore, withTrackEndCountdown } from './now-playing-toast/trackEndCountdownStore';
-import { useTransitionBorderCue } from './now-playing-toast/useTransitionBorderCue';
 
 // Centralized app-level overlay renderer so App.tsx does not mount leaf overlays directly.
 type AppOverlaysProps = {
@@ -23,39 +19,23 @@ type AppOverlaysProps = {
 
 const AppOverlays: React.FC<AppOverlaysProps> = ({ model }) => {
     countRender('AppOverlays');
-    const isCurrentSongPosterVisible = useLatticeControlsStore(state => state.isCurrentSongPosterVisible);
-    // 主窗口按宽度在紧凑档和桌面档之间切换（progress-bar v3）。紧凑档里卡片收进胶囊左端，这里不再单独画它；
-    // 拖卡片位置的时候例外（那是给宽屏用的位置，得让人看见卡片才能拖）。
+    // 主窗口按宽度在紧凑档和桌面档之间切换（progress-bar v3）。
     useBottomLayoutTracking();
     const isCompact = useBottomDockStore(state => state.layout === 'compact');
-    const isPositioningCard = useNowPlayingCardLayoutStore(state => state.isPositioning);
     const { searchOverlay, debugOverlay, memoryMonitor } = model;
     // 模型里的 isNextUp 只算混音。普通曲末的倒计时每首歌翻两次，放在 App 里每翻一次整棵重渲染一遍，
-    // 所以在这里读，合进卡片和胶囊拿到的 props；没在倒计时就原样传下去。
+    // 所以在这里读，合进胶囊拿到的 props；没在倒计时就原样传下去。
     const isTrackEndCountdownActive = useTrackEndCountdownStore(state => state.active);
-    const nowPlayingToast = useMemo(
-        () => withTrackEndCountdown(model.nowPlayingToast, isTrackEndCountdownActive),
-        [model.nowPlayingToast, isTrackEndCountdownActive],
-    );
     const floatingControls = useMemo(() => {
         const controls = model.floatingControls;
         const card = withTrackEndCountdown(controls?.card, isTrackEndCountdownActive);
         return controls && card !== controls.card ? { ...controls, card } : controls;
     }, [model.floatingControls, isTrackEndCountdownActive]);
 
-    const showsCapsule = Boolean(floatingControls)
-        && (floatingControls?.currentView !== 'lattice' || !isCurrentSongPosterVisible);
-    // 紧凑档里卡片在胶囊左端；胶囊不在（播放页关掉了进度条、Lattice 上当前歌海报盖着）时卡片退回宽屏的样子，
-    // 不能两边都不画。胶囊在但隐身了（播放页控件自动隐藏、纯歌词页）时，卡片必须在场的几种情况（常驻、
-    // 预告下一首、混音描边）也退回宽屏的样子；限时显示的那次报幕不退，否则每次控件一隐藏卡片就重新弹一次。
-    const transitionCue = useTransitionBorderCue();
-    const cardMustStay = nowPlayingToast !== null && nowPlayingToast !== undefined
-        && (nowPlayingToast.mode === 'always' || nowPlayingToast.isNextUp === true || transitionCue !== null);
+    // 底部圆封面在各视图（含电台墙）常驻：不再因墙上大卡展开而让位隐藏。
+    const showsCapsule = Boolean(floatingControls);
     // 手机档不再画那条长胶囊：右下角只留一颗圆封面，点开才是一张播放卡（DiscPlayer）。
-    // 报幕卡片的去留照旧：紧凑档里由底部那颗东西承载（现在是圆盘），不另外浮一张。
     const usesDiscPlayer = isCompact && showsCapsule;
-    const capsuleCarriesCard = isCompact && showsCapsule && !floatingControls?.hideControlBar
-        && !(floatingControls?.isHidden && cardMustStay);
 
     return (
         <>
@@ -68,8 +48,6 @@ const AppOverlays: React.FC<AppOverlaysProps> = ({ model }) => {
             {floatingControls && showsCapsule && (usesDiscPlayer
                 ? <DiscPlayer {...floatingControls} />
                 : <FloatingPlayerControls {...floatingControls} />)}
-
-            {nowPlayingToast && (!capsuleCarriesCard || isPositioningCard) && <NowPlayingToast {...nowPlayingToast} />}
 
             {/* The one HiFi signal-path sheet: the badge, the controls tab tile and the palette command open it through hifiPanelStore. */}
             <HifiSignalPathPanel />

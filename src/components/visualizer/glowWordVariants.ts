@@ -73,8 +73,8 @@ export const glowWordBodyVariants: Variants = {
         color: baseColor,
         filter: "blur(0px)",
         transition: {
-            color: { duration: wordRevealMode === 'instant' ? 0.12 : wordRevealMode === 'fast' ? 0.24 : 0.8, ease: "easeInOut" },
-            filter: { duration: wordRevealMode === 'instant' ? 0.12 : wordRevealMode === 'fast' ? 0.2 : 0.5 }
+            color: { duration: wordRevealMode === 'instant' ? 0.12 : wordRevealMode === 'fast' ? 0.24 : 0.5, ease: "easeInOut" },
+            filter: { duration: wordRevealMode === 'instant' ? 0.12 : wordRevealMode === 'fast' ? 0.2 : 0.35 }
         },
         transitionEnd: {
             filter: "none"

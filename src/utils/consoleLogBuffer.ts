@@ -31,11 +31,19 @@ export interface ConsoleLogEntry {
 const readScope = (text: string): string | null => /^\[([^\]\s]{1,40})\]/.exec(text)?.[1] ?? null;
 
 /** Bounded, because this runs for the whole life of the app and a long session logs a lot. */
-const LIMIT = 1000;
+const LIMIT = 2000;
 
 let entries: ConsoleLogEntry[] = [];
 let nextId = 0;
 const listeners = new Set<() => void>();
+
+/**
+ * 本次采集窗口的起点时刻。开关打开时记下，暂停（关闭）时清空并把时长定格到
+ * `lastCaptureDurationMs`；分享时只取起点之后落进缓冲的条目。
+ */
+let captureStartAt: number | null = null;
+/** 上一段被暂停的采集窗口时长（毫秒）；暂停后定格，直到再次打开。 */
+let lastCaptureDurationMs: number | null = null;
 
 /**
  * One console argument as a line of text.
@@ -83,19 +91,42 @@ let capturing = (() => {
     }
 })();
 
+// 默认就开着采集：起点取模块加载时刻，否则首段时长无从算起。
+if (capturing) captureStartAt = Date.now();
+
 export const isConsoleCaptureEnabled = () => capturing;
 
 export const setConsoleCaptureEnabled = (enabled: boolean) => {
+    const now = Date.now();
+    if (enabled) {
+        // 重新开一段采集窗口：丢掉上一段留存，记新起点。
+        entries = [];
+        captureStartAt = now;
+        lastCaptureDurationMs = null;
+    } else {
+        // 暂停：定格本次时长，保留已采集条目供分享；之后不再记录新行。
+        lastCaptureDurationMs = captureStartAt !== null ? now - captureStartAt : null;
+        captureStartAt = null;
+    }
     capturing = enabled;
     try {
         localStorage.setItem(CAPTURE_KEY, enabled ? 'on' : 'off');
     } catch {
         // Blocked storage: the choice still applies to this session, it just does not last.
     }
-    // Holding on to lines somebody just said they did not want is the wrong answer, and it also
-    // makes the panel's line count lie about what is still being collected.
-    if (!enabled) clearConsoleLog();
     listeners.forEach(listener => listener());
+};
+
+/** 本次采集窗口的起点时间戳；暂停后为 null。 */
+export const getConsoleCaptureStartAt = () => captureStartAt;
+
+/**
+ * 本次采集时长（毫秒）。开着时实时算到现在；暂停后返回定格的上一段时长；
+ * 从未采过则为 null。
+ */
+export const getConsoleCaptureDurationMs = (): number | null => {
+    if (captureStartAt !== null) return Date.now() - captureStartAt;
+    return lastCaptureDurationMs;
 };
 
 /**
@@ -160,6 +191,9 @@ export const subscribeToConsoleLog = (listener: () => void) => {
 
 export const clearConsoleLog = () => {
     entries = [];
+    // 还在采集就把起点挪到此刻；已暂停则一起清掉定格时长。
+    captureStartAt = capturing ? Date.now() : null;
+    lastCaptureDurationMs = null;
     listeners.forEach(listener => listener());
 };
 

@@ -101,3 +101,62 @@
 :root[data-reduce-motion~='uiMicroMotion'] .jk-pop-in {
     animation: none !important;
 }
+
+/* 页签胶囊里的琥珀金流光：左右往返漂移 + 呼吸，只动 transform / opacity，跑合成器不卡帧。 */
+@keyframes folia-tabs-gold-flow {
+    from { transform: translate3d(-14%, 0, 0); opacity: 0.35; }
+    to { transform: translate3d(14%, 0, 0); opacity: 0.85; }
+}
+
+.folia-tabs-gold-flow {
+    animation: folia-tabs-gold-flow 3.4s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+:root[data-reduce-motion~='uiMicroMotion'] .folia-tabs-gold-flow {
+    animation: none !important;
+}
+
+/* EQ 频谱柱列进度条：竖柱从底部生长，柱高由频谱逐帧驱动（RAF 写 DOM）。 */
+.eq-bar-slot {
+    position: relative;
+    flex: 1 1 0%;
+    display: flex;
+    align-items: flex-end;
+    min-width: 0;
+    border-radius: 2px;
+    background: transparent;
+}
+
+.eq-bar-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 0;
+    border-radius: 2px;
+    transform-origin: bottom;
+    will-change: height, opacity;
+}
+
+/* 全息霓虹过载（cyber）：同色微光外发光、LED 横缝、顶部白灯帽。 */
+.eq-bar-fill--cyber {
+    overflow: hidden;
+    background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0 3px,
+        rgba(10, 9, 26, 0.34) 3px 5px
+    );
+    box-shadow: 0 0 5px var(--eq-col);
+}
+
+.eq-bar-cap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: #ffffff;
+    opacity: 0.95;
+}

@@ -81,7 +81,8 @@ export const buildNavidromePlaylistCards = (
             id: NAVIDROME_FAVORITES_PLAYLIST_ID,
             name: t('navidrome.favorites') || 'Favorites',
             coverUrl: favoritesCover || createCoverPlaceholder(t('navidrome.favorites') || 'Favorites', 'playlist'),
-            description: t('navidrome.favorites'),
+            // 副标用描述句（与随机卡一致），不和标题「收藏」重复。
+            description: t('navidrome.favoritesDesc'),
             trackCount: data.favoriteSongs.length,
             type: 'playlist',
             isVirtual: true,

@@ -16,6 +16,9 @@ interface ControlsTabProps {
     onToggleCoverColorBg: (enable: boolean) => void;
     transparentPlayerBackground: boolean;
     onToggleTransparentPlayerBackground: (enable: boolean) => void;
+    onGenerateAITheme: () => void;
+    isGeneratingTheme: boolean;
+    canGenerateAITheme: boolean;
     onClosePanel?: () => void;
 }
 
@@ -29,6 +32,9 @@ const ControlsTab: React.FC<ControlsTabProps> = ({
     onToggleCoverColorBg,
     transparentPlayerBackground,
     onToggleTransparentPlayerBackground,
+    onGenerateAITheme,
+    isGeneratingTheme,
+    canGenerateAITheme,
     onClosePanel,
 }) => (
     <div>
@@ -42,6 +48,9 @@ const ControlsTab: React.FC<ControlsTabProps> = ({
             onToggleCoverColorBg={onToggleCoverColorBg}
             transparentPlayerBackground={transparentPlayerBackground}
             onToggleTransparentPlayerBackground={onToggleTransparentPlayerBackground}
+            onGenerateAITheme={onGenerateAITheme}
+            isGeneratingTheme={isGeneratingTheme}
+            canGenerateAITheme={canGenerateAITheme}
             onClosePanel={onClosePanel}
         />
     </div>

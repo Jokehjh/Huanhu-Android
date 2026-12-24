@@ -93,7 +93,7 @@ const CapsuleQuickActions: React.FC<CapsuleQuickActionsProps> = ({
                     ? 'flex w-full items-center gap-0.5'
                     : `flex items-center gap-0.5 rounded-full p-1 ${capsuleGlassClass(isDaylight)}`}
                 // 和进度条胶囊同一层玻璃。
-                style={inline ? { color: 'var(--text-primary)' } : capsuleGlassStyle(isDaylight)}
+                style={inline ? { color: isDaylight ? 'var(--text-primary)' : '#f2eee6' } : capsuleGlassStyle(isDaylight)}
             >
                 {/* 紧凑档的这一行把命令在整行里匀开，不挤在左边；命令面板那一格连同分隔线留在最右，和最下一行的挂件位上下对齐。 */}
                 <div className={inline ? 'flex min-w-0 flex-1 items-center justify-between' : 'contents'}>

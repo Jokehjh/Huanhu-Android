@@ -17,13 +17,13 @@ import type React from 'react';
 export const glassSurface = (isDaylight: boolean): React.CSSProperties => (isDaylight
     ? {
         background: 'linear-gradient(160deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.09) 100%)',
-        backdropFilter: 'blur(40px) saturate(112%)',
-        WebkitBackdropFilter: 'blur(40px) saturate(112%)',
+        backdropFilter: 'blur(20px) saturate(112%)',
+        WebkitBackdropFilter: 'blur(20px) saturate(112%)',
     }
     : {
         background: 'linear-gradient(160deg, rgba(20,22,28,0.28) 0%, rgba(10,11,16,0.20) 100%)',
-        backdropFilter: 'blur(40px) saturate(110%)',
-        WebkitBackdropFilter: 'blur(40px) saturate(110%)',
+        backdropFilter: 'blur(20px) saturate(110%)',
+        WebkitBackdropFilter: 'blur(20px) saturate(110%)',
     });
 
 export default glassSurface;

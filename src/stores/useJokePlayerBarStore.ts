@@ -9,11 +9,14 @@ export const JOKE_BAR_SCALE_MIN = 0.85;
 export const JOKE_BAR_SCALE_MAX = 1.15;
 export const JOKE_BAR_WIDTH_MIN = 0;
 export const JOKE_BAR_WIDTH_MAX = 96;
+/** 自动隐藏延时范围（秒）与默认值。 */
+export const AUTO_HIDE_DELAY_MIN = 2;
+export const AUTO_HIDE_DELAY_MAX = 10;
+const AUTO_HIDE_DELAY_DEFAULT = 4;
 
-type Prefs = { scale: number; widthExtra: number; autoHide: boolean; centerExpanded: boolean };
+type Prefs = { scale: number; widthExtra: number; autoHide: boolean; centerExpanded: boolean; autoHideDelaySec: number };
 
-const DEFAULTS: Prefs = { scale: 1, widthExtra: 0, autoHide: true, centerExpanded: false };
-
+const DEFAULTS: Prefs = { scale: 1, widthExtra: 0, autoHide: true, centerExpanded: false, autoHideDelaySec: AUTO_HIDE_DELAY_DEFAULT };
 const clampNumber = (value: unknown, min: number, max: number, fallback: number): number => {
     const parsed = Number(value);
     if (!Number.isFinite(parsed)) return fallback;
@@ -31,6 +34,7 @@ const read = (): Prefs => {
             widthExtra: clampNumber(parsed.widthExtra, JOKE_BAR_WIDTH_MIN, JOKE_BAR_WIDTH_MAX, DEFAULTS.widthExtra),
             autoHide: typeof parsed.autoHide === 'boolean' ? parsed.autoHide : DEFAULTS.autoHide,
             centerExpanded: typeof parsed.centerExpanded === 'boolean' ? parsed.centerExpanded : DEFAULTS.centerExpanded,
+            autoHideDelaySec: clampNumber(parsed.autoHideDelaySec, AUTO_HIDE_DELAY_MIN, AUTO_HIDE_DELAY_MAX, DEFAULTS.autoHideDelaySec),
         };
     } catch {
         return DEFAULTS;
@@ -50,6 +54,10 @@ type JokePlayerBarState = Prefs & {
     setWidthExtra: (value: number) => void;
     setAutoHide: (value: boolean) => void;
     setCenterExpanded: (value: boolean) => void;
+    setAutoHideDelaySec: (value: number) => void;
+    /** 运行态：播放页空闲后整套 chrome（返回钮、圆盘）是否已隐藏；不持久化。 */
+    chromeIdleHidden: boolean;
+    setChromeIdleHidden: (value: boolean) => void;
 };
 
 const snapshot = (state: Prefs): Prefs => ({
@@ -57,12 +65,14 @@ const snapshot = (state: Prefs): Prefs => ({
     widthExtra: state.widthExtra,
     autoHide: state.autoHide,
     centerExpanded: state.centerExpanded,
+    autoHideDelaySec: state.autoHideDelaySec,
 });
 
 const initial = read();
 
 export const useJokePlayerBarStore = create<JokePlayerBarState>((set, get) => ({
     ...initial,
+    chromeIdleHidden: false,
 
     setScale(value) {
         const scale = clampNumber(value, JOKE_BAR_SCALE_MIN, JOKE_BAR_SCALE_MAX, 1);
@@ -84,5 +94,15 @@ export const useJokePlayerBarStore = create<JokePlayerBarState>((set, get) => ({
     setCenterExpanded(value) {
         set({ centerExpanded: value });
         write({ ...snapshot(get()), centerExpanded: value });
+    },
+
+    setAutoHideDelaySec(value) {
+        const autoHideDelaySec = clampNumber(value, AUTO_HIDE_DELAY_MIN, AUTO_HIDE_DELAY_MAX, AUTO_HIDE_DELAY_DEFAULT);
+        set({ autoHideDelaySec });
+        write({ ...snapshot(get()), autoHideDelaySec });
+    },
+
+    setChromeIdleHidden(value) {
+        set({ chromeIdleHidden: value });
     },
 }));

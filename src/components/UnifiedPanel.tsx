@@ -319,6 +319,9 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
                     onToggleCoverColorBg={onToggleCoverColorBg}
                     transparentPlayerBackground={transparentPlayerBackground}
                     onToggleTransparentPlayerBackground={onToggleTransparentPlayerBackground}
+                    onGenerateAITheme={onGenerateAITheme}
+                    isGeneratingTheme={isGeneratingTheme}
+                    canGenerateAITheme={canGenerateAITheme}
                     onClosePanel={onToggle}
                 />
             )}

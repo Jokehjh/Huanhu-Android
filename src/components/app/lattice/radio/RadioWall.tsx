@@ -436,7 +436,7 @@ export default function RadioWall({
     }, [nowExpanded]);
     useEffect(() => () => setLatticeCurrentSongPosterVisible(true), []);
 
-    // 「定位正在播放的歌」（右下角工具按钮上方那颗、紧凑档里胶囊的封面、命令）问到这面墙：回到正在播放那张。
+    // 「定位正在播放的歌」（紧凑档里胶囊的封面、命令）问到这面墙：回到正在播放那张。
     const pageKey = useWallPageKey();
     const locateRequest = usePlayingSongLocatorStore(state => state.request);
     useEffect(() => {

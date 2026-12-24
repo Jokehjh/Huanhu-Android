@@ -272,7 +272,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
         // those up starves the dev server for minutes before it answers the first page.
         // dist-mods/ is the build output of the source mods (dev/sources/build.mjs --watch rewrites it); the app's
         // main process reloads it, the page never imports it.
-        ignored: ['**/release/**', '**/models/**', '**/.claude/**', '**/dist-mods/**'],
+        ignored: ['**/release/**', '**/models/**', '**/.claude/**', '**/dist-mods/**', '**/android/**'],
       },
     },
     plugins: [

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
+import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useIsPresent } from 'framer-motion';
 import { X } from 'lucide-react';
@@ -49,6 +49,11 @@ const BODY_CLASS = {
 
 /** What Tab can stop at. */
 const TAB_STOP_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]';
+
+/** 共享布局进入弹簧：stiffness 240 / damping 17 / mass 1，保留轻回弹、过冲收敛。 */
+const SHARED_ENTER = { type: 'spring', stiffness: 240, damping: 17, mass: 1 } as const;
+/** 共享布局退出：定点 tween 快速收回，到点即结束，避免浮层在真机 WebView 上长时间挂起、遮罩残留。 */
+const SHARED_EXIT = { duration: 0.22, ease: KIT_EASE.out } as const;
 
 export const tabStops = (panel: HTMLElement): HTMLElement[] => (
     Array.from(panel.querySelectorAll<HTMLElement>(TAB_STOP_SELECTOR)).filter(node => (
@@ -151,6 +156,11 @@ type SheetProps = {
     leave?: 'through';
     /** Where the sheet comes from, as an offset in px from where it rests: it arrives from that side. */
     from?: { x: number; y: number } | null;
+    /**
+     * 共享布局弹簧展开：面板从按下元素（中心 x/y、短边 size）位置弹簧插值到静止位置、圆角矩形；
+     * 不传则走默认入场。仅登录窗口传入，其余弹窗不受影响。动效减弱时自动退回默认入场。
+     */
+    sharedFrom?: { x: number; y: number; size: number } | null;
     /** The lesson marker of the sheet, for Ponder: on the whole panel, its column and title row too. */
     ponderId?: string;
     /** 手机适配：这一种对话框的稳定类型标记（androidPhoneFit.css 按它挑选择器）。 */
@@ -196,6 +206,7 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
     quiet = false,
     leave,
     from,
+    sharedFrom = null,
     ponderId,
 }) => {
     const { t } = useTranslation();
@@ -289,6 +300,38 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
         ? { opacity: 0, scale: 1.08, transition: { duration: reduced ? 0 : KIT_MOTION.unfold, ease: KIT_EASE.standard } }
         : { ...away, transition: kitTransition('move', reduced) };
 
+    // 共享布局弹簧展开：面板从按下元素的位置/圆形，弹簧插值到静止的居中圆角矩形。
+    const shared = Boolean(sharedFrom) && !reduced;
+    const [restRect, setRestRect] = useState<{ cx: number; cy: number; w: number } | null>(null);
+    useLayoutEffect(() => {
+        if (!shared) return undefined;
+        const el = panelRef.current;
+        if (!el) return undefined;
+        // 读布局几何（offset* 不受动画 transform 影响），避免摘 transform 强制回流。
+        setRestRect({
+            cx: el.offsetLeft + el.offsetWidth / 2,
+            cy: el.offsetTop + el.offsetHeight / 2,
+            w: el.offsetWidth,
+        });
+        return undefined;
+    }, [shared]);
+    const sharedOrigin = shared && sharedFrom
+        ? (() => {
+            const rest = restRect ?? {
+                cx: window.innerWidth / 2,
+                cy: window.innerHeight / 2,
+                w: Math.min(772, window.innerWidth),
+            };
+            return {
+                opacity: 0,
+                x: sharedFrom.x - rest.cx,
+                y: sharedFrom.y - rest.cy,
+                scale: Math.max(0.22, sharedFrom.size / rest.w),
+                borderRadius: 9999,
+            };
+        })()
+        : null;
+
     return (
         <div
             data-folia-keyboard-window={isPresent ? 'true' : undefined}
@@ -312,9 +355,11 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
         >
             <motion.div
                 aria-hidden
+                data-folia-scrim="true"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+                // 关闭时遮罩瞬时透明，背景立即恢复，不随面板收回动画残留压暗。
+                exit={{ opacity: 0, transition: { duration: 0 } }}
                 transition={kitTransition('move', reduced)}
                 className="pointer-events-none absolute inset-0 bg-[var(--sheet-scrim)]"
             />
@@ -327,9 +372,13 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
                 data-folia-themed-dialog-kind={phoneFitKind}
                 data-ponder={ponderId}
                 tabIndex={-1}
-                initial={cameFrom}
-                animate={{ opacity: 1, x: 0, y: 0, scale: 1, transition: kitTransition('unfold', reduced) }}
-                exit={exit}
+                initial={sharedOrigin ?? cameFrom}
+                animate={shared
+                    ? { opacity: 1, x: 0, y: 0, scale: 1, borderRadius: 16, transition: SHARED_ENTER }
+                    : { opacity: 1, x: 0, y: 0, scale: 1, transition: kitTransition('unfold', reduced) }}
+                exit={shared && sharedOrigin
+                    ? { ...sharedOrigin, transition: SHARED_EXIT }
+                    : exit}
                 className={`st-window relative flex max-h-[min(720px,100%)] max-w-full flex-col overflow-hidden rounded-2xl bg-[var(--st-win)] text-[color:var(--st-t1)] shadow-[var(--sheet-shadow),0_0_0_1px_var(--st-line2)] ${SIZE_CLASS[size]}${underlay ? ' isolate' : ''}`}
                 // The panel holds focus without a mark of its own.
                 style={{ outline: 'none', ...panelTokens(isDaylight, theme, reduced) }}

@@ -45,6 +45,8 @@ type CompactCapsuleContentProps = {
     primaryColor: string;
     secondaryColor: string;
     trackColor: string;
+    buttonColor?: string;
+    buttonFg?: string;
     isDaylight: boolean;
     controlsDisabled: boolean;
     trackNavigation: TrackNavigation | null;
@@ -75,6 +77,8 @@ const CompactCapsuleContent: React.FC<CompactCapsuleContentProps> = ({
     primaryColor,
     secondaryColor,
     trackColor,
+    buttonColor = primaryColor,
+    buttonFg = 'var(--bg-color)',
     isDaylight,
     controlsDisabled,
     trackNavigation,
@@ -101,7 +105,7 @@ const CompactCapsuleContent: React.FC<CompactCapsuleContentProps> = ({
             aria-label={isPlaying ? t('player.pause') : t('player.play')}
             title={isPlaying ? t('player.pause') : t('player.play')}
             className={`flex shrink-0 items-center justify-center rounded-full border-none shadow-lg transition-transform ${size === 'lg' ? 'h-12 w-12' : 'h-10 w-10'} ${controlsDisabled ? 'cursor-not-allowed opacity-45' : 'hover:scale-105'}`}
-            style={{ backgroundColor: primaryColor, color: 'var(--bg-color)' }}
+            style={{ backgroundColor: buttonColor, color: buttonFg }}
         >
             {isPlaying
                 ? <Pause size={size === 'lg' ? 20 : 17} fill="currentColor" />
@@ -109,7 +113,7 @@ const CompactCapsuleContent: React.FC<CompactCapsuleContentProps> = ({
         </button>
     );
 
-    const progressBar = (variant: 'line' | 'full', collapsed: boolean) => (
+    const progressBar = (variant: 'line' | 'full', collapsed: boolean, eqBars = false) => (
         <ProgressBar
             currentTime={currentTime}
             duration={duration}
@@ -120,6 +124,7 @@ const CompactCapsuleContent: React.FC<CompactCapsuleContentProps> = ({
             disabled={controlsDisabled}
             collapsed={collapsed}
             variant={variant === 'line' ? 'line' : 'default'}
+            eqBars={eqBars}
         />
     );
 

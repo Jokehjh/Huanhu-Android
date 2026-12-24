@@ -154,7 +154,7 @@ export const wordGlowVariants: Variants = {
         };
     },
     passed: ({ activeColor = '', wordRevealMode }: WordGlowCustom) => {
-        const transition = { duration: wordRevealMode === 'instant' ? 0.12 : wordRevealMode === 'fast' ? 0.22 : 0.9, ease: 'easeOut' as const };
+        const transition = { duration: wordRevealMode === 'instant' ? 0.12 : wordRevealMode === 'fast' ? 0.22 : 0.5, ease: 'easeOut' as const };
         if (!isGlowBlurQuantized()) {
             // Fade the halo out by opacity; the shadow string stays as it was so nothing re-rasters.
             return { color: 'transparent', textShadow: textShadowAt(activeColor, ...glowRadii(wordRevealMode)), opacity: 0, transition };

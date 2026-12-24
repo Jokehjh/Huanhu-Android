@@ -150,6 +150,7 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
                 title={title}
                 closeTip={closeTip}
                 from={from}
+                sharedFrom={origin ? { x: origin.x, y: origin.y, size: origin.size } : null}
                 quiet={quiet}
                 leave={leavesThrough ? 'through' : undefined}
                 ponderId="sign-in"

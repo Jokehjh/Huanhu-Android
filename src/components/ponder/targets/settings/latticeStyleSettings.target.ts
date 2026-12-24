@@ -22,14 +22,13 @@ const region = (rect: PonderRelativeRect, labelKey: string): PonderAnchorSource 
 
 const anchors = {
     panel,
-    vignette: region(G.vignette, 'ponder.anchors.latticeStyle.vignette'),
     tint: region(G.tint, 'ponder.anchors.latticeStyle.tint'),
     customColor: region(G.customColor, 'ponder.anchors.latticeStyle.customColor'),
     picker: region(G.picker, 'ponder.anchors.latticeStyle.picker'),
     intensity: region(G.intensity, 'ponder.anchors.latticeStyle.intensity'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：暗角，以及打开叠色之后长出来的强度。 */
+/** 第一章：叠色，以及打开叠色之后长出来的强度。 */
 const tintBasics: PonderSceneScript = {
     id: 'lattice-style-tint',
     titleKey: 'ponder.scenes.latticeStyleTint',
@@ -40,15 +39,6 @@ const tintBasics: PonderSceneScript = {
     },
     anchors,
     steps: [
-        { kind: 'highlight', id: 'markVignette', anchor: 'vignette', intensity: [0, 0.85], durationMs: 440, keyframe: true },
-        {
-            kind: 'caption', id: 'vignette',
-            textKey: 'ponder.captions.gridStyle.latticeVignette',
-            pointTo: { anchor: 'vignette' }, durationMs: 5400, withPrevious: true,
-        },
-        { kind: 'pause', id: 'readVignette' },
-
-        { kind: 'highlight', id: 'dimVignette', anchor: 'vignette', intensity: [0.85, 0], durationMs: 400, keyframe: true },
         { kind: 'highlight', id: 'markTint', anchor: 'tint', intensity: [0, 0.85], durationMs: 440, withPrevious: true },
         {
             kind: 'caption', id: 'tint',

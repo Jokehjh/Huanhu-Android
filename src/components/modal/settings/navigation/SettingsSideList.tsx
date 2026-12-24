@@ -1,14 +1,9 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import SettingsSearchField from './SettingsSearchField';
-import type { SettingsNavGroup, SettingsSectionId } from './settingsNavModel';
+import { navGroupOf, type SettingsNavGroup, type SettingsSectionId } from './settingsNavModel';
 // src/components/modal/settings/navigation/SettingsSideList.tsx
-// The settings' side list: a search field, then the categories as one plain column of names — no
-// icons, no group names, the one in view on an accent wash (屿灵's settings window is laid out this
-// way, and the six categories left after the trimming read fine as a flat list). It lists
-// categories only; what a page holds is in that page. The compact window opens this same list from
-// its menu button, without the search field - the top bar keeps that one, so the list there starts
-// straight at the categories.
+// 左侧分类栏：每个分组只列一个代表条目（界面 / 播放 / 歌词 / 高级 / 模组 / 关于），
+// 点条目切到该代表分类；并入同组的页面在代表分类的内容页里自上而下排开。
 
 type SettingsSideListProps = {
     groups: SettingsNavGroup[];
@@ -27,37 +22,31 @@ export const SettingsSideList: React.FC<SettingsSideListProps> = ({
     groups,
     activeId,
     onSelectSection,
-    query,
-    onQueryChange,
-    onSubmitQuery,
     showSearch = true,
 }) => {
     const { t } = useTranslation();
 
-    const renderItem = (id: SettingsSectionId, label: string) => (
-        <button
-            key={id}
-            type="button"
-            aria-current={activeId === id ? 'page' : undefined}
-            onClick={() => onSelectSection(id)}
-            className="st-nav-item"
-        >
-            <span className="truncate">{label}</span>
-        </button>
-    );
-
     return (
         <aside className={`flex h-full min-h-0 w-full shrink-0 flex-col bg-[var(--st-side)] px-2.5 pb-2.5 pt-3.5 ${showSearch ? 'border-r border-[var(--st-line)]' : ''}`}>
-            {showSearch && (
-                <SettingsSearchField
-                    query={query}
-                    onQueryChange={onQueryChange}
-                    onSubmitQuery={onSubmitQuery}
-                    className="shrink-0"
-                />
-            )}
             <nav className="mt-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden">
-                {groups.flatMap(group => group.items).map(section => renderItem(section.id, section.label))}
+                {groups.map(group => {
+                    const representative = group.items[0];
+                    if (!representative) return null;
+                    const active = group.id === navGroupOf(activeId);
+                    const Icon = representative.icon;
+                    return (
+                        <button
+                            key={group.id}
+                            type="button"
+                            aria-current={active ? 'page' : undefined}
+                            onClick={() => onSelectSection(representative.id)}
+                            className="st-nav-item"
+                        >
+                            <Icon size={16} className="mr-2 shrink-0 text-[color:var(--st-t2)]" />
+                            <span className="truncate">{group.label}</span>
+                        </button>
+                    );
+                })}
             </nav>
         </aside>
     );

@@ -160,12 +160,6 @@ export const buildSettingsCommandContext = (
         toggleLatticeRadioHideUpcoming: () => useLatticeSettingsStore.getState().handleToggleLatticeRadioHideUpcoming(
             !useLatticeSettingsStore.getState().latticeRadioHideUpcoming,
         ),
-        toggleLatticeWallForm: () => useLatticeSettingsStore.getState().handleSetLatticeWallForm(
-            useLatticeSettingsStore.getState().latticeWallForm === 'radio' ? 'poster' : 'radio',
-        ),
-        toggleLatticeVignette: () => useLatticeSettingsStore.getState().handleToggleLatticeVignette(
-            !useLatticeSettingsStore.getState().latticeVignette,
-        ),
         toggleLatticeBadgeCurrentOnly: () => useLatticeSettingsStore.getState().handleToggleLatticeBadgeCurrentOnly(
             !useLatticeSettingsStore.getState().latticeBadgeCurrentOnly,
         ),

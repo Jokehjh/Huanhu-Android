@@ -43,14 +43,14 @@ export const sectionForSettingsSubview = (subview: SettingsSubviewId | null | un
         return null;
     }
     if (subview === 'globalLyricOffset' || subview === 'lyricFilter') {
-        return 'playback';
+        return 'lyrics';
     }
     // The mods window opens from the mods page, and that page is what lies behind it.
     if (subview === 'modsWindow') {
         return 'mods';
     }
     const isSection = SETTINGS_NAV_GROUP_SPECS.some(group => group.sections.some(section => section.id === subview));
-    return isSection ? (subview as SettingsSectionId) : null;
+    return isSection ? navSectionOf(subview as SettingsSectionId) : null;
 };
 
 /** True only when the subview IS a sidebar section, i.e. the user is really entering that page. */
@@ -81,8 +81,12 @@ export const readLastSettingsSection = (
         if (!stored) {
             return null;
         }
-        // A section merged into another one since it was stored lands on the item it went into.
-        return getAvailableSettingsSectionIds(availability).find(id => id === navSectionOf(stored as SettingsSectionId)) ?? null;
+        const available = getAvailableSettingsSectionIds(availability);
+        // The stored id may itself be visible here (a merged-in member like developer/graphics on
+        // Android), so match it directly before falling back to the item it was merged into.
+        return available.find(id => id === stored)
+            ?? available.find(id => id === navSectionOf(stored as SettingsSectionId))
+            ?? null;
     } catch {
         return null;
     }

@@ -4,6 +4,7 @@ import { FoliumProgressButtons, FoliumProgressLayers, useFoliumProgressContext }
 import { getProgressFillStep, getProgressFillStepFraction } from './progressFillStep';
 import { SongNoteMarks } from './song-notes/SongNoteProgress';
 import { useChorusMarkerFraction } from './progressChorusMarker';
+import { useReducedMotionFor } from '../hooks/useReducedMotionFor';
 
 // Folium public parts (mods/README.md): `data-folium-part` marks what mod CSS may
 // restyle — progress.root / track / fill / thumb / time / duration. Colors come
@@ -33,7 +34,17 @@ interface ProgressBarProps {
     variant?: 'default' | 'line';
     /** False for a bar that is not the song on screen: the chorus tick belongs to the lyrics shown. */
     chorusMarker?: boolean;
+    /** EQ 频谱柱列视觉：把实心填充条换成一排琥珀金竖柱（仅浮窗展开卡开启，其余档位保持细条）。 */
+    eqBars?: boolean;
 }
+
+// EQ 柱列：24 根竖柱，左深橙 → 右亮金，跟首页页签胶囊同一套琥珀金。
+const EQ_COUNT = 24;
+const eqBarColor = (u: number) => {
+    const g = Math.round(134 + (213 - 134) * u);
+    const b = Math.round(43 + (160 - 43) * u);
+    return `rgb(255 ${g} ${b})`;
+};
 
 
 const formatTime = (time: number) => {
@@ -57,8 +68,10 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
     collapsed = false,
     variant = 'default',
     chorusMarker = true,
+    eqBars = false,
 }) => {
     const isLine = variant === 'line';
+    const calm = useReducedMotionFor('uiMicroMotion');
     const progressRef = useRef<HTMLDivElement>(null);
     const thumbRef = useRef<HTMLDivElement>(null);
     const timeRef = useRef<HTMLSpanElement>(null);
@@ -68,6 +81,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
     const lastInputSecondRef = useRef<number | null>(null);
     const trackDeviceWidthRef = useRef(0);
     const lastFillStepRef = useRef<number | null>(null);
+    const barRefs = useRef<Array<HTMLDivElement | null>>([]);
     const chorusFraction = useChorusMarkerFraction(duration, chorusMarker);
 
     // Keeps continuous progress on the compositor while coarse values update only when needed.
@@ -90,19 +104,33 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
         const deviceWidth = trackDeviceWidthRef.current;
         const step = duration > 0 ? getProgressFillStep(clampedValue / duration, deviceWidth) : null;
         const fillMoved = force || step === null || step !== lastFillStepRef.current;
+        const progress = duration > 0
+            ? Math.min(1, clampedValue / duration)
+            : 0;
+
+        if (eqBars) {
+            for (let i = 0; i < EQ_COUNT; i++) {
+                const el = barRefs.current[i];
+                if (!el) continue;
+                const frac = Math.max(0, Math.min(1, progress * EQ_COUNT - i));
+                el.style.height = `${(frac * 100).toFixed(2)}%`;
+                el.style.opacity = frac > 0.02 ? '1' : '0';
+            }
+        }
+
         if (progressRef.current && duration > 0 && fillMoved) {
             lastFillStepRef.current = step;
-            const progress = step === null
-                ? Math.min(1, clampedValue / duration)
+            const progressFill = step === null
+                ? progress
                 : getProgressFillStepFraction(step, deviceWidth);
-            const hiddenPercent = ((1 - progress) * 100).toFixed(4);
+            const hiddenPercent = ((1 - progressFill) * 100).toFixed(4);
             progressRef.current.style.clipPath = edgeStyle === 'square'
                 ? `inset(0 ${hiddenPercent}% 0 0)`
                 : `inset(0 ${hiddenPercent}% 0 0 round 999px)`;
             // The thumb is invisible unless a mod styles it. Its full-width carrier moves by
             // translateX (percent of its own width = the track), so this stays compositor-only.
             if (thumbRef.current) {
-                thumbRef.current.style.transform = `translateX(${(progress * 100).toFixed(4)}%)`;
+                thumbRef.current.style.transform = `translateX(${(progressFill * 100).toFixed(4)}%)`;
             }
         }
 
@@ -211,21 +239,38 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
             </span>
 
             <div
-                className={`relative flex-1 flex items-center group bg-[var(--folium-progress-track)] ${isLine ? 'h-[3px]' : 'h-1.5'} ${edgeStyle === 'rounded' ? 'rounded-sm md:rounded-full' : ''} ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+                className={`relative flex-1 flex items-center group bg-[var(--folium-progress-track)] ${isLine ? 'h-[3px]' : eqBars ? 'h-4' : 'h-1.5'} ${edgeStyle === 'rounded' ? 'rounded-sm md:rounded-full' : ''} ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
                 data-folium-part="progress.track"
             >
-                <div
-                    ref={progressRef}
-                    className={`absolute top-0 left-0 h-full pointer-events-none bg-[var(--folium-progress-fill)] ${edgeStyle === 'rounded' ? 'rounded-sm md:rounded-full' : ''}`}
-                    data-folium-part="progress.fill"
-                    style={{
-                        width: '100%',
-                        clipPath: edgeStyle === 'square'
-                            ? 'inset(0 100% 0 0)'
-                            : 'inset(0 100% 0 0 round 999px)',
-                        willChange: 'clip-path',
-                    }}
-                />
+                {eqBars ? (
+                    <div className="absolute inset-0 flex items-stretch gap-[3px] px-[3px]" data-eq-bars="">
+                        {Array.from({ length: EQ_COUNT }).map((_, i) => (
+                            <div key={i} className="eq-bar-slot">
+                                <div
+                                    ref={el => { barRefs.current[i] = el; }}
+                                    className="eq-bar-fill"
+                                    style={{
+                                        background: eqBarColor(i / (EQ_COUNT - 1)),
+                                        animationDelay: `${(i * 0.09).toFixed(2)}s`,
+                                    }}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div
+                        ref={progressRef}
+                        className={`absolute top-0 left-0 h-full pointer-events-none bg-[var(--folium-progress-fill)] ${edgeStyle === 'rounded' ? 'rounded-sm md:rounded-full' : ''}`}
+                        data-folium-part="progress.fill"
+                        style={{
+                            width: '100%',
+                            clipPath: edgeStyle === 'square'
+                                ? 'inset(0 100% 0 0)'
+                                : 'inset(0 100% 0 0 round 999px)',
+                            willChange: 'clip-path',
+                        }}
+                    />
+                )}
                 {chorusFraction !== null && (
                     // The chorus start: a thin tick in the fill colour that stands a little proud of
                     // the track, so it shows ahead of the fill and its ends still show once filled.

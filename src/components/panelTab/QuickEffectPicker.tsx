@@ -34,9 +34,9 @@ export const PickerMoreButton: React.FC<{ label: string; onClose: () => void; on
             onClose();
             onOpenMore();
         }}
-        className="st-t-fast mx-1 mt-1 flex h-8 shrink-0 items-center justify-between border-t border-[var(--st-line)] px-1 text-[12px] text-[color:var(--st-t2)] transition-colors hover:text-[color:var(--st-t1)]"
+        className="st-t-fast mx-1 mt-0.5 flex h-7 shrink-0 items-center justify-between gap-2 border-t border-[var(--st-line)] px-1 text-[12px] font-medium text-[color:var(--st-t1)] transition-colors hover:text-[color:var(--st-t1)]"
     >
-        <span>{label}</span>
+        <span className="whitespace-nowrap">{label}</span>
         <ChevronRight size={14} />
     </button>
 );
@@ -44,7 +44,7 @@ export const PickerMoreButton: React.FC<{ label: string; onClose: () => void; on
 const QuickEffectPicker = <Value extends string>({
     anchorRef, open, onClose, value, options, picture, onChange, label, moreLabel, onOpenMore, viewport,
 }: QuickEffectPickerProps<Value>) => (
-    <Popover anchorRef={anchorRef} open={open} onClose={onClose} fill aria-label={label} viewport={viewport} className="flex flex-col rounded-[12px] px-1.5 pb-1 pt-1.5">
+    <Popover anchorRef={anchorRef} open={open} onClose={onClose} fill aria-label={label} viewport={viewport} lockY className="flex flex-col rounded-[12px] px-1.5 pb-0.5 pt-1">
         <PictureGrid value={value} options={options} picture={picture} columns={3} direction="horizontal" tileWidth={72} onChange={onChange} label={label} maxHeight={300} />
         <PickerMoreButton label={moreLabel} onClose={onClose} onOpenMore={onOpenMore} />
     </Popover>

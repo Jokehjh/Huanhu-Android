@@ -8,7 +8,7 @@
     "email": "chthollyphile@users.noreply.github.com"
   },
   "private": true,
-  "version": "0.3.124",
+  "version": "0.3.196",
   "license": "AGPL-3.0",
   "type": "module",
   "main": "electron/main.cjs",
@@ -30,6 +30,8 @@
     "folium:new": "node dev/folium/new.mjs",
     "folium:check": "node dev/folium/check.mjs",
     "codemap:check": "node dev/mcp/ts-code-map/codemap.mjs --check",
+    "layer:report": "node dev/architecture/layer-check.mjs",
+    "layer:check": "node dev/architecture/layer-check.mjs --check",
     "dedicatus": "node dev/dedicatus/cli.mjs",
     "lint": "node dev/dedicatus/cli.mjs --lint",
     "lint:install": "npm ci --prefix dev/dedicatus/lint --no-audit --no-fund",

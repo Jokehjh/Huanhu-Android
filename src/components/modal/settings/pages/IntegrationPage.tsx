@@ -1,18 +1,17 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { usePlayerChromeSettingsStore } from '../../../../stores/usePlayerChromeSettingsStore';
 import { useStageSettingsStore } from '../../../../stores/useStageSettingsStore';
 import { Button, CopyValue, Group, Reveal, Row, Status, Toggle, Value, type SettingsOptionDef } from '../kit';
 import { O, SERVICES, STREAMING } from './integration/options';
-import { DesktopStageRows, WebStageRows } from './integration/StageModeRows';
+import { DesktopStageRows } from './integration/StageModeRows';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/IntegrationPage.tsx
 // The 连接与集成 page: what Folia connects to and what it shows to other programs. Services first
-// (Navidrome, the sync server, Discord, the NetEase listening report), then streaming and stage
-// (the transparent player background, the OBS browser source, the lyric interface, stage mode).
-// Discord, OBS and the lyric interface exist in the desktop app only. The rows of Navidrome, the
-// sync server and stage mode are in pages/integration.
+// (Discord), then the desktop-only streaming rows (the OBS browser source, the lyric interface,
+// the desktop stage mode). The transparent background and the web/Android stage mode live in the
+// advanced category (pages/AdvancedExtras). Discord, OBS and the lyric interface exist in the
+// desktop app only.
 
 export const OPTIONS: SettingsOptionDef[] = Object.values(O);
 
@@ -20,11 +19,10 @@ const OBS_GUIDE_STEPS = [1, 2, 3, 4, 5, 6];
 
 const IntegrationPage: React.FC = () => {
     const { t } = useTranslation();
-    const { isElectron, viewProps, onToggleTransparentPlayerBackground } = useSettingsPage();
+    const { isElectron, viewProps } = useSettingsPage();
     const { discord, lyricApi, stage } = viewProps.integration;
     const obs = stage.obsBrowserSourceStatus;
     const lyricApiStatus = lyricApi.status;
-    const transparentPlayerBackground = usePlayerChromeSettingsStore(state => state.transparentPlayerBackground);
     const obsKeepAnimation = useStageSettingsStore(state => state.obsKeepMainWindowAnimation);
     const setObsKeepAnimation = useStageSettingsStore(state => state.handleToggleObsKeepMainWindowAnimation);
 
@@ -48,11 +46,9 @@ const IntegrationPage: React.FC = () => {
                 </Group>
             )}
 
-            <Group def={STREAMING}>
-                <Row option={O.transparentBackground} hint={t('options.transparentPlayerBackgroundDesc')}>
-                    <Toggle checked={transparentPlayerBackground} onChange={onToggleTransparentPlayerBackground} />
-                </Row>
-                {isElectron && obs && (
+            {isElectron && (
+                <Group def={STREAMING}>
+                    {obs && (
                     <>
                         <Row option={O.obs} hint={t('options.obsBrowserSourceDesc')}>
                             <Toggle checked={obs.enabled} onChange={enabled => void stage.onToggleObsBrowserSource?.(enabled)} />
@@ -82,7 +78,7 @@ const IntegrationPage: React.FC = () => {
                         </Reveal>
                     </>
                 )}
-                {isElectron && lyricApiStatus && (
+                {lyricApiStatus && (
                     <>
                         <Row option={O.lyricApi} hint={t('options.lyricApiDesc')}>
                             {lyricApiStatus.enabled && (
@@ -104,8 +100,9 @@ const IntegrationPage: React.FC = () => {
                         </Reveal>
                     </>
                 )}
-                {isElectron ? <DesktopStageRows /> : <WebStageRows />}
-            </Group>
+                <DesktopStageRows />
+                </Group>
+            )}
         </>
     );
 };

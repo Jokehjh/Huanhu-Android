@@ -46,7 +46,7 @@ export type BravaisWallHandoffState = {
     seamClosed: boolean;
     /** 透光档墙面之下的实色 veil 盖着（窗关上）。 */
     veilOn: boolean;
-    /** 根节点的颗粒与暗角此刻交给 Lattice 画（两面墙叠着时只留上面那层的一份）。 */
+    /** 根节点的颗粒此刻交给 Lattice 画（两面墙叠着时只留上面那层的一份）。 */
     overlaysOff: boolean;
     /** 磁贴先藏着，等开翻（回资料库墙、还没开翻）。 */
     hold: boolean;
@@ -54,7 +54,7 @@ export type BravaisWallHandoffState = {
 
 /**
  * 会话此刻要这面墙摆成什么样（纯计算）。stage 在缝的 hook 之前就要用它（开口目标），所以与下面排动画的 hook 分开。
- * 颗粒与暗角：两面墙叠着时只留上面那层（Lattice）的一份——进 Lattice 的 closing 里 Lattice 的那份关着、这面墙的照常；
+ * 颗粒：两面墙叠着时只留上面那层（Lattice）的一份——进 Lattice 的 closing 里 Lattice 的那份关着、这面墙的照常；
  * 开翻起换过来；回资料库墙时这面墙在 Lattice 之下，开翻前后都交给 Lattice，opening（Lattice 已卸载）起才回来。
  */
 export const resolveBravaisWallHandoffState = (session: WallHandoffSession | null): BravaisWallHandoffState => {

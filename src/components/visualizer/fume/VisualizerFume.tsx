@@ -119,7 +119,9 @@ const VisualizerFume: React.FC<VisualizerProps> = (props) => {
         return () => observer.disconnect();
     }, []);
 
-    const runtime = useMemo(() => {
+    // 底部字幕层的“刚唱完 / 即将唱”判定必须读实时歌词时钟：currentTime 是 MotionValue，
+    // 引用稳定，放进只依赖行索引的 memo 会把时间冻在快照上，空档期字幕就跟不上进度。
+    const runtime = (() => {
         const activeLine = lines[currentLineIndex] ?? null;
         const timeNow = currentTime.get();
         const recentCompletedLine = getRecentCompletedLine({
@@ -133,7 +135,7 @@ const VisualizerFume: React.FC<VisualizerProps> = (props) => {
             recentCompletedLine,
             nextLines: getSubtitleNextLines(lines, currentLineIndex, recentCompletedLine),
         };
-    }, [currentLineIndex, lines]);
+    })();
     const resolvedFumeTuning = useMemo<FumeTuning>(() => ({
         render: fumeTuning?.render ?? DEFAULT_FUME_TUNING.render,
         hidePrintSymbols: fumeTuning?.hidePrintSymbols ?? DEFAULT_FUME_TUNING.hidePrintSymbols,

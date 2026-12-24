@@ -7,8 +7,7 @@
 /* 回来时、开翻之前：磁贴全部藏着（开翻那一刻换成 WAAPI 的 fill backwards，侧立等到自己的时刻再翻进来）。 */
 .bravais-root[data-wall-handoff-hold] .bravais-tile-face { visibility: hidden; }
 
-/* 两面墙叠着时颗粒与暗角只留上面那层（Lattice）的一份，免得边缘压暗两遍。瞬间切换：两份是同一套设置，看不出接缝。 */
-.bravais-root[data-wall-handoff-overlays='off']::before,
+/* 两面墙叠着时颗粒只留上面那层（Lattice）的一份，免得叠两遍质感。瞬间切换：两份是同一套设置，看不出接缝。 */
 .bravais-root[data-wall-handoff-overlays='off']::after { opacity: 0; }
 
 /* 关窗：透光档墙面之下的实色（与实色档的根节点同一份底色与两团光晕）。在世界层之下、底板之下，所以窗位与全透明档的

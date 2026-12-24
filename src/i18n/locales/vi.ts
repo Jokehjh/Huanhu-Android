@@ -542,7 +542,6 @@ export default {
     "queueShow": "Hiện hàng đợi phát",
     "queueHide": "Ẩn hàng đợi phát",
     "queueUnavailableInFm": "FM cá nhân không có hàng đợi để chỉnh sửa",
-    "wallFormFixedInFm": "FM cá nhân luôn dùng tường radio; cài đặt này áp dụng lại khi FM cá nhân kết thúc",
     "queueStageReadOnly": "Sân khấu ngoài đang phát: bạn có thể chọn bài, nhưng không thể sửa hàng đợi",
     "queueIsland": "Hàng đợi phát",
     "queueCount_one": "Hàng đợi phát · {{count}} bài",
@@ -2359,14 +2358,6 @@ export default {
         "title": "Thẻ lưới vuông",
         "description": "Bật/tắt thẻ tràn viền dạng vuông thay vì poster"
       },
-      "settings-toggle-lattice-vignette": {
-        "title": "Tối viền (Lattice & Thư viện)",
-        "description": "Bật/tắt viền tối trên hàng đợi Lattice và Không gian Bravais"
-      },
-      "settings-toggle-lattice-wall-form": {
-        "title": "Tường radio Lattice",
-        "description": "Chuyển hàng đợi Lattice giữa tường poster và tường radio; FM cá nhân luôn dùng tường radio"
-      },
       "settings-toggle-lattice-radio-hide-upcoming": {
         "title": "Ẩn bài tiếp theo trên tường radio",
         "description": "Úp các bài chưa phát trên tường radio của hàng đợi thường, che tên bài; FM cá nhân luôn như vậy"
@@ -3957,6 +3948,7 @@ export default {
     "refresh": "Làm mới",
     "cacheDetails": "Chi tiết bộ nhớ đệm",
     "settingsGroupInterface": "Giao diện",
+    "settingsGroupPlayback": "Phát",
     "settingsGroupMusic": "Âm nhạc",
     "settingsGroupApp": "Ứng dụng",
     "settingsGroupAdvanced": "Nâng cao",
@@ -3978,6 +3970,7 @@ export default {
     "settingsPageMods": "Quản lý Mod",
     "settingsPageSources": "Nguồn",
     "settingsPageDeveloper": "Dành cho nhà phát triển",
+    "settingsPageAbout": "Giới thiệu",
     "settingsHeadingTheme": "Chủ đề",
     "settingsHeadingSongTheme": "Chủ đề theo bài hát",
     "settingsHeadingView": "Chế độ xem",
@@ -4471,12 +4464,6 @@ export default {
     "visualizerVignette": "Làm tối bốn góc",
     "disableVisualizerVignetteDesc": "Chỉ loại bỏ viền tối ở rìa nền hình học. Nền trong suốt và các khối hình học vẫn tách biệt.",
     "latticeSettings": "Giao diện Lattice & Thư viện",
-    "latticeVignette": "Viền tối cạnh",
-    "latticeVignetteDesc": "Làm tối viền xung quanh hàng đợi Lattice và thư viện album để tập trung ánh nhìn vào giữa.",
-    "latticeWallForm": "Kiểu tường",
-    "latticeWallFormDesc": "Bày hàng đợi phát thành cả bức tường poster, hoặc một vòng thẻ trên tường radio. FM cá nhân luôn dùng tường radio.",
-    "latticeWallForm_poster": "Tường poster",
-    "latticeWallForm_radio": "Tường radio",
     "latticeRadioHideUpcoming": "Ẩn bài tiếp theo",
     "latticeRadioHideUpcomingDesc": "Trên tường radio, các bài chưa phát được úp lại cho đến lượt. FM cá nhân luôn như vậy.",
     "latticePosterTint": "Màu phủ làm nổi poster",
@@ -5682,7 +5669,7 @@ export default {
     "visualizerMode": "Chế độ",
     "noDescription": "Chưa có mô tả",
     "latticePerformanceMode": "Performance first",
-    "latticePerformanceModeDesc": "On by default: drops the wall grain layer, vignette, poster stacking and hover filters, and lowers cover resolution one step.",
+    "latticePerformanceModeDesc": "On by default: drops the wall grain layer, poster stacking and hover filters, and lowers cover resolution one step.",
     "aiApiKeySavedDescLocal": "The key is kept on this device (used to call the AI directly; never uploaded) and is not shown again. Type a new key and save to replace it.",
     "localVideoCache": "Local video cache",
     "localVideoCacheDesc": "The local video played behind the lyrics. Clearing it means picking it again.",
@@ -5845,7 +5832,7 @@ export default {
       "intro": "Phiên bản 0.7.4 bổ sung hàng đợi Lattice, chế độ hình nền trên macOS và tính năng tự động chuyển đổi định dạng âm thanh mà trình duyệt không thể giải mã.",
       "latticeQueueCollage": {
         "title": "Hàng đợi Lattice (chế độ xem poster)",
-        "description": "Mở từ bảng lệnh hoặc nút cạnh thanh tiến trình để trải rộng toàn bộ hàng đợi phát thành một lưới poster: kéo rê hoặc di chuyển bằng các phím mũi tên, nhấn Enter để mở rộng bài hát và nhấn Enter lần nữa để phát, đi kèm lời bài hát chạy chữ trên poster mở rộng. Tính năng tự căn chỉnh có thể đưa poster đang phát về giữa màn hình mỗi khi chuyển bài, cùng với khả năng chỉnh hiệu ứng tối góc và ám màu poster. Phím tắt Ctrl/Cmd+B để bật/tắt trực tiếp; không khả dụng ở chế độ FM riêng tư."
+        "description": "Mở từ bảng lệnh hoặc nút cạnh thanh tiến trình để trải rộng toàn bộ hàng đợi phát thành một lưới poster: kéo rê hoặc di chuyển bằng các phím mũi tên, nhấn Enter để mở rộng bài hát và nhấn Enter lần nữa để phát, đi kèm lời bài hát chạy chữ trên poster mở rộng. Tính năng tự căn chỉnh có thể đưa poster đang phát về giữa màn hình mỗi khi chuyển bài, cùng với khả năng chỉnh ám màu poster. Phím tắt Ctrl/Cmd+B để bật/tắt trực tiếp; không khả dụng ở chế độ FM riêng tư."
       },
       "macWallpaperMode": {
         "title": "Chế độ hình nền trên macOS",
@@ -7328,8 +7315,8 @@ export default {
       "description": "Chế độ xem lời bài hát đơn có thể tùy biến, kết hợp nhiều hoạt ảnh lời và hình nền."
     },
     "lattice": {
-      "title": "Không gian Poster",
-      "description": "Toàn bộ hàng đợi phát xếp thành không gian poster 3D, bài đang phát được phóng to nổi bật."
+      "title": "Tường radio",
+      "description": "Hàng đợi phát xếp thành một vòng thẻ, bài đang phát nằm ở giữa."
     },
     "stay": {
       "title": "Ở lại vị trí hiện tại",
@@ -7565,7 +7552,7 @@ export default {
       "lattice_chrome": "Thanh điều khiển dưới poster mở rộng; hai ô ở giữa dùng chung với thanh đáy.",
       "lattice_page": "Trải toàn bộ hàng đợi phát thành một lưới poster 3D.",
       "bravais_wall": "Kéo không gian vô tận, lật lớp mới, phân biệt ô thẻ, thẻ tiêu điểm, độ trong suốt và vào Lattice.",
-      "lattice_style_settings": "Hiệu ứng tối góc và sắc thái poster mở khóa từng lớp.",
+      "lattice_style_settings": "Sắc thái poster mở khóa từng lớp.",
       "local_folder_actions": "Quét lại, dọn dẹp thẻ thông tin và nút đỏ dùng để xóa.",
       "local_grid_controls": "Chuyển thư mục nội bộ, album, nghệ sĩ, playlist; nhập hoặc làm mới thư viện.",
       "online_collection_actions": "Các tác vụ khả dụng cho bộ sưu tập trực tuyến hoặc máy chủ.",
@@ -7991,7 +7978,6 @@ export default {
       },
       "latticeStyle": {
         "panel": "Cài đặt · Giao diện Lattice",
-        "vignette": "Tối góc",
         "tint": "Phủ màu poster",
         "customColor": "Màu cố định",
         "picker": "Bộ chọn màu",
@@ -8285,7 +8271,7 @@ export default {
       "grid3dCardStyleOptions": "Giao diện hai kiểu thẻ",
       "gridViewCardCover": "Cách ảnh bìa phủ thẻ",
       "gridViewCardFalloff": "Mức mờ dần về phía cạnh",
-      "latticeStyleTint": "Tối góc và phủ màu poster",
+      "latticeStyleTint": "Phủ màu poster",
       "latticeStyleCustomColor": "Ghim một màu cố định",
       "panelSourceTabWhere": "Khi nào ô này xuất hiện",
       "panelSourceTabContents": "Cân bằng âm lượng, lời bài hát và mốc thời gian",
@@ -8762,7 +8748,6 @@ export default {
         "minScale": "Thanh trượt này không chỉnh kích thước thẻ, mà đặt mức thu nhỏ tối thiểu: các thẻ càng xa tâm khung nhìn càng nhỏ lại và đây là giới hạn nhỏ nhất. Tăng lên giúp viền dễ nhìn hơn, giảm xuống giúp tăng cảm giác chiều sâu.",
         "minOpacity": "Tương tự, thanh này chỉnh mức mờ tối đa cho phép. Hai thanh trượt kết hợp quyết định lưới hiển thị dạng phẳng hay có chiều sâu.",
         "falloffReset": "Bấm nút này để đặt lại độ suy giảm về mặc định. Thao tác chỉ đặt lại hai thanh trượt trên — hai công tắc kiểu dáng bìa vẫn giữ nguyên.",
-        "latticeVignette": "“Hiệu ứng mờ viền (Vignette)” làm tối nhẹ các góc của hàng đợi Lattice, hướng sự chú ý vào poster ở giữa. Đây chỉ là hiệu ứng hiển thị, không ảnh hưởng đến hàng đợi.",
         "latticeTint": "“Phủ màu poster” phủ một lớp màu lên các poster thường để bài đang phát, được chọn hoặc di chuột nổi bật hơn. Đây là công tắc chính — khi tắt, độ phủ màu và màu cố định sẽ bị ẩn hoàn toàn.",
         "latticeIntensity": "“Độ phủ màu” chỉ hiển thị khi đã bật phủ màu. Giá trị tính theo phần trăm: mức 0 không phủ màu; tăng cao làm poster thường tối đi và làm bài đang phát nổi bật hơn.",
         "latticeCustomColor": "Mặc định lớp phủ màu là dải chuyển màu theo chủ đề hiện tại. Bật “Màu cố định” sẽ ghim vào một màu duy nhất không thay đổi theo chủ đề.",
@@ -8975,5 +8960,12 @@ export default {
       "startFailed": "Soloist không khởi động được.",
       "failed": "Thao tác không thành công; nhật ký vận hành có ghi lý do."
     }
+  },
+  "welcome": {
+    "title": "Chào mừng đến với Huanhu",
+    "tagline": "Lời bài hát sáng dần theo dòng, sẵn sàng hát cùng.",
+    "start": "Bắt đầu",
+    "pitch1": "Lời sáng từng chữ, đúng nhịp nhạc.",
+    "pitch2": "NetEase, Kugou, QQ Music và tệp cục bộ — một ô tìm kiếm."
   }
 } as const;

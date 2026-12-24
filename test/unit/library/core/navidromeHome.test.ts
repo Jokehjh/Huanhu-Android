@@ -71,6 +71,9 @@ describe('navidrome home model', () => {
         expect(cards[0].coverUrl).toBe('cover:c-r@600');
         expect(cards[1].coverUrl).toMatch(/^data:image\/svg\+xml/);
         expect(cards[2].description).toBe('me');
+        // 虚拟歌单副标是描述句，不回退成标题文字（随机 / 收藏两行不再同文）。
+        expect(cards[0].description).toBe('t:navidrome.randomDesc');
+        expect(cards[1].description).toBe('t:navidrome.favoritesDesc');
     });
 
     it('artist cards fall back to the artist image, then a placeholder', () => {

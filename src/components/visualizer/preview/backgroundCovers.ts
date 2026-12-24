@@ -9,8 +9,6 @@ import coverCommon from '../../../../assets/visualizer-covers/cover-common.jpg';
 import coverMonet from '../../../../assets/visualizer-covers/cover-monet.jpg';
 import coverNomand from '../../../../assets/visualizer-covers/cover-nomand.jpg';
 import coverLatent from '../../../../assets/visualizer-covers/cover-latent.jpg';
-import coverUrl from '../../../../assets/visualizer-covers/cover-url.jpg';
-import coverSora from '../../../../assets/visualizer-covers/cover-sora.jpg';
 
 /** Built-in background -> static cover image URL. */
 const BACKGROUND_COVERS: Readonly<Record<string, string>> = {
@@ -18,8 +16,6 @@ const BACKGROUND_COVERS: Readonly<Record<string, string>> = {
     monet: coverMonet,
     nomand: coverNomand,
     latent: coverLatent,
-    url: coverUrl,
-    sora: coverSora,
 };
 
 /** Fallback for any background this map has no art for (e.g. a mod-added one). */

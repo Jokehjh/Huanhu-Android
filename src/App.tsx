@@ -122,6 +122,7 @@ import { useElectronVideoExportController } from './hooks/useElectronVideoExport
 import { useElectronWindowPlaybackHandoff } from './components/app/playback/restore/useElectronWindowPlaybackHandoff';
 import { useMediaSessionBridge } from './hooks/useMediaSessionBridge';
 import { usePlayerChromeAutoHide } from './hooks/usePlayerChromeAutoHide';
+import { useJokeChromeIdleHide } from './hooks/useJokeChromeIdleHide';
 import { useMacWallpaperHitRegions } from './hooks/useMacWallpaperHitRegions';
 import { useIdleCursorHide } from './hooks/useIdleCursorHide';
 import { usePlaybackAudioBridge } from './components/app/playback/bridges/usePlaybackAudioBridge';
@@ -135,6 +136,7 @@ import { useLibraryPlaybackController } from './components/app/playback/start/us
 import { useNavidromeScrobbleReporter } from './hooks/useNavidromeScrobbleReporter';
 import { usePlaybackReporter } from './components/app/playback/bridges/usePlaybackReporter';
 import { useRecentPlaysRecorder } from './components/app/home/explore/useRecentPlaysRecorder';
+import { useListenStatsRecorder } from './components/app/playback/bridges/useListenStatsRecorder';
 import { usePlaybackQueueController } from './components/app/playback/start/usePlaybackQueueController';
 import { usePlaybackTransportController } from './components/app/playback/bridges/usePlaybackTransportController';
 import { useLocalLibraryCatalog } from './hooks/useLocalLibraryCatalog';
@@ -156,6 +158,7 @@ import { shownLoopMode } from './utils/loopMode';
 import { noteOnlinePlaybackOutcome } from './utils/onlinePlaybackDiagnostics';
 import { hasLoopedToStart } from './services/playedTrackCache';
 import { getOnlineProviderIdForSong, isLocalPlaybackSong, isNavidromePlaybackSong, isStagePlaybackSong } from './utils/appPlaybackGuards';
+import { hasBlockingWindow } from './utils/keyboardTargets';
 import { writeLyricOffset } from './utils/lyrics/lyricOffsetMemory';
 import { FALLBACK_AI_DUAL_THEME } from './services/themeSanitizer';
 import { BASE_DUAL_THEME, DAYLIGHT_THEME, DEFAULT_THEME } from './services/baseThemes';
@@ -178,7 +181,7 @@ import { selectAudioSettingsSnapshot, useAudioSettingsStore } from './stores/use
 import { useSettingsModalStore } from './stores/useSettingsModalStore';
 import { audioBands, audioPower, bass, currentTime, lowMid, lyricCurrentTime, mid, spectrum, treble, vocal } from './stores/motionSignals';
 import { useAppChromeStore } from './stores/useAppChromeStore';
-import { useAppViewStore } from './stores/useAppViewStore';
+import { useAppViewStore, panelPickerOpenRef, lastPickerCloseAtRef } from './stores/useAppViewStore';
 import { endLoadingToPlay, selectDisplayCoverUrl, selectDisplayDuration, selectDisplayLyrics, selectDisplayPlayerState, selectDisplaySong, selectIsShowingTail, usePlaybackStore } from './stores/usePlaybackStore';
 import { askForSong, showSong } from './components/app/playback/currentSong';
 import { useLibraryStore } from './stores/useLibraryStore';
@@ -260,12 +263,14 @@ export default function App() {
         isPanelOpen, setIsPanelOpen,
         setPanelTab,
         isHomeFullyHidden, setIsHomeFullyHidden,
+        latticeReturnTileId,
     } = useAppViewStore(useShallow(state => ({
         isPanelOpen: state.isPanelOpen,
         setIsPanelOpen: state.setIsPanelOpen,
         setPanelTab: state.setPanelTab,
         isHomeFullyHidden: state.isHomeFullyHidden,
         setIsHomeFullyHidden: state.setIsHomeFullyHidden,
+        latticeReturnTileId: state.latticeReturnTileId,
     })));
     const {
         isTitlebarRevealed,
@@ -544,6 +549,9 @@ export default function App() {
         onModeChange: showPlayerChromeVisibilityModeStatus,
     });
 
+    // 播放条自动隐藏：播放页空闲后返回钮、圆盘一起淡出，触摸/按键重新出现。
+    useJokeChromeIdleHide();
+
     useRandomVisualizerMode({
         currentSong,
         enabled: randomVisualizerModePerSong,
@@ -759,8 +767,9 @@ export default function App() {
 
     // Auto-close the player panel when leaving the player view.
     // 首页紧凑档允许面板作为浮层停留（播放卡保持展开），仅切到其他视图时才自动收起。
+    // 电台墙（lattice）与首页/播放页一样保留这颗滑杆面板：墙工具的叠色、灯光开关并入这里。
     useEffect(() => {
-        if (currentView !== 'player' && currentView !== 'home' && isPanelOpen) {
+        if (currentView !== 'player' && currentView !== 'home' && currentView !== 'lattice' && isPanelOpen) {
             setIsPanelOpen(false);
         }
     }, [currentView, isPanelOpen]);
@@ -770,6 +779,63 @@ export default function App() {
             setIsPlayerPanelGuideHotspotActive(previous => previous ? false : previous);
         }
     }, [isPanelOpen]);
+
+    // 返回键 / Escape 阶梯：浮层选择器 → 面板 → 播放卡片，一层一层退，别让系统把 App 退到后台。
+    useEffect(() => {
+        const onEscape = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape' || event.repeat) return;
+            // 最上层是面板内的选择器浮层：先收浮层。ref 供 pointerdown→click 间隙同步读取，
+            // store 实时值兜底，避免 ref 滞后时把整层面板一起关掉。
+            const pickerOpen = panelPickerOpenRef.current || useAppViewStore.getState().isPanelPickerOpen;
+            if (pickerOpen) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                lastPickerCloseAtRef.current = Date.now();
+                useAppViewStore.getState().setIsPanelPickerOpen(false);
+                return;
+            }
+            // 浮层已关，面板还在：收面板；下一次返回再交给播放卡片自己收起。
+            if (useAppViewStore.getState().isPanelOpen) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                useAppViewStore.getState().setIsPanelOpen(false);
+                return;
+            }
+            // 卡片 / 队列浮层 / 模态窗口还开着：放行给它们自己逐层收，本轮不做视图回退。
+            if (hasBlockingWindow()) return;
+            // 电台墙顶层：返回先退回上一层（首页），而不是把 App 退到后台；播放器的同级回退由播放桥处理。
+            if (currentView === 'lattice') {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                navigateBackFromLattice();
+            }
+        };
+        window.addEventListener('keydown', onEscape, true);
+        return () => window.removeEventListener('keydown', onEscape, true);
+    }, [currentView, navigateBackFromLattice]);
+
+    // 点面板以外的空白处收面板：遮罩已穿透放出背景墙滑动手势，这里只在 document 层观察点击，不拦手势。
+    // 按下先记起点，松手再判定是点击（短按无位移）还是滑动（翻墙）；滑动不关面板。
+    useEffect(() => {
+        const onPointerDown = (event: PointerEvent) => {
+            const state = useAppViewStore.getState();
+            if (!state.isPanelOpen) return;
+            // 面板内选择浮层开着，或刚被这次手势收起：点外部只收浮层，不把整层面板关掉。
+            if (panelPickerOpenRef.current || Date.now() - lastPickerCloseAtRef.current < 300) return;
+            const target = event.target as Element | null;
+            if (target?.closest('.st-window')) return;
+            const startX = event.clientX;
+            const startY = event.clientY;
+            const onPointerUp = (up: PointerEvent) => {
+                window.removeEventListener('pointerup', onPointerUp);
+                if (Math.hypot(up.clientX - startX, up.clientY - startY) > 8) return;
+                setIsPanelOpen(false);
+            };
+            window.addEventListener('pointerup', onPointerUp);
+        };
+        window.addEventListener('pointerdown', onPointerDown);
+        return () => window.removeEventListener('pointerdown', onPointerDown);
+    }, []);
 
     const {
         isSearchOpen,
@@ -1418,6 +1484,11 @@ export default function App() {
         activeDeck: automix.activeDeck,
     });
     useRecentPlaysRecorder({
+        audioRef,
+        currentSong,
+        activeDeck: automix.activeDeck,
+    });
+    useListenStatsRecorder({
         audioRef,
         currentSong,
         activeDeck: automix.activeDeck,
@@ -2453,6 +2524,13 @@ export default function App() {
     useWallHandoffDirector();
     const wallHandoffSession = useWallHandoffStore(state => state.session);
     const wallHandoff = resolveWallHandoffPresentation(wallHandoffSession);
+    // 普通进墙（非翻牌交接、非从集合页返回、未开减弱动效）：整层从透明淡入到实，节奏参照播放面板 unfold；
+    // 从集合页返回走 Lattice 内部的 lattice-return CSS 动画，翻牌交接由会话层控制，这两条都不叠 App 层淡入。
+    const fadesInOnMount =
+        !wallHandoff.active &&
+        !wallHandoff.latticeOpacity &&
+        !reduceLatticeMotion &&
+        latticeReturnTileId === null;
     // 首页墙能交接（bravais 的 stage 挂着）时空闲里先把 Lattice 的 chunk 取下来：第一次进 Lattice 也不用等它加载才开翻。
     const hasHomeWallPeer = useWallHandoffStore(state => state.homePeer !== null);
     useEffect(() => {
@@ -2877,7 +2955,7 @@ export default function App() {
                         data-wall-handoff-layer="lattice"
                         initial={wallHandoff.latticeOpacity && wallHandoff.latticeOpacity.initial !== false
                             ? { opacity: wallHandoff.latticeOpacity.initial }
-                            : false}
+                            : fadesInOnMount ? { opacity: 0 } : false}
                         animate={{ opacity: wallHandoff.latticeOpacity?.animate ?? 1 }}
                         // 交接期间：淡入淡出交叉用它自己的时长；翻牌交接时 Lattice 在翻完那一刻卸载，不再淡出。
                         // Otherwise how long the layer takes to leave depends on what the wall is left
@@ -2888,11 +2966,11 @@ export default function App() {
                         transition={{
                             duration: wallHandoff.latticeOpacity
                                 ? wallHandoff.fadeSeconds
-                                : wallHandoff.active || reduceLatticeMotion ? 0 : 0.62,
-                            ease: wallHandoff.latticeOpacity ? 'easeInOut' : 'easeIn',
+                                : wallHandoff.active || reduceLatticeMotion ? 0 : fadesInOnMount ? 0.3 : 0.62,
+                            ease: wallHandoff.latticeOpacity ? 'easeInOut' : fadesInOnMount ? 'easeOut' : 'easeIn',
                         }}
                     >
-                        <Suspense fallback={wallHandoff.active ? null : <div className="absolute inset-0 bg-[#070707]" />}>
+                        <Suspense fallback={null}>
                             <Lattice
                                 controls={{ playback: commandPaletteContext.playback, loopMode: effectiveLoopMode,
                                     invokeCommandById: commandPalette.invokeCommandById, canInvokeCommandById: commandPalette.canInvokeCommandById,
@@ -2945,7 +3023,11 @@ export default function App() {
                 data-testid="player-visual-surface"
                 data-library-backdrop-blur={blursVisualizerBackdrop || undefined}
                 style={visualizerBackdropStyle(blursVisualizerBackdrop)}
-                onClick={handleContainerClick}
+                onClick={() => {
+                    // 面板内浮层展开、或刚被这次手势收起时，点外部只收浮层，不把整个面板关掉。
+                    if (panelPickerOpenRef.current || Date.now() - lastPickerCloseAtRef.current < 300) return;
+                    handleContainerClick();
+                }}
             >
                 <PlayerBottomBarLayoutContext.Provider value={currentView === 'player'}>
                     {shouldMountVisualizer && <SceneHost {...visualizerRendererModel} songThemePair={songThemePair} animateStyleSwitch />}
@@ -2987,14 +3069,18 @@ export default function App() {
             {/* 旧版 automix 模型留在用户自选目录里时，问一次要不要删；没有就什么都不画。 */}
             <LegacyModelsPrompt isDaylight={isDaylight} />
 
-            {/* 手机紧凑档首页：播放卡保持展开，设置面板以高层级浮层盖在其上；
+            {/* 手机紧凑档首页 / 电台墙：播放卡保持展开，设置面板以高层级浮层盖在其上；
                 透明层拦截外部点击，点外部 / 返回键均可关闭；背景不再压暗。 */}
-            {currentView === 'home' && isCompactDock && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && createPortal(
+            {(currentView === 'home' || currentView === 'lattice') && isCompactDock && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && createPortal(
                 <div className="pointer-events-none fixed inset-0 z-[80]">
                     {isPanelOpen && (
                         <div
-                            className="pointer-events-auto absolute inset-0"
-                            onClick={() => setIsPanelOpen(false)}
+                            className={`absolute inset-0 ${currentView === 'lattice' ? 'pointer-events-none' : 'pointer-events-auto'}`}
+                            onClick={() => {
+                                // 面板内浮层展开、或刚被这次手势收起时，点外部只收浮层；这一下不把整个面板关掉。
+                                if (panelPickerOpenRef.current || Date.now() - lastPickerCloseAtRef.current < 300) return;
+                                setIsPanelOpen(false);
+                            }}
                             aria-hidden="true"
                         />
                     )}
@@ -3003,9 +3089,13 @@ export default function App() {
                 document.body
             )}
 
-            {/* 全屏播放页：面板照旧挂载。 */}
-            {currentView === 'player' && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && (
-                <PlayerPanel model={playerPanelModel} />
+            {/* 全屏播放页：面板同样挂到 body 层，避免留在主树里被 portal 到 body 的播放卡压住。
+                这里只做层级容器，不放全屏遮罩；点外部关面板仍走视觉层那套逻辑。 */}
+            {currentView === 'player' && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && createPortal(
+                <div className="pointer-events-none fixed inset-0 z-[80]">
+                    <PlayerPanel model={playerPanelModel} />
+                </div>,
+                document.body
             )}
 
             <ThemeQuickEditorHost onSaveAiTheme={saveEditedAiDualTheme} onSaveCustomTheme={saveCustomDualTheme} />

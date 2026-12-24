@@ -45,6 +45,17 @@ export const BUILTIN_VISUALIZER_BACKGROUND_MODES = [
 export const DEFAULT_VISUALIZER_MODE: VisualizerMode = 'classic';
 export const DEFAULT_VISUALIZER_BACKGROUND_MODE: VisualizerBackgroundMode = 'latent';
 
+// 从用户可选列表隐藏的内建模式：渲染层、类型清单、持久化解析仍保留，只是界面选不到。
+// 放在 types 层是为了 store 持久化兜底也能引用，不反向依赖 UI 层。
+export const HIDDEN_VISUALIZER_MODES: ReadonlySet<VisualizerMode> = new Set(['still']);
+export const HIDDEN_VISUALIZER_BACKGROUND_MODES: ReadonlySet<VisualizerBackgroundMode> = new Set(['url', 'sora']);
+
+export const isHiddenVisualizerMode = (mode: unknown): mode is VisualizerMode =>
+    typeof mode === 'string' && HIDDEN_VISUALIZER_MODES.has(mode as VisualizerMode);
+
+export const isHiddenBackgroundMode = (mode: unknown): mode is VisualizerBackgroundMode =>
+    typeof mode === 'string' && HIDDEN_VISUALIZER_BACKGROUND_MODES.has(mode as VisualizerBackgroundMode);
+
 const VISUALIZER_MODE_SET: ReadonlySet<string> = new Set(BUILTIN_VISUALIZER_MODES);
 const VISUALIZER_BACKGROUND_MODE_SET: ReadonlySet<string> = new Set(BUILTIN_VISUALIZER_BACKGROUND_MODES);
 

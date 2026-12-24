@@ -32,16 +32,14 @@ import type { LyricData } from '../../types';
 import { type SettingsModalState, type SettingsSubviewId, type VisualizerSettingsSection } from '../../stores/useSettingsModalStore';
 import { SettingsAnchorProvider, useSettingsAnchorList, useSettingsAnchorStore } from './settings/navigation/SettingsAnchorContext';
 import SettingsSearchResults from './settings/navigation/SettingsSearchResults';
-import SettingsSideList from './settings/navigation/SettingsSideList';
-import SettingsCompactNav from './settings/navigation/SettingsCompactNav';
+import SettingsTopTabs from './settings/navigation/SettingsTopTabs';
 import { settingsAnchorSubview } from '../../utils/settingsAnchorModel';
-import { buildSettingsNavGroups, findSettingsNavItem, type SettingsSectionId } from './settings/navigation/settingsNavModel';
+import { buildSettingsNavGroups, navSectionOf, type SettingsSectionId } from './settings/navigation/settingsNavModel';
 import { buildSettingsSearchEntries, searchSettings, type SettingsSearchEntry } from './settings/navigation/settingsNavSearch';
 import { isSettingsSectionSubview, resolveInitialSettingsSection, sectionForSettingsSubview, writeLastSettingsSection } from './settings/navigation/settingsLastSection';
 import { useSettingsLanding, type SettingsLandingTarget } from './settings/navigation/useSettingsLanding';
 import { runsOnWindows } from '../../utils/platform';
 import { openOutsideLink } from '../../utils/system/outsideLink';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useSettingsScrollSpy } from '../../hooks/useSettingsScrollSpy';
 import { useReducedMotionFor } from '../../hooks/useReducedMotionFor';
 import { useShallow } from 'zustand/react/shallow';
@@ -295,6 +293,16 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         hasInitialAnchor: initialAnchor !== null,
         isElectron: hasElectronBridge(),
     }));
+    // The category currently on screen, tracked so a plain open that is closed without tapping a
+    // tab still remembers where it was. A direct deep-link (subview/anchor) must not overwrite the
+    // ordinary navigation memory.
+    const lastSectionRef = useRef<SettingsSectionId>(activeSettingsSection);
+    lastSectionRef.current = activeSettingsSection;
+    useEffect(() => () => {
+        if (!initialSubview && initialAnchor === null) {
+            writeLastSettingsSection(lastSectionRef.current, { isElectron: hasElectronBridge() });
+        }
+    }, [initialSubview, initialAnchor]);
     const [searchQuery, setSearchQuery] = useState('');
     const isSearching = searchQuery.trim() !== '';
     // The group or row the dialog is asked to land on, from outside (a command, a link) or a search hit.
@@ -321,9 +329,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         }
     };
     const contentScrollRef = useRef<HTMLDivElement>(null);
-    // Matches the md: split of the window: under it the categories go into the drawer the menu
-    // button opens, and only that bar (menu button + search) stays on top.
-    const isWideSettingsLayout = useMediaQuery('(min-width: 768px)');
     const settingsAnchorStore = useSettingsAnchorStore();
     const settingsAnchors = useSettingsAnchorList(settingsAnchorStore);
 
@@ -1070,9 +1075,16 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         () => buildSettingsNavGroups(t, { isElectron }),
         [t, isElectron],
     );
-    const activeSettingsNavItem = findSettingsNavItem(settingsNavGroups, activeSettingsSection);
+    // A merged-in section id lands back on its representative category before matching a listed item.
+    const activeNavSection = navSectionOf(activeSettingsSection);
+    const activeNavGroup = settingsNavGroups.find(group => group.items.some(item => item.id === activeNavSection || item.id === activeSettingsSection));
+    // The listed item may be a merged-in member (e.g. the advanced group's developer/interaction),
+    // so match within the active group instead of requiring the normalized representative id to be listed.
+    const activeSettingsNavItem = activeNavGroup
+        ? (activeNavGroup.items.find(item => item.id === activeNavSection || item.id === activeSettingsSection) ?? activeNavGroup.items[0])
+        : undefined;
     // A category this build does not list (a desktop-only one on web) has no page to show.
-    const ActivePage = activeSettingsNavItem ? SETTINGS_PAGES[activeSettingsSection] : null;
+    const ActivePage = activeSettingsNavItem ? SETTINGS_PAGES[activeNavSection] : null;
     const searchEntries = useMemo(
         () => buildSettingsSearchEntries(settingsNavGroups, SETTINGS_PAGE_OPTIONS, t, { isElectron }),
         [settingsNavGroups, t, isElectron],
@@ -1272,50 +1284,28 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 aria-modal="true"
                 aria-label={t('options.settingsWindowName')}
                 data-folia-settings-panel="true"
-                className="st-window jk-layer relative flex h-[90vh] w-full flex-col overflow-hidden rounded-2xl bg-[var(--st-win)] text-[color:var(--st-t1)] shadow-[0_36px_90px_rgba(0,0,0,0.5),0_0_0_1px_var(--st-line2)] md:grid md:h-[86vh] md:w-[960px] md:grid-cols-[180px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
+                className="st-window jk-layer relative flex h-[90vh] w-full flex-col overflow-hidden rounded-2xl bg-[var(--st-win)] text-[color:var(--st-t1)] shadow-[0_36px_90px_rgba(0,0,0,0.5),0_0_0_1px_var(--st-line2)] md:h-[86vh] md:w-[960px]"
                 style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(reducedKitMotion) }}
                 onClick={(event) => event.stopPropagation()}
             >
                 <SettingsKitThemeContext.Provider value={kitTheme}>
-                    {/* 宽屏：左侧栏（搜索框 + 分类）常在。紧凑档：顶上只有菜单按钮和搜索框，
-                        分类收进菜单按钮打开的抽屉里——抽屉就是同一个侧栏，不带搜索框。 */}
-                    {isWideSettingsLayout ? (
-                        <SettingsSideList
-                            groups={settingsNavGroups}
-                            activeId={isSearching ? null : activeSettingsSection}
-                            onSelectSection={handleSelectSettingsSection}
-                            query={searchQuery}
-                            onQueryChange={handleSearchQueryChange}
-                            onSubmitQuery={() => {
-                                if (searchHits.length > 0) handleSelectSearchHit(searchHits[0]);
-                            }}
-                        />
-                    ) : (
-                        <SettingsCompactNav
-                            groups={settingsNavGroups}
-                            activeId={isSearching ? null : activeSettingsSection}
-                            onSelectSection={handleSelectSettingsSection}
-                            query={searchQuery}
-                            onQueryChange={handleSearchQueryChange}
-                            onSubmitQuery={() => {
-                                if (searchHits.length > 0) handleSelectSearchHit(searchHits[0]);
-                            }}
-                            isDaylight={isDaylight}
-                            onClose={onClose}
-                            closeLabel={t('ui.close')}
-                        />
-                    )}
+                    {/* 分类列表常驻顶部横排，可横向滑动；内容区占满整宽。搜索框按要求隐藏，底层逻辑保留备用。 */}
+                    <SettingsTopTabs
+                        groups={settingsNavGroups}
+                        activeId={isSearching ? null : activeNavSection}
+                        onSelectSection={handleSelectSettingsSection}
+                    />
                     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                         <PageHeader
                             title={isSearching
                                 ? t('options.settingsSearchTitle')
-                                : activeSettingsNavItem?.label ?? ''}
+                                : activeSettingsNavItem?.label ?? activeNavGroup?.label ?? ''}
                             summary={isSearching
                                 ? (searchHits.length > 0 ? t('options.settingsSearchCount', { n: searchHits.length }) : t('options.settingsSearchEmpty'))
                                 : undefined}
                             closeLabel={t('ui.close')}
                             onClose={onClose}
-                            showClose={isWideSettingsLayout}
+                            showClose
                         />
                         <div
                             ref={contentScrollRef}

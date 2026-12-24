@@ -30,16 +30,20 @@ export const resolvePlayerEscapeAction = ({
     hasBlockingWindow,
     isFullscreen,
     isPanelOpen,
+    isPanelPickerOpen,
     isRepeat,
 }: {
     currentView: string;
     hasBlockingWindow: boolean;
     isFullscreen: boolean;
     isPanelOpen: boolean;
+    isPanelPickerOpen: boolean;
     isRepeat: boolean;
 }): PlayerEscapeAction => {
     if (currentView !== 'player' || hasBlockingWindow || isRepeat) return 'ignore';
     if (isFullscreen) return 'allow-fullscreen-exit';
+    // 面板内选择浮层还开着：这一下只收浮层，别把整层面板一起关掉。
+    if (isPanelPickerOpen) return 'ignore';
     return isPanelOpen ? 'close-panel' : 'navigate-back';
 };
 
@@ -101,6 +105,7 @@ export function usePlaybackInteractionBridge({
     // Read here rather than passed in: all store fields or a module-level motion signal.
     const currentView = useAppViewStore(state => state.view);
     const isPanelOpen = useAppViewStore(state => state.isPanelOpen);
+    const isPanelPickerOpen = useAppViewStore(state => state.isPanelPickerOpen);
     const currentSong = usePlaybackStore(state => state.currentSong);
     const audioSrc = usePlaybackStore(state => state.audioSrc);
     const activePlaybackContext = usePlaybackStore(state => state.activePlaybackContext);
@@ -271,6 +276,7 @@ export function usePlaybackInteractionBridge({
                         hasBlockingWindow: hasBlockingWindow(),
                         isFullscreen: Boolean(document.fullscreenElement),
                         isPanelOpen,
+                        isPanelPickerOpen,
                         isRepeat: event.repeat,
                     });
                     if (action === 'ignore' || action === 'allow-fullscreen-exit') return;
@@ -394,6 +400,7 @@ export function usePlaybackInteractionBridge({
         handlePrevTrack,
         isNowPlayingStageActive,
         isPanelOpen,
+        isPanelPickerOpen,
         navigateBackFromPlayer,
         pausePlayback,
         playerState,

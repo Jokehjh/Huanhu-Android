@@ -129,7 +129,7 @@ export const getClassicGlowEnvelope = (time: number, lineTiming: ResolvedLineRen
         return mix(1, 0.9, (progress - 0.9) / 0.1);
     }
 
-    const fadeOut = clamp((time - word.endTime) / 0.9, 0, 1);
+    const fadeOut = clamp((time - word.endTime) / 0.5, 0, 1);
     return 0.9 * Math.pow(1 - fadeOut, 2);
 };
 
@@ -145,7 +145,7 @@ export const getClassicCharGlow = (
     const timing = wordGraphemeTimings[glyphIndex];
     const charDuration = timing ? Math.max(timing.endTime - timing.startTime, 0.001) : singleDuration;
     const charStartTime = timing?.startTime ?? (word.startTime + singleDuration * glyphIndex);
-    const animationDuration = charDuration * 6;
+    const animationDuration = charDuration * 3.5;
     const elapsed = time - charStartTime;
     const activeGlow = elapsed <= 0 ? 0 : getClassicKeyframedGlow(elapsed / animationDuration);
 
@@ -153,7 +153,7 @@ export const getClassicCharGlow = (
         return activeGlow;
     }
 
-    const fadeOut = Math.pow(1 - clamp((time - word.endTime) / 0.9, 0, 1), 2);
+    const fadeOut = Math.pow(1 - clamp((time - word.endTime) / 0.5, 0, 1), 2);
     return activeGlow * fadeOut;
 };
 
@@ -174,7 +174,7 @@ export const getClassicBodyMix = (time: number, lineTiming: ResolvedLineRenderTi
         return getWordProgress(time, lineTiming.wordRevealMode, word);
     }
 
-    const fadeOut = clamp((time - word.endTime) / (lineTiming.wordRevealMode === 'fast' ? 0.12 : 0.8), 0, 1);
+    const fadeOut = clamp((time - word.endTime) / (lineTiming.wordRevealMode === 'fast' ? 0.12 : 0.5), 0, 1);
     return 1 - fadeOut;
 };
 

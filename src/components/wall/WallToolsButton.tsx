@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useIsPresent, useTransform, type MotionStyle } from 'framer-motion';
-import { CircleHelp, Command, Layers3, Settings2, X } from 'lucide-react';
+import { Command, Layers3, Settings2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLatticeSettingsStore } from '../../stores/useLatticeSettingsStore';
 import { openCommandPalette } from '../../stores/useAppViewStore';
@@ -16,12 +16,10 @@ import './WallToolsButton.css';
 
 // src/components/wall/WallToolsButton.tsx
 // 海报墙右下角的工具按钮（Lattice 与 bravais 共用）：点按打开锚定的玻璃面板，向左滑打开命令面板。
-// 面板从上到下：一排纯图标快捷格 → 音量 → 墙自己的条目 → 海报叠色 → 开灯 / 关灯与帮助。
-// 两面墙结构一致，只有和场景有关的部分由使用方传入：按钮上方的定位按钮（above）、快捷排里的 destination
-// （bravais 前往 Lattice、Lattice 回到首页）、自己的条目（bravais 的「墙面外观」与透光、Lattice 的「墙面」与切歌自动聚焦）
-// 和帮助内容。洗牌、主题、队列、播放器、设置五格与音量滑条是公共部分，由 useWallToolsCommonActions 从宿主（wallToolsHost）组装；
-// 快捷格的固定顺序是 shuffle-queue / generate-theme / queue / destination / open-player / open-settings，缺的跳过。
-// 面板与队列浮岛（WallToolsQueueIsland，由快捷排的「队列」格开合、偏好记在 useLatticeSettingsStore）都放在
+// 面板从上到下：墙自己的条目 → 海报叠色 → 开灯 / 关灯。
+// 两面墙结构一致，只有和场景有关的部分由使用方传入：按钮上方的定位按钮（above）与自己的条目
+// （bravais 的「墙面外观」与透光、Lattice 的「墙面」与切歌自动聚焦）。
+// 面板与队列浮岛（WallToolsQueueIsland，偏好记在 useLatticeSettingsStore）都放在
 // .lattice-tools-stack 里、都在 rootRef 之内：点外部关闭天然把浮岛算作「里面」。stack 是 column-reverse：DOM 里面板在前、
 // 浮岛在后（Tab 顺序面板 → 浮岛 → 按钮），视觉上浮岛在面板上方。浮岛只在面板打开、偏好展开、有宿主且不在私人 FM 时显示；
 // Esc 先由浮岛撤自己的那一步（拖拽、内联输入、清空待确认，preventDefault），没有可撤的才收起面板与浮岛（偏好不变）。
@@ -68,15 +66,10 @@ export type WallToolsDockRegistry = {
 
 export const WallToolsDockContext = createContext<WallToolsDockRegistry | null>(null);
 
-const resolveSlot = (slot: WallToolsQuickSlot | undefined): WallToolsQuickAction | null => (
-    slot ? (typeof slot === 'function' ? slot() : slot) : null
-);
-
 /** 按钮与面板本身（dock 里与就地渲染都画这一份）。 */
-export function WallToolsSurface({ idPrefix, label, isDaylight, destination, entries, help, above }: WallToolsButtonProps) {
+export function WallToolsSurface({ idPrefix, label, isDaylight, entries, above }: WallToolsButtonProps) {
     const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
-    const [showHelp, setShowHelp] = useState(false);
     // 面板正在随这次打开浮现：浮岛与它同时挂上时晚一拍出现（下面的面板先到，浮岛跟上）；面板入场动画结束后复位，
     // 之后在开着的面板上点「队列」格展开浮岛不再等。
     const [islandTrailsPanel, setIslandTrailsPanel] = useState(false);
@@ -85,7 +78,6 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
     if (shownPrefix !== idPrefix) {
         setShownPrefix(idPrefix);
         setIsOpen(false);
-        setShowHelp(false);
     }
     const rootRef = useRef<HTMLDivElement>(null);
     const lightsOn = useLatticeSettingsStore(state => state.latticeLightsOn);
@@ -114,7 +106,6 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
 
     const close = () => {
         setIsOpen(false);
-        setShowHelp(false);
     };
 
     useEffect(() => {
@@ -123,7 +114,6 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
         const handlePointerDown = (event: PointerEvent) => {
             if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
                 setIsOpen(false);
-                setShowHelp(false);
             }
         };
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -133,7 +123,6 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
                 // 这次 Esc 只用来收起面板：墙自己的 Esc 阶梯（bravais 在 window 上听、认 defaultPrevented）不再处理它。
                 event.preventDefault();
                 setIsOpen(false);
-                setShowHelp(false);
             }
         };
 
@@ -151,16 +140,12 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
     };
 
     const panelId = `${idPrefix}-panel`;
-    const helpId = `${idPrefix}-help`;
     const queueIslandId = `${idPrefix}-queue-island`;
     const common = useWallToolsCommonActions({ queueIslandId });
     const showQueueIsland = isOpen && common.queueIslandShown && host !== null;
     const rows = isOpen ? (typeof entries === 'function' ? entries() : entries) : [];
-    // 快捷排的固定顺序：洗牌、主题、队列、去处、播放器、设置；缺的跳过。
-    const quick: WallToolsQuickAction[] = isOpen
-        ? [common.shuffle, common.theme, common.queue, resolveSlot(destination), common.openPlayer, common.settings]
-            .filter((action): action is WallToolsQuickAction => action !== null)
-        : [];
+    // 快捷格只保留「生成主题」这一颗；洗牌 / 队列 / 主页 / 播放器 / 设置、音量条与帮助已按反馈移除。
+    const quick: WallToolsQuickAction[] = common.theme ? [common.theme] : [];
     // 叠色开关两边都有（颜色与强度的细调仍在设置页与命令面板）。
     const tintRow: WallToolsEntry = {
         kind: 'toggle',
@@ -196,7 +181,6 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
                             className={quick.length > 0 ? 'lattice-tools-panel has-quick-actions' : 'lattice-tools-panel'}
                         >
                             {quick.length > 0 && <WallToolsQuickRow actions={quick} onDone={close} />}
-                            <WallToolsRow entry={common.volume} onDone={close} />
                             {rows.map(entry => <WallToolsRow key={entry.id} entry={entry} onDone={close} />)}
                             <WallToolsRow entry={tintRow} onDone={close} />
                             <div className="lattice-tools-help-section" role="none">
@@ -211,33 +195,6 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
                                     <span className={lightsOn ? 'is-active' : ''}>{t('home.latticeLightsOn')}</span>
                                     <span className={lightsOn ? '' : 'is-active'}>{t('home.latticeLightsOff')}</span>
                                 </button>
-                                <button
-                                    type="button"
-                                    role="menuitem"
-                                    className="lattice-tools-action lattice-tools-help-trigger"
-                                    aria-label={t('home.latticeHelp')}
-                                    title={t('home.latticeHelp')}
-                                    aria-expanded={showHelp}
-                                    aria-controls={helpId}
-                                    onClick={() => setShowHelp(visible => !visible)}
-                                >
-                                    <CircleHelp aria-hidden="true" />
-                                </button>
-                                <AnimatePresence initial={false}>
-                                    {showHelp && (
-                                        <motion.div
-                                            id={helpId}
-                                            role="note"
-                                            className="lattice-tools-help"
-                                            initial={{ height: 0, opacity: 0 }}
-                                            animate={{ height: 'auto', opacity: 1 }}
-                                            exit={{ height: 0, opacity: 0 }}
-                                            transition={{ duration: 0.18, ease: 'easeOut' }}
-                                        >
-                                            <ul>{help}</ul>
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
                             </div>
                         </motion.div>
                     )}
@@ -254,10 +211,7 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
                 title={label}
                 onActivate={() => {
                     setIslandTrailsPanel(!isOpen);
-                    setIsOpen(open => {
-                        if (open) setShowHelp(false);
-                        return !open;
-                    });
+                    setIsOpen(open => !open);
                 }}
                 slideIcon={Command}
                 slideTitle={t('options.gridSlideTargetCommandPalette')}

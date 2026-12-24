@@ -58,7 +58,7 @@ describe('online home cards', () => {
             ['daily_recommendations', 'daily_recommendations'],
             ['r1', 'playlist'],
         ]);
-        expect(cards[0]).toMatchObject({ name: 't:home.personalFm', coverUrl: 'fm.jpg', description: 't:home.personalFm', summary: '' });
+        expect(cards[0]).toMatchObject({ name: 't:home.personalFm', coverUrl: 'fm.jpg', description: 't:home.radio', summary: '' });
         expect(cards[1]).toMatchObject({
             coverUrl: 'daily.jpg',
             trackCount: 30,
@@ -78,7 +78,7 @@ describe('online home cards', () => {
     it('the FM card shows the current FM mode when the provider has modes', () => {
         const feed = { dailyCoverUrl: '', dailyCount: 0, recommended: [] };
         expect(buildOnlineRadioCards(feed, { t, personalFmModeLabel: 'Mode X' })[0].description).toBe('Mode X');
-        expect(buildOnlineRadioCards(feed, { t, personalFmModeLabel: '' })[0].description).toBe('t:home.personalFm');
+        expect(buildOnlineRadioCards(feed, { t, personalFmModeLabel: '' })[0].description).toBe('t:home.radio');
         expect(buildOnlineRadioCards(null, { t })).toEqual([]);
     });
 

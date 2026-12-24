@@ -33,6 +33,8 @@
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
+    /* 把墨色绑到 color：动态轨道粒子（RadioOrbits canvas）读继承链 style.color 取墨色，否则翻色传不到它。 */
+    color: var(--radio-ink);
 }
 
 /* 和卡牌那一圈同心的电波：发丝线，隔一道是虚线。 */
@@ -318,7 +320,7 @@
 
 /* 四角的对位标记：每个角两道短线（L 形），离卡边留一点空，背景的电波从空隙里穿过。 */
 .lattice-radio-card-marks {
-    --radio-mark: color-mix(in srgb, var(--text-primary, #f7f4ee) 40%, transparent);
+    --radio-mark: color-mix(in srgb, var(--lattice-poster-ink, var(--text-primary, #f7f4ee)) 40%, transparent);
     --radio-mark-arm: 10px;
     position: absolute;
     inset: -8px;
@@ -351,7 +353,7 @@
     width: 1px;
     height: 1px;
     transform-origin: 50% 0;
-    background: color-mix(in srgb, var(--text-primary, #f7f4ee) 30%, transparent);
+    background: color-mix(in srgb, var(--lattice-poster-ink, var(--text-primary, #f7f4ee)) 30%, transparent);
 }
 .lattice-radio-station-dot {
     top: -3px;
@@ -359,7 +361,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--text-primary, #f7f4ee) 62%, transparent);
+    background: color-mix(in srgb, var(--lattice-poster-ink, var(--text-primary, #f7f4ee)) 62%, transparent);
 }
 .lattice-radio-card.is-now .lattice-radio-station-dot { background: var(--text-accent, #fd5c47); }
 
@@ -564,6 +566,25 @@
     .lattice-root .lattice-radio .lattice-poster.is-expanded .lattice-lyric-metadata { top: 56px; right: 72px; left: 20px; }
 }
 
+/* 横屏矮屏（手机横躺，窗口高 <520px）：非 compact 分支里聚焦卡 nowSize 受窗口高度限制被压窄，而标题、歌词、
+   元信息的留白是按大卡写死的 px——歌词区上下被吃光只剩一条、标题被右侧装饰位挤截断、控制条上移叠位。这里按卡片
+   尺寸用百分比成比例收紧留白，比例对齐竖屏正常大卡；竖屏与桌面高窗高度都大于阈值，不受影响。 */
+@media (max-height: 520px) {
+    .lattice-root .lattice-radio .lattice-poster.is-expanded .lattice-poster-copy {
+        top: 9%;
+        right: 16%;
+        bottom: auto;
+        left: 6%;
+    }
+    .lattice-root .lattice-radio .lattice-poster.is-expanded .lattice-poster-copy strong { font-size: 19px; }
+    .lattice-root .lattice-radio .lattice-poster.is-expanded .lattice-poster-copy small { font-size: 12px; }
+    .lattice-radio .lattice-poster-controls { right: 16px; bottom: 16px; left: 16px; }
+    .lattice-radio .lattice-lyrics { top: 22%; right: 6%; bottom: 26%; left: 6%; }
+    .lattice-root .lattice-radio .lattice-poster.is-expanded .lattice-lyric-metadata { top: 9%; right: 16%; left: 6%; }
+    .lattice-root .lattice-radio .lattice-poster.is-expanded .lattice-lyric-metadata strong { font-size: 19px; }
+    .lattice-root .lattice-radio .lattice-poster.is-expanded .lattice-lyric-metadata small { font-size: 12px; }
+}
+
 :root[data-reduce-motion~='lattice'] .lattice-radio,
 :root[data-reduce-motion~='lattice'] .lattice-radio-face.is-back,
 :root[data-reduce-motion~='lattice'] .lattice-radio-face.is-front,
@@ -576,3 +597,15 @@
 /* 减弱动效：打码条不滑、字直接显出。 */
 :root[data-reduce-motion~='lattice'] .is-revealed .lattice-radio-redaction-bar,
 :root[data-reduce-motion~='lattice'] .is-revealed .lattice-radio-redaction-text { transition: none; }
+
+/* 浅色主题熄灯：整墙被压黑成夜间观感，背景电波 / 刻度 / 轨道装饰跟着翻成浅墨，否则深墨线压在黑墙上看不见。 */
+.lattice-root.is-daylight.is-lights-out .lattice-radio-backdrop {
+    --radio-ink: #f2eee6;
+}
+
+/* 浏览到正中的别的歌：熄灯后该卡被压黑成暗卡，按钮对齐深色态——浅墨底、深图标，
+   否则深墨底压在压黑的封面上整枚钮看不见。 */
+.lattice-root.is-daylight.is-lights-out .lattice-radio-play-hint {
+    color: #1f1e1b;
+    background: #f2eee6;
+}

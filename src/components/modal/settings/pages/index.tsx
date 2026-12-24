@@ -45,9 +45,9 @@ const PAGE_MODULES: Record<SettingsSectionId, PageModule> = {
 
 /** The pages one side-list item shows, in order. An item not named here is its own page. */
 const MERGED_PAGES: Partial<Record<SettingsSectionId, SettingsSectionId[]>> = {
-    appearance: ['appearance', 'home'],
-    player: ['player', 'graphics'],
-    playback: ['playback', 'lyrics'],
+    appearance: ['appearance', 'home', 'player'],
+    playback: ['playback', 'general', 'integration'],
+    sources: ['sources', 'desktop', 'remote', 'interaction', 'developer', 'graphics'],
 };
 
 const pagesOf = (section: SettingsSectionId): SettingsSectionId[] => MERGED_PAGES[section] ?? [section];

@@ -62,7 +62,7 @@ import './bravaisSeamLooks.css';
 // src/library/suites/bravais/BravaisStage.tsx
 // bravais 的常驻舞台（B1 的 stage 契约）：一面横跨首页与集合层的墙、相机、缝、翻牌、聚焦卡与键盘焦点。
 // 层描述从 suite 内的 stage store 读（surface 推进来），stage 不碰 core 的资源与控制器。视觉沿用 Lattice
-// （wall.css 的 .lattice-* 类与 --lattice-* 变量，跟随 Lattice 的染色与暗角设置），墙一律实色——透光（底板、窗、
+// （wall.css 的 .lattice-* 类与 --lattice-* 变量，跟随 Lattice 的染色设置），墙一律实色——透光（底板、窗、
 // reportPlayerOcclusion）在 B6b③。高频的东西（相机、缝的开合、翻牌）都不经过 React：帧状态 + 直接写 DOM。
 // 透光（B6b③，设计稿 §11）：实色档根节点画墙面并报告遮挡播放页；透明档根节点不画底，墙面交给世界层之下的实色底板
 // （useBravaisPlate，遮罩只在窗位挖洞），缝的纸条换成半透明。
@@ -119,7 +119,7 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     onOpenLattice,
 }) => {
     const { t } = useTranslation();
-    // 交接会话：缝的开口、veil、颗粒与暗角、磁贴藏不藏都按它（纯计算）；排动画的 hook 在下面（要等显示）。
+    // 交接会话：缝的开口、veil、颗粒、磁贴藏不藏都按它（纯计算）；排动画的 hook 在下面（要等显示）。
     const handoffSession = useWallHandoffStore(state => state.session);
     const handoff = resolveBravaisWallHandoffState(handoffSession);
     // 进 Lattice 的那一刻导航层把集合栈清空（Lattice 的历史记录不带集合），墙不该在离开途中翻回首页层：离开期间沿用
@@ -145,7 +145,6 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     const reducedTransitions = useBravaisReducedTransitions();
     const devicePixelRatio = useDevicePixelRatio();
     const performanceMode = useLatticeSettingsStore(state => state.latticePerformanceMode);
-    const vignette = useLatticeSettingsStore(state => state.latticeVignette);
     const lightsOn = useLatticeSettingsStore(state => state.latticeLightsOn);
     const tintEnabled = useLatticeSettingsStore(state => state.latticePosterTintEnabled);
     const tintCustom = useLatticeSettingsStore(state => state.latticePosterTintUseCustomColor);
@@ -562,7 +561,6 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         'bravais-root',
         isDaylight ? 'is-daylight' : '',
         performanceMode ? 'is-performance' : '',
-        vignette ? 'has-vignette' : '',
         lightsOn ? '' : 'is-lights-out',
         tintEnabled ? 'has-poster-tint' : '',
         tintCustom ? 'uses-custom-poster-tint' : '',

@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 import { tabTarget } from '../../../shared/sheetKeys';
 import { kitTransition } from '../kit/motion';
-import SettingsSearchField from './SettingsSearchField';
 import SettingsSideList from './SettingsSideList';
 import type { SettingsNavGroup, SettingsSectionId } from './settingsNavModel';
 // src/components/modal/settings/navigation/SettingsCompactNav.tsx
@@ -39,9 +38,6 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
     groups,
     activeId,
     onSelectSection,
-    query,
-    onQueryChange,
-    onSubmitQuery,
     isDaylight,
     onClose,
     closeLabel,
@@ -112,12 +108,7 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
                 >
                     <MenuIcon size={16} />
                 </button>
-                <SettingsSearchField
-                    query={query}
-                    onQueryChange={onQueryChange}
-                    onSubmitQuery={onSubmitQuery}
-                    className="min-w-0 flex-1"
-                />
+                <div className="flex-1" />
                 <button
                     type="button"
                     onClick={onClose}
@@ -177,9 +168,6 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
                                     close();
                                     onSelectSection(sectionId);
                                 }}
-                                query={query}
-                                onQueryChange={onQueryChange}
-                                onSubmitQuery={onSubmitQuery}
                                 showSearch={false}
                             />
                         </motion.div>

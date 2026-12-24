@@ -170,7 +170,7 @@ const PonderGridViewCardSurface: React.FC<SurfaceProps> = ({ accent, line, outli
 );
 
 /**
- * 播放页 · 视图：播放后进入的视图（两张小图），边缘暗角，加一组层层解锁的海报聚焦叠色。
+ * 播放页 · 视图：播放后进入的视图（两张小图），加一组层层解锁的海报聚焦叠色。
  *
  * 叠色关着时下面什么都没有；开了才有缩进的自定义颜色和强度；开了自定义颜色才有取色器。
  * 两层结果层照这个顺序叠。
@@ -188,7 +188,6 @@ const PonderLatticeStyleSurface: React.FC<SurfaceProps> = ({ accent, line, outli
                     <PictureOption marker="data-ponder-lattice-entry-lattice" line={line} outline={outline} accent={accent} cards="wall" />
                 </span>
             </LabelRow>
-            <ToggleRow marker="data-ponder-lattice-vignette" rect={L.vignette} line={line} accent={accent} withDesc={false} on />
             <ToggleRow marker="data-ponder-lattice-tint" rect={L.tint} line={line} accent={accent} withDesc={false} />
         </PonderSurfaceBase>
 

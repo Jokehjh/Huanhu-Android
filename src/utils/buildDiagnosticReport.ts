@@ -3,6 +3,7 @@ import { getQrLoginTraceLines } from '../nativeBridge/api/qrLoginTrace.js';
 import { useAudioSettingsStore } from '../stores/useAudioSettingsStore';
 import { usePlaybackStore } from '../stores/usePlaybackStore';
 import { readCrashDiagnostics, readDiagnosticsHeartbeats } from './crashDiagnostics';
+import { getPanelTraceEntries } from './panelTrace';
 import { readPlaybackContinuitySnapshot } from './mediaDiagnostics';
 import { readCpuProbeForDiagnostics, readFrameTimingSnapshot, readFpsHistory } from './frameTimingDiagnostics';
 import { getGlobalVisualizerFrameRate } from './frameRateLimiter';
@@ -400,6 +401,10 @@ const readFrameTimingLines = (): string[] => {
     });
 
     return [
+        // 一眼可读的现场摘要：当前帧率、掉帧率（slow>32ms）、最长帧。数字全部取自帧采样快照，
+        // 不另起一套计算；缺样本时兜底 n/a，避免把 0 当成真实帧率或掉帧。
+        `  summary: fps=${fps(frames.recentSecondFps)} dropped=${ratio(stats.slowCount)} (slow>32ms)`
+            + ` max=${percent(stats.maxMs)} worst-second=${fps(frames.worstSecondFps)} health=${frames.renderHealth}`,
         `  sampler: installed=${frames.installed ? 'yes' : 'no'} visible=${(frames.visibleMs / 1000).toFixed(1)}s`
             + ` hidden=${(frames.hiddenMs / 1000).toFixed(1)}s frames=${frames.frameCount}`
             + ` recent-window=${stats.count}`,
@@ -461,6 +466,35 @@ const readFrameTimingLines = (): string[] => {
         `  render health: ${frames.renderHealth}`,
         // 归属结论连同两个决定性输入一起写出来，避免只看到结论没法复核。
         `  attribution: ${attribution} (cpu=${cpu.index}, audio=${audioStalled ? 'stalled' : 'clean'})`,
+    ];
+};
+
+/**
+ * 会话现场与正在播放的曲目：出问题时先看是哪首歌、从哪个源来、播到什么状态，
+ * 省去让用户口述复现步骤。只带歌名 / 歌手 / 专辑 / 来源，不带登录凭证。
+ */
+const readNowPlayingLines = (): string[] => {
+    if (typeof window === 'undefined') return ['  now playing: (no window)'];
+    const playback = usePlaybackStore.getState();
+    const song = playback.currentSong;
+    if (!song) return ['  now playing: (none)'];
+
+    const artists = song.artists.map(artist => artist.name).filter(Boolean).join(', ');
+    const album = song.album?.name || '(none)';
+    const ref = song.sourceRef;
+    const source = ref
+        ? ref.kind === 'online'
+            ? `online:${ref.providerId}`
+            : ref.kind
+        : song.sourceType ?? 'unknown';
+    const durationSec = song.durationMs ? `${Math.round(song.durationMs / 1000)}s` : 'n/a';
+
+    return [
+        `  now playing: ${song.name} - ${artists || '(artist unknown)'}`,
+        `  album: ${album}`,
+        `  source: ${source}`,
+        `  player state: ${playback.playerState}`,
+        `  duration: ${durationSec}`,
     ];
 };
 
@@ -756,7 +790,7 @@ export const buildDiagnosticReport = async (): Promise<string> => {
     const heartbeats = await withDeadline(readDiagnosticsHeartbeats(), 800, { playback: emptyHeartbeat, service: emptyHeartbeat });
     const capacitor = (window as unknown as { Capacitor?: { getPlatform?: () => string; isNativePlatform?: () => boolean } }).Capacitor;
     const lines: string[] = [
-        '### Folia diagnostics',
+        '### Huanhu diagnostics',
         '',
         '```text',
         `generated: ${new Date().toISOString()}`,
@@ -764,6 +798,14 @@ export const buildDiagnosticReport = async (): Promise<string> => {
         `platform: ${capacitor?.getPlatform?.() ?? 'web'}${capacitor?.isNativePlatform?.() ? ' (native)' : ''}`,
         `user agent: ${typeof navigator === 'undefined' ? '' : navigator.userAgent}`,
         `viewport: ${typeof window === 'undefined' ? '' : `${window.innerWidth}x${window.innerHeight} dpr=${window.devicePixelRatio}`}`,
+        '',
+        // 本次会话现场：从启动到采集跑了多久、什么语言/时区、当前在播哪首歌、从哪个源来。
+        'session:',
+        `  started: ${new Date(Date.now() - (typeof performance === 'undefined' ? 0 : performance.now())).toISOString()}`,
+        `  duration: ${typeof performance === 'undefined' ? 'n/a' : `${Math.round(performance.now() / 1000)}s`}`,
+        `  language: ${typeof navigator === 'undefined' ? 'n/a' : navigator.language}`,
+        `  timezone: ${typeof Intl === 'undefined' ? 'n/a' : Intl.DateTimeFormat().resolvedOptions().timeZone}`,
+        ...readNowPlayingLines(),
         '',
         // 挖孔/刘海适配的现场：cutout mode、是否有挖孔、安全区矩形。
         'display cutout:',
@@ -785,6 +827,12 @@ export const buildDiagnosticReport = async (): Promise<string> => {
         `  phone fit orientation: ${readLocalStorageValue('folia_android_phone_fit_orientation')}`,
         `  command palette auto hide: ${readLocalStorageValue('auto_hide_command_palette_button')}`,
         `  hide player progress bar: ${readLocalStorageValue('hide_player_progress_bar')}`,
+        '',
+        // 面板开/关轨迹：定位「胶囊 X 关不掉」时，看点击走了哪条路径、状态前后值与调用点。
+        'panel toggle trace:',
+        ...(getPanelTraceEntries().length
+            ? getPanelTraceEntries().map(e => `  ${new Date(e.at).toISOString().slice(11, 23)} ${e.source} ${e.prev ? 'open' : 'closed'}→${e.next ? 'open' : 'closed'}${e.stack ? `  ${e.stack}` : ''}`)
+            : ['  (none)']),
         '',
         'playback continuity:',
         ...readPlaybackContinuityLines(),
@@ -879,7 +927,7 @@ export const buildDiagnosticReport = async (): Promise<string> => {
     if (crashOnlyEntries.length === 0) {
         lines.push('  (none)');
     } else {
-        crashOnlyEntries.slice(-20).forEach((entry, index) => {
+        crashOnlyEntries.slice(-30).forEach((entry, index) => {
             lines.push(
                 `  [${index + 1}] at=${new Date(entry.at).toISOString()}`
                 + ` source=${entry.source}`

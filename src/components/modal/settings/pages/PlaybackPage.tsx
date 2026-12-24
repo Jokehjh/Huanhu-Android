@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import { CROSSFADE_MAX_SEC, CROSSFADE_MIN_SEC } from '../../../../services/automix/crossfadePlanner';
@@ -9,8 +10,17 @@ import { canAnalyseTracks } from '../../../../services/automix/transitionStrateg
 import { useAudioSettingsStore } from '../../../../stores/useAudioSettingsStore';
 import { useAutomixSettingsStore } from '../../../../stores/useAutomixSettingsStore';
 import { useDesktopSettingsStore } from '../../../../stores/useDesktopSettingsStore';
+import { usePlaybackEntryViewStore } from '../../../../stores/usePlaybackEntryViewStore';
+import { useLatticeSettingsStore } from '../../../../stores/useLatticeSettingsStore';
+import {
+    ensureVideoLayerFileRestored,
+    useVideoLayerSettingsStore,
+    VIDEO_LAYER_OPACITY_BOUNDS,
+} from '../../../../stores/useVideoLayerSettingsStore';
+import { setStatusMessage } from '../../../../stores/useStatusMessageStore';
 import { runsOnWindows } from '../../../../utils/platform';
-import { Chips, Group, Reveal, Row, Segmented, Slider, Status, Toggle, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
+import { Button, Chips, Group, PictureChoice, Reveal, Row, Segmented, Slider, Status, TextField, Toggle, Value, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
+import { EntryViewPicture } from './pictures';
 import HifiSettings, { HIFI_OPTIONS } from './hifi/HifiSettings';
 import OnlineQualityRow from './OnlineQualityRow';
 import { useSettingsPage } from './settingsPageContext';
@@ -23,6 +33,8 @@ import { useSettingsPage } from './settingsPageContext';
 const TRANSITION: SettingsGroupDef = { id: 'transitionSettings', titleKey: 'options.transitionSettings' };
 const SOUND: SettingsGroupDef = { id: 'audioOutputSettings', titleKey: 'options.settingsHeadingSound' };
 const BEHAVIOR: SettingsGroupDef = { id: 'queueSettings', titleKey: 'options.settingsHeadingPlaybackBehavior' };
+const VIEW: SettingsGroupDef = { id: 'playbackEntryView', titleKey: 'options.settingsHeadingView' };
+const VIDEO: SettingsGroupDef = { id: 'videoLayerSettings', titleKey: 'options.videoLayerSettings' };
 
 const O = {
     transition: option(TRANSITION, 'transitionEnable', 'options.transitionEnable'),
@@ -39,6 +51,13 @@ const O = {
     shuffleRoundNoRepeat: option(BEHAVIOR, 'shuffleRoundNoRepeat', 'options.shuffleRoundNoRepeat'),
     preventSleep: option(BEHAVIOR, 'preventDisplaySleepDuringPlayback', 'options.preventDisplaySleepDuringPlayback', { electronOnly: true }),
     voiceInputPause: option(BEHAVIOR, 'voiceInputPause', 'options.voiceInputPause', { electronOnly: true, available: () => runsOnWindows() }),
+    entryView: option(VIEW, 'playbackEntryViewChoice', 'options.playbackEntryView'),
+    radioHideUpcoming: option(VIEW, 'latticeRadioHideUpcoming', 'options.latticeRadioHideUpcoming'),
+    videoEnabled: option(VIDEO, 'videoLayerEnabled', 'options.videoLayerEnabled'),
+    videoFile: option(VIDEO, 'videoLayerLocalFile', 'options.videoLayerLocalFile'),
+    videoUrl: option(VIDEO, 'videoLayerUrl', 'options.videoLayerUrl'),
+    videoOpacity: option(VIDEO, 'videoLayerOpacity', 'options.videoLayerOpacity'),
+    videoFit: option(VIDEO, 'videoLayerFit', 'options.videoLayerFit'),
 };
 
 export const OPTIONS: SettingsOptionDef[] = [...HIFI_OPTIONS, ...Object.values(O)];
@@ -84,6 +103,49 @@ const PlaybackPage: React.FC = () => {
     })));
     const preventSleep = useDesktopSettingsStore(state => state.preventDisplaySleepDuringPlayback);
     const setPreventSleep = useDesktopSettingsStore(state => state.handleTogglePreventDisplaySleepDuringPlayback);
+
+    const { playbackEntryView, setPlaybackEntryView } = usePlaybackEntryViewStore(useShallow(state => ({
+        playbackEntryView: state.playbackEntryView,
+        setPlaybackEntryView: state.setPlaybackEntryView,
+    })));
+    const lattice = useLatticeSettingsStore(useShallow(state => ({
+        radioHideUpcoming: state.latticeRadioHideUpcoming,
+        setRadioHideUpcoming: state.handleToggleLatticeRadioHideUpcoming,
+    })));
+    const video = useVideoLayerSettingsStore(useShallow(state => ({
+        enabled: state.videoLayerEnabled,
+        url: state.videoLayerUrl,
+        opacity: state.videoLayerOpacity,
+        fit: state.videoLayerFit,
+        localFileName: state.localFileName,
+        localFileStatus: state.localFileStatus,
+        canPersistLocalFile: state.canPersistLocalFile,
+        setEnabled: state.setVideoLayerEnabled,
+        setUrl: state.setVideoLayerUrl,
+        setOpacity: state.setVideoLayerOpacity,
+        setFit: state.setVideoLayerFit,
+        pickLocalFile: state.pickLocalFile,
+        clearLocalFile: state.clearLocalFile,
+        regrantLocalFile: state.regrantLocalFile,
+    })));
+
+    // The URL commits on blur/Enter, so a half-typed address never reaches the <video>.
+    const [urlDraft, setUrlDraft] = useState(video.url);
+    useEffect(() => {
+        ensureVideoLayerFileRestored();
+    }, []);
+    useEffect(() => {
+        setUrlDraft(video.url);
+    }, [video.url]);
+    const pickVideo = async () => {
+        try {
+            await video.pickLocalFile();
+        } catch (error) {
+            console.error('[VideoLayer] Failed to pick a video:', error);
+            setStatusMessage({ type: 'error', text: t('options.videoLayerPickFailed') });
+        }
+    };
+    const percent = (value: number) => `${Math.round(value * 100)}%`;
 
     // Asked on every render, not kept: whether the models are on disk can change while the page is
     // open, and the subscription below only makes the page render again when it does.
@@ -217,6 +279,85 @@ const PlaybackPage: React.FC = () => {
                         <Toggle checked={voiceInputPause.enabled} onChange={voiceInputPause.onToggle} />
                     </Row>
                 )}
+            </Group>
+
+            <Group def={VIEW}>
+                <Row option={O.entryView} hint={t('options.playbackEntryViewDesc')} below={
+                    <PictureChoice
+                        value={playbackEntryView}
+                        options={[
+                            { value: 'player', label: t('playbackEntryView.player.title'), picture: <EntryViewPicture view="player" /> },
+                            { value: 'lattice', label: t('playbackEntryView.lattice.title'), picture: <EntryViewPicture view="lattice" /> },
+                        ]}
+                        onChange={setPlaybackEntryView}
+                    />
+                } />
+                <Row sub option={O.radioHideUpcoming} hint={t('options.latticeRadioHideUpcomingDesc')}>
+                    <Toggle checked={lattice.radioHideUpcoming} onChange={lattice.setRadioHideUpcoming} />
+                </Row>
+            </Group>
+
+            <Group def={VIDEO}>
+                <Row
+                    option={O.videoEnabled}
+                    note={(
+                        <>
+                            {t('options.videoLayerDesc')}
+                            <br />
+                            {t('options.videoLayerNotInExport')}
+                        </>
+                    )}
+                >
+                    <Toggle checked={video.enabled} onChange={video.setEnabled} />
+                </Row>
+                {/* 本地视频的选择/清除不依赖「启用」：没启用也能先选、也能清掉之前选的。 */}
+                <Row
+                    sub
+                    option={O.videoFile}
+                    note={t(video.canPersistLocalFile ? 'options.videoLayerLocalFileDesc' : 'options.videoLayerLocalFileSessionDesc')}
+                >
+                    {video.localFileStatus !== 'none' && (
+                        <>
+                            <Value tip={video.localFileName ?? undefined}>{video.localFileName}</Value>
+                            <Button icon={X} tip={t('options.videoLayerClearFile')} onClick={() => void video.clearLocalFile()} />
+                        </>
+                    )}
+                    {video.localFileStatus === 'needs-permission' && (
+                        <Button onClick={() => void video.regrantLocalFile()}>{t('options.videoLayerRegrant')}</Button>
+                    )}
+                    <Button onClick={() => void pickVideo()}>{t('options.videoLayerPickFile')}</Button>
+                </Row>
+                <Reveal when={video.enabled}>
+                    <Row sub option={O.videoUrl} hint={t('options.videoLayerUrlDesc')}>
+                        <TextField
+                            type="url"
+                            value={urlDraft}
+                            onChange={setUrlDraft}
+                            onCommit={() => video.setUrl(urlDraft)}
+                            placeholder="https://example.com/loop.mp4"
+                        />
+                    </Row>
+                    <Row sub option={O.videoOpacity}>
+                        <Slider
+                            value={video.opacity}
+                            min={VIDEO_LAYER_OPACITY_BOUNDS.min}
+                            max={VIDEO_LAYER_OPACITY_BOUNDS.max}
+                            step={0.05}
+                            onChange={video.setOpacity}
+                            format={percent}
+                        />
+                    </Row>
+                    <Row sub option={O.videoFit}>
+                        <Segmented
+                            value={video.fit}
+                            options={[
+                                { value: 'cover', label: t('options.videoLayerFitCover') },
+                                { value: 'contain', label: t('options.videoLayerFitContain') },
+                            ]}
+                            onChange={video.setFit}
+                        />
+                    </Row>
+                </Reveal>
             </Group>
         </>
     );

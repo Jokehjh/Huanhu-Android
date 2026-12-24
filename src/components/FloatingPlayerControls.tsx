@@ -32,9 +32,10 @@ import { resolveLyricSeekMediaTime } from '../utils/lyrics/lyricSeekTime';
 import { HifiProgressRow } from './hifi/HifiBadge';
 import { useIsHifiRoute } from './hifi/useHifiSignalPath';
 import { selectWallLocate, useBottomDockStore, type DockCapsuleState } from '../stores/useBottomDockStore';
+import { useLatticeSettingsStore } from '../stores/useLatticeSettingsStore';
 import { COMPACT_CAPSULE_BASE_BOTTOM_PX } from '../utils/playerBottomBarLayout';
 import { CAPSULE_ISLAND_MAX } from '../types/playerControlSlots';
-import { useJokePlayerBarStore } from '../stores/useJokePlayerBarStore';
+import { useJokePlayerBarStore, AUTO_HIDE_DELAY_MIN, AUTO_HIDE_DELAY_MAX } from '../stores/useJokePlayerBarStore';
 import {
     COMPACT_CAPSULE_RADIUS_PX,
     CompactCapsuleBorder,
@@ -196,6 +197,16 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     const isCompanionOpen = useBottomDockStore(state => Object.keys(state.openCompanions).length > 0);
     const wallLocate = useBottomDockStore(selectWallLocate);
     const hasCompanion = isCompact && companionCount > 0;
+    const latticeLightsOn = useLatticeSettingsStore(state => state.latticeLightsOn);
+    // 浅色主题下把电台墙熄灯：墙被黑罩压暗，胶囊浮在深表面上，须整组翻深色配色，不能沿用浅色深墨字。
+    const darkSurface = !isDaylight || (currentView === 'lattice' && !latticeLightsOn);
+    const effectiveIsDaylight = !darkSurface;
+    // 文字/图标/副标题在深色表面上翻浅墨；播放钮底色另保原主题深墨与浅色反色配对（buttonColor）。
+    const effPrimary = darkSurface ? '#f2eee6' : primaryColor;
+    const effSecondary = darkSurface ? '#a8a29a' : secondaryColor;
+    // 播放钮：深色表面上用浅墨底 + 深图标（与深色模式同一套反色），不能跟随文字翻浅后压浅底。
+    const buttonColor = darkSurface ? '#f2eee6' : primaryColor;
+    const buttonFg = darkSurface ? '#141319' : 'var(--bg-color)';
     // 首页上没有挂件（网格集合页右下角是它自己的按钮）时胶囊照旧让出两边，底距也照旧。
     const isCompactWide = isCompact && (currentView !== 'home' || hasCompanion);
     // 横屏首页：面板停靠左侧，播放卡贴右下角对齐，不再居中被面板盖住。
@@ -212,18 +223,20 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     const jokeBarScale = useJokePlayerBarStore(state => state.scale);
     const jokeBarWidthExtra = useJokePlayerBarStore(state => state.widthExtra);
     const jokeBarAutoHide = useJokePlayerBarStore(state => state.autoHide);
+    const jokeBarAutoHideDelaySec = useJokePlayerBarStore(state => state.autoHideDelaySec);
     const [barTucked, setBarTucked] = React.useState(false);
-    // 5 秒没有输入就收起，任何一次按下/移动/按键都重新计时并立刻唤回。
+    // 无操作多久后收起，任何一次按下/移动/按键都重新计时并立刻唤回。
     React.useEffect(() => {
         if (!jokeBarAutoHide || hideControlBar) {
             setBarTucked(false);
             return undefined;
         }
-        let timer: number | null = window.setTimeout(() => setBarTucked(true), 5000);
+        const delayMs = Math.max(AUTO_HIDE_DELAY_MIN, Math.min(AUTO_HIDE_DELAY_MAX, jokeBarAutoHideDelaySec)) * 1000;
+        let timer: number | null = window.setTimeout(() => setBarTucked(true), delayMs);
         const wake = () => {
             setBarTucked(false);
             if (timer !== null) window.clearTimeout(timer);
-            timer = window.setTimeout(() => setBarTucked(true), 5000);
+            timer = window.setTimeout(() => setBarTucked(true), delayMs);
         };
         window.addEventListener('pointerdown', wake, true);
         window.addEventListener('pointermove', wake, true);
@@ -234,7 +247,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
             window.removeEventListener('pointermove', wake, true);
             window.removeEventListener('keydown', wake, true);
         };
-    }, [jokeBarAutoHide, hideControlBar]);
+    }, [jokeBarAutoHide, jokeBarAutoHideDelaySec, hideControlBar]);
     const isBarTucked = barTucked && !isHidden;
     const { ref: layoutRef, invalidate: invalidateLayout } = usePlayerOverlayObstacle('player-controls', 'playback', !isHidden);
     // 命令面板从胶囊原地长出来时要量它，所以胶囊节点除了交给遮挡登记，也留一份自己的。
@@ -254,15 +267,15 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     }, [isMorphedIntoPalette]);
     // const isDaylight = theme?.name === 'Daylight Default'; // Deprecated, passed as prop
     // 胶囊自己的描边和投影；换按钮的浮层、上方的浮动命令照这个底色做成 capsuleGlass，边沿另用面板那条线。
-    const glassBgExpanded = isDaylight ? 'bg-white/60 border border-white/20 shadow-xl' : 'bg-black/40 border border-white/5';
-    const glassBgCollapsed = isDaylight ? 'bg-white/40 border border-white/20 shadow-lg hover:bg-white/50' : 'bg-black/20 border border-white/5 hover:bg-black/30';
-    const trackColor = isDaylight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.1)';
+    const glassBgExpanded = darkSurface ? 'bg-black/40 border border-white/5' : 'bg-white/60 border border-white/20 shadow-xl';
+    const glassBgCollapsed = darkSurface ? 'bg-black/20 border border-white/5 hover:bg-black/30' : 'bg-white/40 border border-white/20 shadow-lg hover:bg-white/50';
+    const trackColor = darkSurface ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)';
     // Button bg logic
-    const buttonBg = isDaylight ? { backgroundColor: primaryColor, color: 'var(--bg-color)' } : { backgroundColor: primaryColor, color: 'var(--bg-color)' }; // Keep primary for play button, looks good
+    const buttonBg = darkSurface ? { backgroundColor: primaryColor, color: 'var(--bg-color)' } : { backgroundColor: primaryColor, color: 'var(--bg-color)' }; // Keep primary for play button, looks good
 
     // Other buttons hover
-    const iconBtnExpandedClass = isDaylight ? 'hover:bg-black/5' : 'bg-white/20'; // Wait, loop button has logic
-    const iconBtnClass = isDaylight ? 'hover:bg-black/5 text-black/60' : 'hover:bg-white/10 opacity-40 hover:opacity-100';
+    const iconBtnExpandedClass = darkSurface ? 'bg-white/20' : 'hover:bg-black/5'; // Wait, loop button has logic
+    const iconBtnClass = darkSurface ? 'hover:bg-white/10 opacity-40 hover:opacity-100' : 'hover:bg-black/5 text-black/60';
 
     const [isHovered, setIsHovered] = useState(false);
     // 最近一次进入悬停区的是不是手指。只在进入和按下时写、值不变就不更新，不跟指针移动。
@@ -814,7 +827,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                                     slotSecondary={slotSecondary}
                                     onReplace={slotCustomization.acceptSuggestion}
                                     onDismiss={slotCustomization.dismissSuggestion}
-                                    isDaylight={isDaylight}
+                                    isDaylight={effectiveIsDaylight}
                                 />
                             )}
                         </AnimatePresence>
@@ -828,7 +841,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                                     slotPrimary={slotPrimary}
                                     slotSecondary={slotSecondary}
                                     context={resolvedSlotContext}
-                                    isDaylight={isDaylight}
+                                    isDaylight={effectiveIsDaylight}
                                     touch={showTouchQuickActions}
                                 />
                             )}
@@ -841,7 +854,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                             targetRef={capsuleElementRef}
                             cue={transitionCue}
                             shape={dockCapsuleState}
-                            isDaylight={isDaylight}
+                            isDaylight={effectiveIsDaylight}
                             theme={theme}
                         />
                     )}
@@ -901,10 +914,12 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                                     onSeek={onSeek}
                                     onTogglePlay={onTogglePlay}
                                     noTrackText={noTrackText}
-                                    primaryColor={primaryColor}
-                                    secondaryColor={secondaryColor}
+                                    primaryColor={effPrimary}
+                                    secondaryColor={effSecondary}
                                     trackColor={trackColor}
-                                    isDaylight={isDaylight}
+                                    buttonColor={buttonColor}
+                                    buttonFg={buttonFg}
+                                    isDaylight={effectiveIsDaylight}
                                     controlsDisabled={controlsDisabled || isPositioning}
                                     trackNavigation={trackNavigation}
                                     slotPrimary={slotPrimary}
@@ -925,10 +940,12 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                                     onSeek={onSeek}
                                     onTogglePlay={onTogglePlay}
                                     noTrackText={noTrackText}
-                                    primaryColor={primaryColor}
-                                    secondaryColor={secondaryColor}
+                                    primaryColor={effPrimary}
+                                    secondaryColor={effSecondary}
                                     trackColor={trackColor}
-                                    isDaylight={isDaylight}
+                                    buttonColor={buttonColor}
+                                    buttonFg={buttonFg}
+                                    isDaylight={effectiveIsDaylight}
                                     controlsDisabled={controlsDisabled || isPositioning}
                                     trackNavigation={trackNavigation}
                                     slotPrimary={slotPrimary}
@@ -942,8 +959,8 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                                     currentTime={currentTime}
                                     duration={duration}
                                     onSeek={onSeek}
-                                    primaryColor={primaryColor}
-                                    secondaryColor={secondaryColor}
+                                    primaryColor={effPrimary}
+                                    secondaryColor={effSecondary}
                                     trackColor={trackColor}
                                     controlsDisabled={controlsDisabled}
                                 />
@@ -970,7 +987,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                         openSettings('options', 'player', null, 'bottomUiSettings', 'playerControlSlots');
                     }}
                     onClose={closeSlotPicker}
-                    isDaylight={isDaylight}
+                    isDaylight={effectiveIsDaylight}
                 />
             )}
 
@@ -978,8 +995,8 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                 {isPositioning && (
                     <PlayerBottomBarPositioner
                         maxOffsetPx={maxOffsetPx}
-                        accentColor={primaryColor}
-                        isDaylight={isDaylight}
+                        accentColor={effPrimary}
+                        isDaylight={effectiveIsDaylight}
                         onReset={() => playerBottomBarLiveOffset.set(PLAYER_BOTTOM_BAR_BASE_OFFSET_PX)}
                         onCommit={handleCommitPositioning}
                         onCancel={cancelPositioning}
@@ -1029,6 +1046,8 @@ interface ExpandedViewProps {
     primaryColor: string;
     secondaryColor: string;
     trackColor?: string;
+    buttonColor?: string;
+    buttonFg?: string;
     isDaylight?: boolean;
     controlsDisabled?: boolean;
     trackNavigation?: TrackNavigation | null;
@@ -1052,6 +1071,8 @@ const ExpandedView: React.FC<ExpandedViewProps> = ({
     primaryColor,
     secondaryColor,
     trackColor,
+    buttonColor = primaryColor,
+    buttonFg = 'var(--bg-color)',
     isDaylight,
     controlsDisabled = false,
     trackNavigation = null,
@@ -1118,7 +1139,7 @@ const ExpandedView: React.FC<ExpandedViewProps> = ({
                 }}
                 disabled={!canTogglePlay || controlsDisabled}
                 className={`col-start-2 row-start-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-none bg-(--text-primary) text-black shadow-lg transition-transform sm:col-start-1 sm:row-start-1 sm:row-span-2 ${controlsDisabled ? 'cursor-not-allowed opacity-45' : 'hover:scale-105'}`}
-                style={{ backgroundColor: primaryColor, color: 'var(--bg-color)' }}
+                style={{ backgroundColor: buttonColor, color: buttonFg }}
             >
                 {playerState === PlayerState.PLAYING ? (
                     <Pause size={20} fill="currentColor" />

@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlayerState, type Theme, type VisualizerBackgroundMode, type VisualizerMode } from '../../../types';
 import { getVisualizerModeLabel, getVisualizerRegistryEntry, VISUALIZER_REGISTRY } from '../../visualizer/registry';
@@ -10,8 +10,8 @@ import {
 import { resolveVisualizerBackgroundMode } from '../../../stores/visualizerSettingsPersistence';
 import { useVisualizerModeStepper } from '../../../hooks/useVisualizerModeStepper';
 import { QuickControlChip, QuickControlToggle } from '../../shared/QuickControlChip';
-import { WholeWord } from 'lucide-react';
-import { openCommandPaletteCommand } from '../../../stores/useAppViewStore';
+import { WholeWord, Sparkle, Sparkles } from 'lucide-react';
+import { openCommandPaletteCommand, useAppViewStore, panelPickerOpenRef, lastPickerCloseAtRef } from '../../../stores/useAppViewStore';
 import { useLyricSegmentationStore } from '../../../stores/useLyricSegmentationStore';
 import { LYRIC_SEGMENTATION_COMMAND_ID } from '../../command-palette/commands/lyricSegmentationCommand';
 import ModeStepperRow from './ModeStepperRow';
@@ -29,11 +29,13 @@ import { useVisualizerBackgroundConfig } from '../../visualizer/useVisualizerBac
 import { useVisualizerTunings } from '../../visualizer/useVisualizerTunings';
 import { useTypographySettingsStore } from '../../../stores/useTypographySettingsStore';
 import { useVisualizerSettingsStore } from '../../../stores/useVisualizerSettingsStore';
+import { useLatticeSettingsStore } from '../../../stores/useLatticeSettingsStore';
 import { useSettingsModalStore } from '../../../stores/useSettingsModalStore';
 import { selectDisplayPlayerState, usePlaybackStore } from '../../../stores/usePlaybackStore';
 import { usePonderStore } from '../../../stores/usePonderStore';
 import type { PopoverViewportPlacement } from '../../modal/settings/kit';
-import { Toggle, type PictureState } from '../../modal/settings/kit';
+import { isHiddenBackgroundMode, isHiddenVisualizerMode } from '../../visualizer/hiddenModes';
+import { Toggle, Button, type PictureState } from '../../modal/settings/kit';
 
 // src/components/panelTab/controls/AppearanceSection.tsx
 // 外观区：歌词样式、背景、播放页透明背景三件事放在一起。
@@ -56,6 +58,9 @@ interface AppearanceSectionProps {
     onToggleCoverColorBg: (enable: boolean) => void;
     transparentPlayerBackground: boolean;
     onToggleTransparentPlayerBackground: (enable: boolean) => void;
+    onGenerateAITheme: () => void;
+    isGeneratingTheme: boolean;
+    canGenerateAITheme: boolean;
     onClosePanel?: () => void;
 }
 
@@ -76,11 +81,24 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
     onToggleCoverColorBg,
     transparentPlayerBackground,
     onToggleTransparentPlayerBackground,
+    onGenerateAITheme,
+    isGeneratingTheme,
+    canGenerateAITheme,
     onClosePanel,
 }) => {
     const { t } = useTranslation();
     const transparentLabelId = useId();
+    const tintLabelId = useId();
+    const lightsLabelId = useId();
+    const themeLabelId = useId();
     const openSettings = useSettingsModalStore(state => state.openSettings);
+    // 电台墙（lattice）专属的墙面外观：海报叠色与灯光开关。这些只在电台墙视图的播放面板里出现，
+    // 首页 / 播放页 / 资料库墙保持原样（原墙工具面板已并入这里的滑杆面板）。
+    const view = useAppViewStore(state => state.view);
+    const tintEnabled = useLatticeSettingsStore(state => state.latticePosterTintEnabled);
+    const handleToggleTint = useLatticeSettingsStore(state => state.handleToggleLatticePosterTint);
+    const lightsOn = useLatticeSettingsStore(state => state.latticeLightsOn);
+    const handleToggleLights = useLatticeSettingsStore(state => state.handleToggleLatticeLights);
     // Only the modes whose typography is built from word segmentation get the chip; the registry
     // says which, so adding such a mode does not mean editing a list here.
     const usesWordSegmentation = Boolean(getVisualizerRegistryEntry(visualizerMode).usesWordSegmentation);
@@ -92,7 +110,7 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
 
     const visualizerOptions = useMemo(
         () => [
-            ...VISUALIZER_REGISTRY.map(entry => ({
+            ...VISUALIZER_REGISTRY.filter(entry => !isHiddenVisualizerMode(entry.mode)).map(entry => ({
                 value: entry.mode,
                 label: getVisualizerModeLabel(entry.mode, t),
             })),
@@ -104,7 +122,7 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
     const stepVisualizerMode = useVisualizerModeStepper(visualizerModes);
 
     const backgroundOptions = useMemo(
-        () => VISUALIZER_BACKGROUND_REGISTRY.map(entry => ({
+        () => VISUALIZER_BACKGROUND_REGISTRY.filter(entry => !isHiddenBackgroundMode(entry.mode)).map(entry => ({
             value: entry.mode,
             label: getVisualizerBackgroundModeLabel(entry.mode, t),
         })),
@@ -117,6 +135,30 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
     // while the pointer rests on it in an open picker. The pool's layer draws glyphs, no pictures.
     const [openPicker, setOpenPicker] = useState<'style' | 'pool' | 'background' | null>(null);
     const picturesOpen = openPicker === 'style' || openPicker === 'background';
+    // 浮层是否展开的镜像：面板外的透明层与播放卡关闭钮据此判断，先收浮层而非关面板。
+    const isPanelPickerOpen = useAppViewStore(state => state.isPanelPickerOpen);
+    const setIsPanelPickerOpen = useAppViewStore(state => state.setIsPanelPickerOpen);
+    const isPanelOpen = useAppViewStore(state => state.isPanelOpen);
+    // 本地浮层状态同步到 store：state 驱动渲染，ref 供 pointerdown→click 之间的事件回调同步读取。
+    // 浮层被 pointerdown 收起时，ref 延迟到紧跟的 click 之后才清，保证这一下 click 仍读到"展开"。
+    useEffect(() => {
+        const open = openPicker !== null;
+        setIsPanelPickerOpen(open);
+        if (open) {
+            panelPickerOpenRef.current = true;
+            return;
+        }
+        const frame = requestAnimationFrame(() => { panelPickerOpenRef.current = false; });
+        return () => cancelAnimationFrame(frame);
+    }, [openPicker, setIsPanelPickerOpen]);
+    // 外部（关闭钮）清掉标志时，连带收起本地浮层，回到面板上一级。
+    useEffect(() => {
+        if (!isPanelPickerOpen) setOpenPicker(null);
+    }, [isPanelPickerOpen]);
+    // 面板收起后复位本地浮层，避免下次打开时残留展开。
+    useEffect(() => {
+        if (!isPanelOpen) setOpenPicker(null);
+    }, [isPanelOpen]);
     const poolChipRef = useRef<HTMLButtonElement>(null);
     const isPlaying = usePlaybackStore(state => selectDisplayPlayerState(state) === PlayerState.PLAYING);
     const pageTheme = useMemo<PictureTheme>(() => ({ theme, isDaylight }), [theme, isDaylight]);
@@ -127,6 +169,10 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
         setPictureTheme(followedTheme);
     }
     const changeOpenPicker = (next: 'style' | 'pool' | 'background' | null) => {
+        if (next === null) {
+            // 记录浮层刚被这次手势收起的时刻；紧跟的 click 据此不再关面板。
+            lastPickerCloseAtRef.current = Date.now();
+        }
         setOpenPicker(next);
         if (next === 'style' || next === 'background') {
             setPictureTheme(held => panelPictureTheme(held, pageTheme, { playing: isPlaying, pickerOpens: true }));
@@ -137,7 +183,7 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
         }
     };
     const previewClock = usePreviewClock({ mode: visualizerMode, paused: !picturesOpen });
-    // 样式选择网格锚在面板内、样式行下方展开（与竖屏一致），不悬浮到播放卡那一列。
+    // 选择网格锚在面板内、行下方展开；面板本体已挂到 body 层，随面板一起盖在播放卡之上。
     const styleViewport: PopoverViewportPlacement | undefined = undefined;
     const visualizerTunings = useVisualizerTunings();
     const lyricsFontScale = useTypographySettingsStore(state => state.lyricsFontScale);
@@ -304,6 +350,31 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
                 <span id={transparentLabelId} className="min-w-0 flex-1 text-sm leading-5">{t('options.transparentPlayerBackground')}</span>
                 <Toggle checked={transparentPlayerBackground} onChange={onToggleTransparentPlayerBackground} labelledBy={transparentLabelId} />
             </div>
+
+            {/* 电台墙专属：生成主题（AI 为当前歌曲配主题色）、海报叠色、灯光开关（原右下角墙工具面板并入滑杆面板）。 */}
+            {view === 'lattice' && (
+                <>
+                    <div className="flex min-h-11 items-center gap-3 py-1.5">
+                        <span id={themeLabelId} className="min-w-0 flex-1 text-sm leading-5">{t('wallTools.theme')}</span>
+                        <Button
+                            variant="primary"
+                            icon={isGeneratingTheme ? Sparkle : Sparkles}
+                            disabled={isGeneratingTheme || !canGenerateAITheme}
+                            onClick={onGenerateAITheme}
+                        >
+                            {isGeneratingTheme ? t('ui.generatingTheme') : t('ui.generateAITheme')}
+                        </Button>
+                    </div>
+                    <div className="flex min-h-11 items-center gap-3 py-1.5">
+                        <span id={tintLabelId} className="min-w-0 flex-1 text-sm leading-5">{t('options.latticePosterTint')}</span>
+                        <Toggle checked={tintEnabled} onChange={handleToggleTint} labelledBy={tintLabelId} />
+                    </div>
+                    <div className="flex min-h-11 items-center gap-3 py-1.5">
+                        <span id={lightsLabelId} className="min-w-0 flex-1 text-sm leading-5">{t('home.latticeLights')}</span>
+                        <Toggle checked={lightsOn} onChange={handleToggleLights} labelledBy={lightsLabelId} />
+                    </div>
+                </>
+            )}
         </div>
     );
 };

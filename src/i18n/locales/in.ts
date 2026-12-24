@@ -542,7 +542,6 @@ export default {
     "queueShow": "Tampilkan antrean putar",
     "queueHide": "Sembunyikan antrean putar",
     "queueUnavailableInFm": "FM Pribadi tidak punya antrean yang bisa diubah",
-    "wallFormFixedInFm": "FM Pribadi selalu memakai dinding radio; pengaturan ini berlaku lagi setelah FM Pribadi berakhir",
     "queueStageReadOnly": "Stage eksternal sedang memutar: Anda bisa memilih lagu, tetapi tidak mengubah antrean",
     "queueIsland": "Antrean putar",
     "queueCount_one": "Antrean putar · {{count}} lagu",
@@ -2359,14 +2358,6 @@ export default {
         "title": "Kartu grid persegi",
         "description": "Aktifkan atau matikan bentuk persegi untuk kartu grid sampul penuh"
       },
-      "settings-toggle-lattice-vignette": {
-        "title": "Vignette dinding poster",
-        "description": "Aktifkan atau matikan vignette tepi pada kolase antrean (Lattice) dan dinding pustaka"
-      },
-      "settings-toggle-lattice-wall-form": {
-        "title": "Dinding radio Lattice",
-        "description": "Ganti kolase antrean (Lattice) antara dinding poster dan dinding radio; FM Pribadi selalu memakai dinding radio"
-      },
       "settings-toggle-lattice-radio-hide-upcoming": {
         "title": "Sembunyikan lagu berikutnya di dinding radio",
         "description": "Tampilkan lagu yang belum diputar di dinding radio antrean biasa dalam keadaan tertutup dengan judul disamarkan; FM Pribadi selalu begini"
@@ -3957,6 +3948,7 @@ export default {
     "refresh": "Segarkan",
     "cacheDetails": "Detail Cache",
     "settingsGroupInterface": "Antarmuka",
+    "settingsGroupPlayback": "Putar",
     "settingsGroupMusic": "Musik",
     "settingsGroupApp": "Aplikasi",
     "settingsGroupAdvanced": "Lanjutan",
@@ -3978,6 +3970,7 @@ export default {
     "settingsPageMods": "Mod",
     "settingsPageSources": "Sumber",
     "settingsPageDeveloper": "Pengembang",
+    "settingsPageAbout": "Tentang",
     "settingsHeadingTheme": "Tema",
     "settingsHeadingSongTheme": "Tema lagu",
     "settingsHeadingView": "Tampilan",
@@ -4471,12 +4464,6 @@ export default {
     "visualizerVignette": "Vignette",
     "disableVisualizerVignetteDesc": "Hanya menghapus vignette tepi latar belakang geometris. Latar belakang transparan dan bentuk geometris tetap terpisah.",
     "latticeSettings": "Tampilan dinding kolase",
-    "latticeVignette": "Vignette tepi",
-    "latticeVignetteDesc": "Gelapkan tepi kolase antrean dan dinding pustaka agar poster di tengah lebih menonjol.",
-    "latticeWallForm": "Bentuk dinding",
-    "latticeWallFormDesc": "Tampilkan antrean putar sebagai dinding poster penuh, atau sebagai lingkaran kartu di dinding radio. FM Pribadi selalu memakai dinding radio.",
-    "latticeWallForm_poster": "Dinding poster",
-    "latticeWallForm_radio": "Dinding radio",
     "latticeRadioHideUpcoming": "Sembunyikan lagu berikutnya",
     "latticeRadioHideUpcomingDesc": "Di dinding radio, lagu yang belum diputar tetap tertutup sampai gilirannya. FM Pribadi selalu begini.",
     "latticePosterTint": "Warna fokus poster",
@@ -5682,7 +5669,7 @@ export default {
     "visualizerMode": "Mode",
     "noDescription": "Tidak ada deskripsi tersedia",
     "latticePerformanceMode": "Prioritas performa",
-    "latticePerformanceModeDesc": "Aktif secara default: menghapus lapisan grain, vignette, tumpukan poster, dan filter hover pada dinding.",
+    "latticePerformanceModeDesc": "Aktif secara default: menghapus lapisan grain, tumpukan poster, dan filter hover pada dinding.",
     "modResolutionGuard": "Performa mod",
     "modResolutionGuardDesc": "Turunkan resolusi render mod dan matikan efek teks berat secara bertahap",
     "modResolutionGuardDescSub": "Satu sakelar untuk resolusi dan efek; frame rate dan visualizer bawaan tidak diubah.",
@@ -5845,7 +5832,7 @@ export default {
       "intro": "Versi 0.7.4 menghadirkan tampilan kolase antrean, mode wallpaper di macOS, dan konversi otomatis untuk audio yang tidak bisa didekode.",
       "latticeQueueCollage": {
         "title": "Tampilan Kolase Antrean",
-        "description": "Buka dari panel perintah atau tombol di samping bilah kemajuan untuk membentangkan seluruh antrean pemutaran menjadi dinding poster: geser atau gunakan tombol panah, tekan Enter untuk membuka lagu dan Enter sekali lagi untuk memutarnya, lengkap dengan lirik berjalan pada poster yang terbuka. Fokus otomatis dapat mengembalikan poster yang sedang diputar ke tengah setiap kali lagu berganti, dan vignette serta warna lapisan poster bisa diatur. Ctrl/Cmd+B juga mengalihkannya secara langsung; tidak tersedia dalam mode FM pribadi."
+        "description": "Buka dari panel perintah atau tombol di samping bilah kemajuan untuk membentangkan seluruh antrean pemutaran menjadi dinding poster: geser atau gunakan tombol panah, tekan Enter untuk membuka lagu dan Enter sekali lagi untuk memutarnya, lengkap dengan lirik berjalan pada poster yang terbuka. Fokus otomatis dapat mengembalikan poster yang sedang diputar ke tengah setiap kali lagu berganti, dan warna lapisan poster bisa diatur. Ctrl/Cmd+B juga mengalihkannya secara langsung; tidak tersedia dalam mode FM pribadi."
       },
       "macWallpaperMode": {
         "title": "Mode Wallpaper di macOS",
@@ -7326,8 +7313,8 @@ export default {
       "description": "Tampilan lirik satu lagu yang dapat disesuaikan dengan beragam animasi lirik dan kombinasi latar belakang."
     },
     "lattice": {
-      "title": "Lattice (kolase antrean)",
-      "description": "Seluruh antrean putar sebagai dinding poster, dengan lagu yang sedang diputar ditonjolkan."
+      "title": "Dinding radio",
+      "description": "Antrean putar sebagai lingkaran kartu, lagu yang sedang diputar ada di tengah."
     },
     "stay": {
       "title": "Tetap di sini",
@@ -7563,7 +7550,7 @@ export default {
       "lattice_chrome": "Kontrol di bawah poster yang terbuka; dua di tengah adalah slot bilah bawah.",
       "lattice_page": "Seluruh antrean putar dibentangkan sebagai dinding poster.",
       "bravais_wall": "Menggeser dinding tanpa akhir, membalik ke lapisan baru, mengenali jenis ubin, kartu fokus, tampilan tembus pandang, dan masuk ke Lattice.",
-      "lattice_style_settings": "Vignette, dan lapisan warna poster yang terbuka selapis demi selapis.",
+      "lattice_style_settings": "Lapisan warna poster yang terbuka selapis demi selapis.",
       "local_folder_actions": "Pindai ulang, rapikan tag, dan tombol merah yang menghapus.",
       "local_grid_controls": "Ganti folder, album, artis, dan playlist lokal; impor atau segarkan pustaka.",
       "online_collection_actions": "Aksi yang tersedia untuk koleksi daring atau server.",
@@ -7989,7 +7976,6 @@ export default {
       },
       "latticeStyle": {
         "panel": "Pengaturan · Halaman pemutar · Tampilan",
-        "vignette": "Vignette tepi",
         "tint": "Warna fokus poster",
         "customColor": "Paksa warna khusus",
         "picker": "Pemilih warna",
@@ -8283,7 +8269,7 @@ export default {
       "grid3dCardStyleOptions": "Seperti apa kedua gaya kartu itu",
       "gridViewCardCover": "Bagaimana sampul mengisi kartu",
       "gridViewCardFalloff": "Seberapa jauh memudar ke tepi",
-      "latticeStyleTint": "Vignette dan lapisan warna poster",
+      "latticeStyleTint": "Warna fokus poster",
       "latticeStyleCustomColor": "Kunci ke satu warna tetap",
       "panelSourceTabWhere": "Kapan kotak ini ada",
       "panelSourceTabContents": "Lirik, lini masa, dan gain",
@@ -8760,7 +8746,6 @@ export default {
         "minScale": "Penggeser ini bukan mengatur ukuran kartu. Ia mengatur batas bawah peluruhan: kartu yang lebih jauh dari pusat viewport mengecil, dan ini sekecil apa mereka boleh jadi. Lebih tinggi membuat tepinya lebih mudah dibaca, lebih rendah membuat kedalamannya lebih kuat.",
         "minOpacity": "Begitu pula, yang ini adalah sepudar apa mereka boleh jadi. Bersama-sama keduanya menentukan apakah kisi ini terbaca datar atau berkedalaman.",
         "falloffReset": "Tekan ini untuk mengembalikan peluruhan ke bawaan. Ia hanya mereset kedua penggeser itu — dua sakelar bentuk sampul tidak tersentuh.",
-        "latticeVignette": "Vignette tepi memberi gelap tipis di sekeliling halaman kolase antrean, menarik mata ke poster di tengah. Ini hanya efek tampilan dan tidak menyentuh antrean.",
         "latticeTint": "Warna fokus poster membuat poster yang diputar, difokuskan, dan disorot lebih menonjol. Matikan, dan baris intensitas serta warna kustomnya ikut tersembunyi.",
         "latticeIntensity": "“Intensitas lapisan” baru ada setelah lapisannya menyala. Ia persentase: di 0 tidak ada lapisan; makin tinggi, poster biasa makin gelap dan yang sedang diputar makin menonjol.",
         "latticeCustomColor": "Secara bawaan warnanya adalah gradien yang dihitung dari tema saat ini, jadi ikut berubah bersama tema. Menyalakan “Paksa warna khusus” menguncinya pada satu warna yang tidak digeser pergantian tema.",
@@ -8973,5 +8958,12 @@ export default {
       "startFailed": "Soloist gagal berjalan.",
       "failed": "Tidak berhasil; log runtime menjelaskan sebabnya."
     }
+  },
+  "welcome": {
+    "title": "Selamat datang di Huanhu",
+    "tagline": "Lirik menyala baris demi baris, siap dinyanyikan.",
+    "start": "Mulai",
+    "pitch1": "Lirik menyala kata demi kata, mengikuti irama.",
+    "pitch2": "NetEase, Kugou, QQ Music, dan berkas lokal — satu kotak pencarian."
   }
 } as const;

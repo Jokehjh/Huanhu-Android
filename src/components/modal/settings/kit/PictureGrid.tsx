@@ -96,7 +96,7 @@ const Tile = memo(<T extends string>({ value, label, picture, tabStop, markId, r
                 />
             )}
         </span>
-        <span className={`st-t-fast mt-1 block w-full truncate text-center transition-colors ${state.chosen ? 'font-semibold text-[color:var(--st-t1)]' : 'text-[color:var(--st-t2)] group-hover:text-[color:var(--st-t1)]'}`}>
+        <span className={`st-t-fast block w-full text-center transition-colors ${horizontal ? 'mt-0.5 leading-4 whitespace-nowrap' : 'mt-1 leading-[18px] truncate'} ${state.chosen ? 'font-semibold text-[color:var(--st-t1)]' : 'text-[color:var(--st-t2)] group-hover:text-[color:var(--st-t1)]'}`}>
             {label}
         </span>
     </button>
@@ -230,9 +230,9 @@ export const PictureGrid = <T extends string>({ value, options, picture, columns
                 ...(isHorizontal ? {} : { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, maxHeight }),
                 ...(more && !isHorizontal ? { maskImage: FADE_MASK, WebkitMaskImage: FADE_MASK } : {}),
             }}
-            className={`st-scroll relative min-h-0 overscroll-contain p-1 ${isHorizontal
-                ? 'flex flex-nowrap items-start gap-2 overflow-x-auto overflow-y-visible [scrollbar-gutter:stable]'
-                : 'grid content-start gap-3 overflow-y-auto [scrollbar-gutter:stable_both-edges]'} ${className}`}
+            className={`st-scroll relative overscroll-contain ${isHorizontal
+                ? 'p-1 flex shrink-0 flex-nowrap items-start gap-2 overflow-x-auto overflow-y-hidden [scrollbar-gutter:stable]'
+                : 'p-1 grid min-h-0 content-start gap-3 overflow-y-auto [scrollbar-gutter:stable_both-edges]'} ${className}`}
         >
             {options.map((option, index) => (
                 <Tile

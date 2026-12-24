@@ -1,39 +1,23 @@
 import { useMemo } from 'react';
-import { GalleryHorizontal, House } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePlaybackStore } from '../../../stores/usePlaybackStore';
 import { usePlayingSongLocatorStore } from '../../../stores/usePlayingSongLocatorStore';
 import { getPlaybackSongKey } from '../../../utils/appPlaybackGuards';
-import { PRIMARY_MODIFIER_LABEL } from '../../../utils/platform';
-import WallToolsButton from '../../wall/WallToolsButton';
-import type { WallToolsEntry, WallToolsQuickAction } from '../../wall/WallToolsRows';
-import { useLatticeSettingsStore } from '../../../stores/useLatticeSettingsStore';
-import { GridLocateButton } from '../playing-song-locator/GridLocateButton';
 import { useRegisterWallLocate } from '../playing-song-locator/useRegisterWallLocate';
 import type { LatticeTile } from './latticeModel';
 import { locatePlayingSongOnWall, useWallPageKey } from './wallLocate';
 
 // src/components/app/lattice/LatticeFocusButton.tsx
-// The wall's corner. A compact Lattice-only utility panel: it borrows UnifiedPanel's anchored
-// glass surface without bringing its cover, tabs or player-only state into the poster wall.
-// 实测反馈 1 起按钮、面板、灯光 / 叠色开关、帮助的外壳都在共享的 components/wall/WallToolsButton（bravais 也用）；
-// 洗牌、主题、队列、播放器四格与音量也由 wall 从 App 的墙面工具宿主组装（与 bravais 同一套结构）。
-// 这里只给 Lattice 自己的：destination（主页：总是回首页）与帮助内容，以及按钮上方的定位按钮（`above`）：
-// 一个集合页的定位按钮（GridLocateButton），意思和在那里一样——正在播放的歌在这面墙上有封面时亮起，按下是向墙要
-// 那张封面（wallLocate.ts）。「聚焦当前歌曲」与「切歌时自动聚焦」两项不在面板里：定位由上方的按钮做，自动聚焦的
-// 开关在命令面板（「Lattice 自动聚焦」）。
-// 电台墙（isRadio）：定位按钮同样在这里，按下回到正在播放那张（浏览到别处时用；RadioWall 答这一问）；帮助换成电台墙的操作。
-// 播放队列的墙（showsWallForm）面板里有一格「墙面形态」：海报墙 / 电台墙来回切；私人 FM 下固定是电台墙，这一格置灰。
-export default function LatticeFocusButton({ isDaylight, tiles, isRadio = false, showsWallForm = false, onGoHome }: {
-    isDaylight: boolean;
+// 电台墙的定位应答登记：把「回到正在播放那张」登记给底部播放卡/胶囊的定位钮。
+// 原右下角那颗独立悬浮的墙工具钮已并入播放面板（海报叠色、灯光开关进滑杆面板，主题生成、队列走播放面板/队列 tab），
+// 这里不再渲染按钮，只保留定位登记，供卡片上的准星定位钮使用。
+
+export default function LatticeFocusButton({ tiles, isRadio = true }: {
     tiles: LatticeTile[];
     isRadio?: boolean;
-    /** 这面墙画的是播放队列（不是探索页的条目）：面板里给切换墙面形态的那一格。 */
-    showsWallForm?: boolean;
-    onGoHome?: () => void;
 }) {
     const { t } = useTranslation();
-    // The song the locator asks about (a collection's page reads the same), and this wall's question.
+    // The song the locator asks about; a collection's page reads the same, and this wall's question.
     const playingSongKey = usePlaybackStore(state => (state.currentSong ? getPlaybackSongKey(state.currentSong) : null));
     const pageKey = useWallPageKey();
     const isLocateAsked = usePlayingSongLocatorStore(state => state.request?.collectionKey === pageKey);
@@ -41,29 +25,7 @@ export default function LatticeFocusButton({ isDaylight, tiles, isRadio = false,
         playingSongKey !== null && tiles.some(tile => tile.id === playingSongKey)
     ), [playingSongKey, tiles]);
 
-    const wallForm = useLatticeSettingsStore(state => state.latticeWallForm);
-    const setWallForm = useLatticeSettingsStore(state => state.handleSetLatticeWallForm);
-    const isFmMode = usePlaybackStore(state => state.isFmMode);
-    const entries = useMemo((): WallToolsEntry[] => (showsWallForm ? [{
-        kind: 'action',
-        id: 'lattice-wall-form',
-        icon: GalleryHorizontal,
-        label: t('options.latticeWallForm'),
-        value: t(isFmMode ? 'options.latticeWallForm_radio' : `options.latticeWallForm_${wallForm}`),
-        disabled: isFmMode,
-        hint: isFmMode ? t('wallTools.wallFormFixedInFm') : undefined,
-        keepOpen: true,
-        onSelect: () => setWallForm(wallForm === 'radio' ? 'poster' : 'radio'),
-    }] : []), [isFmMode, setWallForm, showsWallForm, t, wallForm]);
-
-    const destination: WallToolsQuickAction | undefined = onGoHome ? {
-        id: 'go-home',
-        icon: House,
-        label: t('wallTools.goHome'),
-        onSelect: onGoHome,
-    } : undefined;
-
-    // 紧凑档里上方的定位按钮不画，定位由进度条胶囊的封面按（progress-bar v3）。
+    // 墙仍登记定位应答（底部播放卡/命令面板调用）；上方独立准星钮早已移除。
     const locates = playingSongKey !== null;
     const locateTitle = t(isRadio ? 'home.latticeRadioBackToNow' : 'playlist.locatePlaying');
     useRegisterWallLocate('lattice', locates ? {
@@ -73,42 +35,5 @@ export default function LatticeFocusButton({ isDaylight, tiles, isRadio = false,
         title: locateTitle,
     } : null, true);
 
-    return (
-        <WallToolsButton
-            idPrefix="lattice-tools"
-            label={t('home.latticeTools')}
-            isDaylight={isDaylight}
-            destination={destination}
-            entries={entries}
-            above={locates ? (
-                <GridLocateButton
-                    isDaylight={isDaylight}
-                    accentColor="var(--text-accent)"
-                    isHere={isPlayingSongHere}
-                    isSeeking={isLocateAsked}
-                    title={locateTitle}
-                    onLocate={locatePlayingSongOnWall}
-                />
-            ) : undefined}
-            help={(
-                <>
-                    <li>
-                        <span>{t(isRadio ? 'home.latticeRadioHelpCard' : 'home.latticeHelpPoster')}</span>
-                        <span className="lattice-tools-help-key"><kbd>ESC</kbd>{t('home.latticeHelpReturn')}</span>
-                    </li>
-                    <li><span>{t(isRadio ? 'home.latticeRadioHelpMove' : 'home.latticeHelpMove')}</span></li>
-                    {!isRadio && (
-                        <li>
-                            <span>{t('home.latticeHelpCommands')}</span>
-                            <kbd>S</kbd>
-                        </li>
-                    )}
-                    <li>
-                        <span>{t('home.latticeHelpOpen')}</span>
-                        <kbd>{PRIMARY_MODIFIER_LABEL} + B</kbd>
-                    </li>
-                </>
-            )}
-        />
-    );
+    return null;
 }

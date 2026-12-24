@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Boxes, Cpu, Database, Monitor, Settings2, Sparkles } from 'lucide-react';
+import { Boxes, Database, Monitor, Settings2, Sparkles } from 'lucide-react';
 import { PageHeader } from '../../src/components/modal/settings/kit';
 import { settingsTokens } from '../../src/components/modal/settings/kit/kitTheme';
 import { SettingsAnchor, SettingsAnchorProvider, useSettingsAnchorList, useSettingsAnchorStore } from '../../src/components/modal/settings/navigation/SettingsAnchorContext';
@@ -25,7 +25,6 @@ import type { ProbeDefinition } from './definition';
 const SECTIONS = [
     { id: 'lyricsRenderer', label: 'Alpha Section', icon: Sparkles, height: 700 },
     { id: 'themePresets', label: 'Bravo Section', icon: Monitor, height: 260 },
-    { id: 'stageTrackPill', label: 'Charlie Section', icon: Cpu, height: 900 },
     { id: 'grid3dCardStyle', label: 'Delta Section', icon: Database, height: 320 },
     { id: 'latticeSettings', label: 'Echo Section', icon: Boxes, height: 480 },
 ] as const satisfies ReadonlyArray<{ id: SettingsAnchorId; label: string; icon: typeof Sparkles; height: number }>;

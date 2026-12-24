@@ -200,8 +200,7 @@
 /* 叠在资料库墙上面时墙面底色不画：下面那面墙画的是同一份底色与光晕（透光档下是它的实色 veil）。 */
 .lattice-queue-root.is-handoff-surface-off { background: transparent; }
 
-/* 颗粒与暗角两面墙只留一份（叠着画两遍边缘会压暗两遍）。切换是瞬间的：两份是同一套设置。 */
-.lattice-queue-root[data-wall-handoff-vignette='off']::before,
+/* 颗粒两面墙只留一份（叠着画两遍边缘会压暗两遍）。切换是瞬间的：两份是同一套设置。 */
 .lattice-queue-root[data-wall-handoff-grain='off']::after { opacity: 0; }
 
 /* 下面是透光档（没有颗粒）时：颗粒随交接淡入 / 淡出，不在某一帧整片出现或消失。 */
@@ -263,7 +262,7 @@
     place-items: center;
     padding: 0;
     border: 0;
-    color: var(--text-primary, #fff);
+    color: var(--lattice-poster-ink, var(--text-primary, #fff));
     background: rgb(var(--lattice-shade-rgb) / 62%);
     cursor: pointer;
     transition: background-color 0.14s ease;

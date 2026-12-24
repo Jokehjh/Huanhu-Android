@@ -11,8 +11,6 @@ export const STREAMING: SettingsGroupDef = { id: 'streaming', titleKey: 'options
 
 export const O = {
     discord: option(SERVICES, 'discordRichPresence', 'options.discordRichPresence', { electronOnly: true }),
-    // 安卓专属：ColorOS 16+ 的锁屏/息屏歌词通道，由原生探测自动启用，没有手动开关。
-    transparentBackground: option(STREAMING, 'transparentPlayerBackground', 'options.transparentPlayerBackground'),
     obs: option(STREAMING, 'obsBrowserSource', 'options.obsBrowserSource', { electronOnly: true }),
     obsKeepAnimation: option(STREAMING, 'obsKeepMainWindowAnimation', 'options.obsKeepMainWindowAnimation', { electronOnly: true }),
     lyricApi: option(STREAMING, 'lyricApi', 'options.lyricApi', { electronOnly: true }),

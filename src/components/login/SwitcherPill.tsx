@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { useMotionValueEvent } from 'framer-motion';
+import { motion, useMotionValueEvent, useAnimationControls } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { providerDisplayName } from '../../i18n/providerName';
 import { playerBottomBarLiveOffset } from '../../stores/motionSignals';
@@ -22,6 +22,9 @@ import { pillProvider, pillSeenNext, rowStatus, type PillSeen } from './platform
 /** 名字展开着的时间。 */
 const LABEL_STAYS_MS = 1800;
 
+// 按压回弹弹簧：stiffness 420 / damping 24 / mass 0.8，压扁 4%，松手回位略带回弹。
+const TAP_SPRING = { type: 'spring', stiffness: 420, damping: 24, mass: 0.8 } as const;
+
 type SwitcherPillProps = {
     /** 平台和它们的账号来自账户 controller。 */
     account: LibraryAccountController;
@@ -40,6 +43,17 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer, do
     const reduced = useKitReducedMotion();
     const rootRef = useRef<HTMLDivElement>(null);
     const baseBottomPxRef = useRef(16);
+    // 面板收起后头像按钮的轻回弹：关闭边沿播一次 scale 关键帧。
+    const bounceControls = useAnimationControls();
+    const isLoginOpen = useLoginWindowStore(state => state.isOpen);
+    const prevOpenRef = useRef(isLoginOpen);
+    useEffect(() => {
+        const wasOpen = prevOpenRef.current;
+        prevOpenRef.current = isLoginOpen;
+        if (wasOpen && !isLoginOpen && !reduced) {
+            void bounceControls.start({ scale: [1, 1.07, 1], transition: { duration: 0.32, times: [0, 0.45, 1], ease: 'easeOut' } });
+        }
+    }, [isLoginOpen, bounceControls, reduced]);
     const provider = pillProvider(providers, activeProviderId);
     const status = provider ? rowStatus(provider) : 'signed-out';
 
@@ -125,12 +139,15 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer, do
                 ? 'flex items-center text-[color:var(--st-t1)]'
                 : 'flex items-center rounded-[26px] bg-[var(--st-menu)] p-0.5 text-[color:var(--st-t1)] shadow-lg md:p-1.5'}>
                 <Tooltip text={t('home.switchOnlineProvider')} className="inline-flex">
-                    <button
+                    <motion.button
                         type="button"
                         onClick={event => openLoginWindow(provider.providerId, event.currentTarget.querySelector('[data-login-pill]'))}
                         aria-label={t('home.switchOnlineProvider')}
+                        animate={bounceControls}
+                        whileTap={reduced ? undefined : { scale: 0.96 }}
+                        transition={TAP_SPRING}
                         className={docked
-                            ? 'st-t-fast flex h-11 w-11 items-center justify-center rounded-full transition-all hover:bg-white/10 active:scale-[0.94]'
+                            ? 'st-t-fast flex h-11 w-11 items-center justify-center rounded-full transition-all hover:bg-white/10'
                             : 'st-t-fast flex h-10 min-w-10 items-center rounded-full transition-colors hover:bg-[var(--st-fill)]'}
                     >
                         {/* 登录窗口从这里出来，登录成功后头像飞回这里（done/LoginDone.tsx 按这个属性找它，属性的值是这里画的平台）。 */}
@@ -142,7 +159,7 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer, do
                         {!docked && <span className={`st-t-move overflow-hidden whitespace-nowrap text-xs font-semibold transition-[max-width,opacity,padding] ${showLabel || status === 'checking' ? 'max-w-[180px] pl-2.5 pr-3 opacity-100' : 'max-w-0 opacity-0'}`}>
                             {status === 'checking' ? t('login.rowChecking') : providerDisplayName(t, provider)}
                         </span>}
-                    </button>
+                    </motion.button>
                 </Tooltip>
                 {!docked && <span className="mx-1.5 hidden h-6 w-px bg-[var(--st-line2)] md:block" aria-hidden="true" />}
                 {!docked && <Tooltip text={t('home.backToPlayer')} className="hidden md:inline-flex">

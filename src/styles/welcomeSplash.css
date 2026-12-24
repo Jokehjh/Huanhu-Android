@@ -163,7 +163,6 @@
 
 .wl-points li:nth-child(1) { animation-delay: 840ms; }
 .wl-points li:nth-child(2) { animation-delay: 980ms; }
-.wl-points li:nth-child(3) { animation-delay: 1120ms; }
 
 @keyframes wl-up {
     from { opacity: 0; transform: translate3d(0, 18px, 0); }
@@ -190,6 +189,7 @@
     min-width: 208px;
     padding: 15px 30px;
     border: 0;
+    outline: none;
     border-radius: 999px;
     background: linear-gradient(180deg, #b6f2fa 0%, #7fe3f0 100%);
     color: #04121b;
@@ -202,6 +202,10 @@
     transition: transform 220ms cubic-bezier(0.22, 0.9, 0.28, 1.3);
 }
 
+.wl-launch .wl-cta:focus-visible {
+    outline: none !important;
+}
+
 .wl-cta.is-press {
     transform: scale(0.93);
     transition-duration: 110ms;
@@ -209,6 +213,10 @@
 
 .wl-cta.is-pop {
     animation: wl-cta-pop 420ms cubic-bezier(0.22, 0.9, 0.28, 1.35) both;
+}
+
+.wl-cta[aria-disabled="true"] {
+    pointer-events: none;
 }
 
 @keyframes wl-cta-pop {
@@ -219,7 +227,7 @@
 
 /* ---------------------------------------------------- 点「开始体验」之后 */
 
-/* 按钮先退，接着水环推开、整层化掉。全过程只有 transform / opacity。 */
+/* 按钮先退，水环推开；整层等环粒推到峰值后再化掉，避免父级过早透明把后两道环压隐。 */
 .wl-launch.is-leaving .wl-body,
 .wl-launch.is-leaving .wl-foot {
     animation: wl-body-out 340ms cubic-bezier(0.4, 0, 0.6, 1) both;
@@ -232,7 +240,8 @@
 
 .wl-launch.is-leaving {
     will-change: opacity;
-    animation: wl-out 760ms cubic-bezier(0.4, 0, 0.2, 1) 300ms both;
+    /* 560ms 内保持不透明，环粒（最晚第 3 道环 470ms 起、约 607ms 到峰值）先推开，整层再 500ms 化掉。 */
+    animation: wl-out 500ms cubic-bezier(0.4, 0, 0.2, 1) 560ms both;
 }
 
 @keyframes wl-out {

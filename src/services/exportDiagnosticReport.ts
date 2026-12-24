@@ -22,7 +22,7 @@ type DiagnosticSharePlugin = {
     deleteDiagnosticFiles?: () => Promise<{ deleted?: number }>;
 };
 
-const DIAGNOSTIC_FILE_BASENAME = 'folia-diagnostics';
+const DIAGNOSTIC_FILE_BASENAME = 'huanhu-diagnostics';
 
 const pad = (value: number): string => String(value).padStart(2, '0');
 

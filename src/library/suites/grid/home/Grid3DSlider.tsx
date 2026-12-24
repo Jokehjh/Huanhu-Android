@@ -266,6 +266,8 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
     const dragDistanceRef = useRef(0);
     const lastDragScrollRef = useRef(0);
     const lastDragTimeRef = useRef(0);
+    // 容器宽度首次量到有效尺寸后，是否已补过一次居中（从隐藏层恢复时那一帧宽度可能为 0）。
+    const readyCenteredRef = useRef(false);
 
 
     const [containerSize, setContainerSize] = useState(() => {
@@ -556,7 +558,9 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
     const centerIndex = useCallback((index: number, behavior: ScrollBehavior = 'smooth') => {
         if (index < 0 || index >= items.length) return;
         const container = scrollContainerRef.current;
-        if (!container) return;
+        // 容器还藏在 display:none / 宽度没量到的那一帧，clientWidth 为 0：此刻居中算不出有效位置，
+        // 不把滚动位置钉死在 0，等容器可见后由就绪兜底 effect 补居中。
+        if (!container || container.clientWidth <= 0) return;
 
         const targetScrollLeft = getGrid3DTargetScrollLeft(
             index,
@@ -629,6 +633,24 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
         });
         return () => cancelAnimationFrame(frameId);
     }, [centerIndex, focusedIndex, isLoading, items.length, itemsSignature, reduceMicroMotion, updateCardTransforms]);
+
+    // 兜底：首页层从 display:none 恢复可见时，卡片墙可能在宽度还没量到的那一帧就挂上。
+    // 等容器实测宽度变为有效后，补一次瞬时居中，避免卡片停在初始滚动位置、错位到视口外（返回首页概率性空白）。
+    useEffect(() => {
+        if (isLoading || items.length === 0) return;
+        if (containerSize.width <= 0) {
+            readyCenteredRef.current = false;
+            return;
+        }
+        if (readyCenteredRef.current) return;
+        readyCenteredRef.current = true;
+        const nextIndex = clampFocusedIndex(focusedIndex, items.length);
+        const frameId = requestAnimationFrame(() => {
+            centerIndex(nextIndex, 'auto');
+            updateCardTransforms();
+        });
+        return () => cancelAnimationFrame(frameId);
+    }, [containerSize.width, isLoading, items.length, focusedIndex, centerIndex, updateCardTransforms]);
 
     const handleScroll = useCallback(() => {
         if (!isInteractive) {

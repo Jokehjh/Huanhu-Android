@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type React from 'react';
 import type { PanelTab } from '../components/UnifiedPanel';
 import type { LibraryQueryPort } from '../library/core/shared/session.contract';
+import { recordPanelTrace } from '../utils/panelTrace';
 
 // src/stores/useAppViewStore.ts
 // Which surface the app is showing, and the unified panel's own open/tab state.
@@ -91,6 +92,19 @@ type AppViewState = {
     isLatticeLeftForPage: boolean;
     isPanelOpen: boolean;
     panelTab: PanelTab;
+    /**
+     * True while a panel-internal picker overlay (lyric style / background pool) is open. The panel
+     * shell itself stays up; an outside tap should first take the picker down rather than close the
+     * whole panel. Mirror of the section's local picker state, readable from the backdrop / card button.
+     */
+    isPanelPickerOpen: boolean;
+    setIsPanelPickerOpen: React.Dispatch<React.SetStateAction<boolean>>;
+    /** 播放队列面板是否展开（DiscPlayer 本地态的镜像）。队列层盖住左上角返回钮时把钮藏起来。 */
+    isPlayerQueueOpen: boolean;
+    setIsPlayerQueueOpen: React.Dispatch<React.SetStateAction<boolean>>;
+    /** 播放卡片是否展开成小卡（DiscPlayer 本地态的镜像）。卡片展开时左上角返回钮显示，收回圆盘时跟随隐藏。 */
+    discCardOpen: boolean;
+    setDiscCardOpen: React.Dispatch<React.SetStateAction<boolean>>;
     /** The home surface has finished animating out, so it can stop rendering entirely. */
     isHomeFullyHidden: boolean;
 
@@ -125,6 +139,22 @@ const resolve = <T,>(next: React.SetStateAction<T>, previous: T): T => (
     typeof next === 'function' ? (next as (prev: T) => T)(previous) : next
 );
 
+/**
+ * Panel-internal picker open state, kept as a plain ref so an event callback between a
+ * `pointerdown` (which closes the picker) and a `click` (which would close the panel) reads the
+ * still-open value synchronously. The React state behind it (`isPanelPickerOpen`) drives rendering;
+ * this ref is the synchronous mirror that survives the pointerdown→click gap.
+ */
+export const panelPickerOpenRef: { current: boolean } = { current: false };
+
+/**
+ * Timestamp (Date.now()) of the most recent moment a panel-internal picker was dismissed. A click
+ * within this window is the same gesture that just closed the picker; it must not also close the
+ * panel. Written synchronously in the open-change callback, so the following click reads it without
+ * waiting on a React effect flush.
+ */
+export const lastPickerCloseAtRef: { current: number } = { current: 0 };
+
 export const useAppViewStore = create<AppViewState>((set, get) => ({
     view: 'home',
     latticeSource: 'queue',
@@ -133,6 +163,9 @@ export const useAppViewStore = create<AppViewState>((set, get) => ({
     isPanelOpen: false,
     // 面板按钮第一次打开落在控制页；之后切到过哪一页（或者别处指定了一页），这一次运行里再打开就还是那一页。
     panelTab: 'controls',
+    isPanelPickerOpen: false,
+    isPlayerQueueOpen: false,
+    discCardOpen: false,
     isHomeFullyHidden: false,
     commandFilter: null,
     isCommandFilterOpen: false,
@@ -143,7 +176,14 @@ export const useAppViewStore = create<AppViewState>((set, get) => ({
     setLatticeSource: (source) => set({ latticeSource: source }),
     setLatticeReturnTileId: (tileId) => set({ latticeReturnTileId: tileId }),
     setIsLatticeLeftForPage: (isLeft) => set({ isLatticeLeftForPage: isLeft }),
-    setIsPanelOpen: (next) => set({ isPanelOpen: resolve(next, get().isPanelOpen) }),
+    setIsPanelOpen: (next) => set(state => {
+        const resolved = resolve(next, state.isPanelOpen);
+        recordPanelTrace('store', state.isPanelOpen, resolved);
+        return { isPanelOpen: resolved };
+    }),
+    setIsPanelPickerOpen: (next) => set({ isPanelPickerOpen: resolve(next, get().isPanelPickerOpen) }),
+    setIsPlayerQueueOpen: (next) => set({ isPlayerQueueOpen: resolve(next, get().isPlayerQueueOpen) }),
+    setDiscCardOpen: (next) => set({ discCardOpen: resolve(next, get().discCardOpen) }),
     setPanelTab: (next) => set({ panelTab: resolve(next, get().panelTab) }),
     setIsHomeFullyHidden: (next) => set({ isHomeFullyHidden: resolve(next, get().isHomeFullyHidden) }),
     registerCommandFilter: (handle) => {
